@@ -438,9 +438,8 @@ async fn the_page_marks_stock_and_expiry_as_the_cli_judges_them() {
     // `1%jar` is at the built-in threshold for a count.
     assert!(row("jam").contains("data-stock=\"low\""));
 
-    let pill = |label: &str, count: usize| {
-        format!("{label} <span class=\"text-faint tabular-nums\">{count}</span>")
-    };
+    let pill =
+        |label: &str, count: usize| format!("{label} <span class=\"folder-count\">{count}</span>");
     assert!(page.contains(&pill("All", 5)), "{page}");
     assert!(page.contains(&pill("Running low", 2)));
     assert!(page.contains(&pill("Out of stock", 1)));

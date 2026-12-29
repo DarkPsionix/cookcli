@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <div id="pantry-page">
-    <div id="pantry-error-banner" role="alert" class="{% if load_error.is_none() %}hidden {% endif %}mb-4 card p-4 border-l-[3px] border-l-danger bg-danger-soft">
+    <div class="tool-column">
+    <div id="pantry-error-banner" role="alert" class="{% if load_error.is_none() %}hidden {% endif %}mb-4 card p-4 border-danger bg-danger-soft">
         <div class="flex items-start gap-3">
             <div class="shrink-0 text-danger">
                 <svg class="w-5 h-5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -34,28 +37,43 @@
         </div>
     </div>
     {% else %}
-    <div class="flex flex-wrap gap-1 mb-4" role="tablist" aria-label="{{ tr.t("pantry-title") }}">
+    <div class="flex flex-wrap gap-1 mb-6 -ms-2" role="tablist" aria-label="{{ tr.t("pantry-title") }}">
         <button type="button" role="tab" class="nav-pill" id="tab-items" aria-controls="panel-items" data-tab="items">{{ tr.t("pantry-tab-items") }}</button>
         <button type="button" role="tab" class="nav-pill" id="tab-text" aria-controls="panel-text" data-tab="text">{{ tr.t("pantry-tab-text") }}</button>
     </div>
+    {% endif %}
+    </div>
 
-    <section id="panel-items" role="tabpanel" aria-labelledby="tab-items">
+    {% if configured %}
+
+    <section id="panel-items" class="split-contents" role="tabpanel" aria-labelledby="tab-items">
     {# Everything the server works out lives in here, so a change made from the
        page fetches the page again and swaps this one element. #}
-    <div id="pantry-items">
-        {% if counts.all > 0 %}
-        <div class="flex flex-wrap gap-1 mb-4" role="group" aria-label="{{ tr.t("pantry-filters") }}">
-            <button type="button" class="pantry-filter nav-pill" data-filter="all" aria-pressed="true">{{ tr.t("pantry-filter-all") }} <span class="text-faint tabular-nums">{{ counts.all }}</span></button>
-            <button type="button" class="pantry-filter nav-pill" data-filter="low" aria-pressed="false">{{ tr.t("pantry-filter-low") }} <span class="text-faint tabular-nums">{{ counts.low }}</span></button>
-            <button type="button" class="pantry-filter nav-pill" data-filter="out" aria-pressed="false">{{ tr.t("pantry-filter-out") }} <span class="text-faint tabular-nums">{{ counts.out }}</span></button>
-            <button type="button" class="pantry-filter nav-pill" data-filter="expiring" aria-pressed="false">{{ tr.t("pantry-filter-expiring") }} <span class="text-faint tabular-nums">{{ counts.expiring }}</span></button>
-        </div>
-        {% endif %}
+    <div id="pantry-items" class="split-contents">
+        {#- The stock at a glance, each line a filter, then the way to a section. -#}
+        <aside class="split-aside">
+            <div class="split-aside-inner folder-nav">
+                {% if counts.all > 0 %}
+                <div class="folder-group" role="group" aria-label="{{ tr.t("pantry-filters") }}">
+                    <button type="button" class="pantry-filter folder-link" data-filter="all" aria-pressed="true">{{ tr.t("pantry-filter-all") }} <span class="folder-count">{{ counts.all }}</span></button>
+                    <button type="button" class="pantry-filter folder-link" data-filter="low" aria-pressed="false">{{ tr.t("pantry-filter-low") }} <span class="folder-count">{{ counts.low }}</span></button>
+                    <button type="button" class="pantry-filter folder-link" data-filter="out" aria-pressed="false">{{ tr.t("pantry-filter-out") }} <span class="folder-count">{{ counts.out }}</span></button>
+                    <button type="button" class="pantry-filter folder-link" data-filter="expiring" aria-pressed="false">{{ tr.t("pantry-filter-expiring") }} <span class="folder-count">{{ counts.expiring }}</span></button>
+                </div>
+                <nav class="folder-group pantry-jumps" aria-label="{{ tr.t("pantry-title") }}">
+                    {% for section in sections %}
+                    <a href="#pantry-section-{{ loop.index }}" class="folder-link"><span class="folder-name">{% if section.name == "general" %}{{ tr.t("pantry-section-general") }}{% else %}{{ section.name }}{% endif %}</span></a>
+                    {% endfor %}
+                </nav>
+                {% endif %}
+            </div>
+        </aside>
 
-        <div class="space-y-4">
+        <div class="tool-column">
+        <div>
             {% for section in sections %}
-            <div class="card pantry-section" data-section="{{ section.name }}">
-                <div class="card-head plain gap-2 pantry-section-head" data-section="{{ section.name }}">
+            <div id="pantry-section-{{ loop.index }}" class="pantry-section" data-section="{{ section.name }}">
+                <div class="pantry-section-head" data-section="{{ section.name }}">
                     <h2 class="pantry-section-title min-w-0 break-words">{% if section.name == "general" %}{{ tr.t("pantry-section-general") }}{% else %}{{ section.name }}{% endif %} <span class="count">{{ section.items.len() }}</span></h2>
                     {% if viewer.can_edit_lists() && section.name != "general" %}
                     <button type="button" class="rename-section-btn icon-btn shrink-0"
@@ -120,10 +138,10 @@
                 {% if viewer.can_edit_lists() %}
                 <form class="row pantry-add py-3" data-unsaved data-section="{{ section.name }}">
                     <input type="text" name="name" autocomplete="off" aria-label="{{ tr.t("pantry-item-name") }} ({% if section.name == "general" %}{{ tr.t("pantry-section-general") }}{% else %}{{ section.name }}{% endif %})" placeholder="{{ tr.t("pantry-item-name") }}"
-                           class="flex-1 min-w-0 h-8 px-2 text-sm rounded-[var(--radius-control)] border border-line-strong bg-surface text-text focus:outline-none focus:border-accent">
+                           class="flex-1 min-w-0 h-10 px-3 rounded-[var(--radius-control)] border border-line-strong bg-surface text-text focus:outline-none focus:border-accent">
                     <input type="text" name="quantity" autocomplete="off" aria-label="{{ tr.t("pantry-item-quantity") }} ({% if section.name == "general" %}{{ tr.t("pantry-section-general") }}{% else %}{{ section.name }}{% endif %})" placeholder="{{ tr.t("pantry-item-quantity") }}" title="{{ tr.t("pantry-placeholder-quantity") }}"
-                           class="w-24 sm:w-32 shrink-0 h-8 px-2 text-sm rounded-[var(--radius-control)] border border-line-strong bg-surface text-text focus:outline-none focus:border-accent">
-                    <button type="submit" class="btn btn-sm">{{ tr.t("pantry-add") }}</button>
+                           class="w-24 sm:w-32 shrink-0 h-10 px-3 rounded-[var(--radius-control)] border border-line-strong bg-surface text-text focus:outline-none focus:border-accent">
+                    <button type="submit" class="btn">{{ tr.t("pantry-add") }}</button>
                 </form>
                 {% endif %}
             </div>
@@ -136,7 +154,7 @@
         <p id="pantry-filter-empty" class="hidden text-faint italic">{{ tr.t("pantry-filter-empty") }}</p>
 
         {% if viewer.can_edit_lists() %}
-        <form id="pantry-new-item" data-unsaved class="card mt-4 p-4 flex flex-wrap items-end gap-2">
+        <form id="pantry-new-item" data-unsaved class="mt-8 flex flex-wrap items-end gap-2">
             <label class="flex-1 min-w-[10rem]">
                 <span class="block text-sm text-muted mb-1">{{ tr.t("pantry-section-label") }}</span>
                 <input type="text" name="section" list="pantry-section-names" autocomplete="off"
@@ -162,10 +180,11 @@
             </datalist>
         </form>
         {% endif %}
+        </div>
     </div>
     </section>
 
-    <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="hidden">
+    <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="tool-column hidden">
         <p class="text-muted mb-4">{{ tr.t("pantry-text-intro") }}</p>
         <textarea id="pantry-text" spellcheck="false" aria-label="pantry.conf"
                   class="w-full min-h-[24rem] p-3 font-mono text-sm border border-line rounded-[var(--radius-control)] bg-surface text-text"
@@ -327,6 +346,8 @@
             card.querySelector('.pantry-add')?.classList.toggle('hidden', filter !== 'all');
         }
         document.getElementById('pantry-filter-empty')?.classList.toggle('hidden', anyShown || filter === 'all');
+        // A filter hides whole sections, so there is nowhere to jump to.
+        document.querySelector('.pantry-jumps')?.classList.toggle('hidden', filter !== 'all');
         document.getElementById('pantry-new-item')?.classList.toggle('hidden', filter !== 'all');
     }
 
@@ -439,7 +460,7 @@
             if (await send('PUT', url, changes, T.failedUpdate)) await refresh();
         };
 
-        const editor = el('div', { 'data-unsaved': true, class: 'pantry-editor flex flex-col gap-3 px-[14px] py-3 border-t border-line bg-sunk' },
+        const editor = el('div', { 'data-unsaved': true, class: 'pantry-editor flex flex-col gap-3 px-3 py-3 border-t border-line bg-sunk' },
             el('div', { class: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4' },
                 field(T.quantity, quantity),
                 !general && field(T.bought, bought),
@@ -447,7 +468,7 @@
                 !general && field(T.low, low)),
             general && el('p', { class: 'text-sm text-faint' }, T.generalOnlyQuantity),
             el('div', { class: 'flex flex-wrap items-center justify-end gap-2' },
-                el('button', { type: 'button', class: 'btn btn-danger btn-sm mr-auto', onclick: () => removeItem(row) }, T.remove),
+                el('button', { type: 'button', class: 'btn btn-danger btn-sm me-auto', onclick: () => removeItem(row) }, T.remove),
                 el('button', { type: 'button', class: 'btn btn-sm', onclick: close }, T.cancel),
                 el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: save }, T.save)));
         editor.addEventListener('keydown', e => {

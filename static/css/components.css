@@ -121,17 +121,23 @@
 
     .folder-link:hover { background: var(--field-line); }
 
-    .folder-link[aria-current="page"] {
+    .folder-link[aria-current="page"],
+    .folder-link[aria-pressed="true"] {
         background: var(--highlight);
         color: var(--highlight-ink);
         font-weight: 700;
     }
 
+    .folder-group { display: flex; flex-wrap: wrap; gap: .25rem; }
+    button.folder-link { font: inherit; text-align: start; cursor: pointer; }
+    button.folder-link[aria-pressed="true"] { font-weight: 700; }
+
     .folder-link img { width: 2rem; height: 2rem; object-fit: cover; border-radius: 6px; }
     .folder-name { min-width: 0; overflow-wrap: anywhere; }
     /* The page lists the folders itself: no second list above it on a phone. */
     @media (max-width: 1023px) {
-        .split:has(.folder-line) .folder-child { display: none; }
+        .split:has(.folder-line) .folder-child,
+        .pantry-jumps { display: none; }
     }
 
     .folder-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
@@ -147,6 +153,15 @@
             min-height: 100vh;
             margin: 0;
             padding: 0;
+        }
+
+        /* The green reaches the bottom of the page even where the column has
+           nothing to show. */
+        .viewport.split::before {
+            content: "";
+            grid-column: 1;
+            grid-row: 1 / -1;
+            background: var(--field);
         }
 
         .split > main,
@@ -183,6 +198,11 @@
         }
 
         .folder-nav { flex-direction: column; padding-inline: 1.125rem; }
+        .folder-group { flex-direction: column; }
+        .folder-group + .folder-group { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--field-line); }
+        /* Name and amount stay close enough to read as one line. */
+        .split .tool-column { max-width: 54rem; padding-bottom: 2rem; }
+        .split .tool-column:has(+ section) { padding-bottom: 0; }
         .folder-child { padding-inline-start: 1.5rem; }
 
         /* The brand stands at the top of the green column. */
@@ -491,6 +511,40 @@
         text-decoration: line-through;
         opacity: .6;
     }
+
+    /* The shopping list: a heading per aisle, a line per item. The whole line
+       but its amount is the label, so it can be ticked with a thumb. */
+    .aisle-name { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+
+    .check-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .check-row label { padding-block: .75rem; }
+    .check-row:has(.list-checkbox:checked) .check-row-amount { opacity: .6; }
+    .check-row-amount { max-width: 50%; text-align: end; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    /* What the shopping list is made of, in the green column. */
+    .basket-entry { padding-block: .625rem; border-bottom: 1px solid var(--field-line); }
+
+    .basket-action {
+        flex: none;
+        min-height: 44px;
+        padding-inline: .5rem;
+        margin-inline-end: -.5rem;
+        border-radius: var(--radius-control);
+        font-size: var(--text-ui);
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        cursor: pointer;
+    }
+
+    .basket-action:hover { background: var(--field-line); }
 
     /* Recipe ingredient rows: a rule under each, no box. */
     .ingredient-list { list-style: none; margin: 0; padding: 0; }
@@ -1089,6 +1143,23 @@
     /* ---------- Pantry ---------- */
     /* One row per item. The quantity is plain text while there is enough,
        and takes the stock colour once the item runs low or out. */
+    .pantry-section { scroll-margin-top: 1rem; }
+    .pantry-section { margin-bottom: 2.5rem; }
+
+    .pantry-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        min-height: 44px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .pantry-section-title { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+    .pantry-section-title .count { font-family: var(--font-ui); font-size: var(--text-ui); font-weight: 400; color: var(--text-faint); }
+    .pantry-section .row { padding: .625rem 0; }
+    .pantry-section .pantry-add { padding-block: .75rem; }
+
     .pantry-row .row-value { color: var(--text); font-weight: 500; }
     .pantry-row[data-stock="low"] .row-value { color: var(--warn-text); font-weight: 600; }
     .pantry-row[data-stock="out"] .row-value { color: var(--danger); font-weight: 600; }

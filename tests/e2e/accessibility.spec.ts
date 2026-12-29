@@ -140,6 +140,21 @@ test.describe('Accessibility', () => {
     expect(colorViolations).toEqual([]);
   });
 
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`should have readable original servings in the ${colorScheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await helpers.navigateTo('/recipe/Neapolitan%20Pizza.cook?servings=3');
+      await expect(page.locator('.metadata-original-servings')).toBeVisible();
+
+      const results = await new AxeBuilder({ page })
+        .include('.metadata-original-servings')
+        .withRules(['color-contrast'])
+        .analyze();
+
+      expect(results.violations).toEqual([]);
+    });
+  }
+
   test('should have alt text for images', async ({ page }) => {
     await helpers.navigateTo('/');
 
@@ -153,6 +168,33 @@ test.describe('Accessibility', () => {
       expect(alt).toBeDefined();
     }
   });
+
+  // An inline <svg> that is not aria-hidden is exposed as an unlabelled
+  // graphic (Firefox's checker reports each one). Icons here are decorative:
+  // the text beside them or the control's aria-label names the control.
+  for (const path of [
+    '/',
+    '/recipe/Neapolitan Pizza',
+    '/recipe/Weekly Plan',
+    '/shopping-list',
+    '/pantry',
+    '/aisles',
+    '/preferences',
+    '/new',
+    '/edit/Neapolitan Pizza.cook',
+  ]) {
+    test(`should hide decorative icons from screen readers on ${path}`, async ({ page }) => {
+      await helpers.navigateTo(path);
+
+      const exposed = await page.evaluate(() =>
+        [...document.querySelectorAll('svg')]
+          .filter(svg => !svg.closest('[aria-hidden="true"]'))
+          .filter(svg => !svg.hasAttribute('aria-label') && !svg.hasAttribute('aria-labelledby'))
+          .map(svg => svg.parentElement?.outerHTML.slice(0, 160)));
+
+      expect(exposed).toEqual([]);
+    });
+  }
 
   test('should have proper form labels', async ({ page }) => {
     await helpers.navigateTo('/');

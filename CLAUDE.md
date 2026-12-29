@@ -431,6 +431,16 @@ Release workflow (`.github/workflows/release.yaml`) traps:
   other crates' minimums, `cargo update -p <crate> --precise <version>` can
   (#640).
 
+## Fork Policy
+
+This checkout belongs to a personal fork, `DarkPsionix/cookcli` (remote `fork`).
+
+- Never open a pull request on the original project, `cooklang/cookcli`
+  (remote `origin`), and never suggest one.
+- Commit and push only to the fork: `git push fork <branch>`. Never push to
+  `origin`.
+- Use `origin` only to fetch and merge upstream changes.
+
 ## Before Creating a PR
 
 Always run these checks before creating a PR:

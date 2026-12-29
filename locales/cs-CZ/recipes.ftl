@@ -2,6 +2,7 @@
 recipes-title = Všechny recepty
 recipes-directory-title = { $name }
 recipes-empty = V této složce nebyly nalezeny žádné recepty.
+recipes-folders = Složky
 recipes-count =
     { $count ->
         [one] { $count } recept
@@ -19,6 +20,8 @@ recipe-note-optional = ({ $note }, nepovinné)
 recipe-timers = Časovače
 recipe-tags = Štítky
 recipe-add-to-shopping = Přidat do nákupního seznamu
+recipe-cook = Vařit
+recipe-cook-hint = Začít vařit
 recipe-add-all-to-shopping = Přidat vše do nákupního seznamu
 recipe-scale-label = Násobek
 recipe-servings-label = Porce

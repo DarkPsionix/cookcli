@@ -286,7 +286,7 @@ async fn cards_show_the_time_servings_and_difficulty_of_a_recipe() {
         let omelette = link(&html, "/recipe/Omelette");
         for fact in [
             "Time:</span> 10 min",
-            "Servings:</span> 2",
+            "Servings: 2<",
             "Difficulty:</span> easy",
         ] {
             assert!(
@@ -304,14 +304,14 @@ async fn standard_fields_read_the_same_plain_number_on_the_card_and_the_page() {
     let card = link(&list, "/recipe/Mains/Timer");
     for fact in [
         "Time:</span> 1.5",
-        "Servings:</span> 1.5",
+        "Servings: 1.5<",
         "Difficulty:</span> 2.5",
     ] {
         assert!(card.contains(fact), "no {fact} in {card}");
         assert!(!card.contains("1 1/2"), "a fraction slipped into {card}");
     }
     let (_, page) = get(&server, "/recipe/Mains/Timer").await;
-    assert!(page.contains("📊 2.5"), "{page}");
+    assert!(page.contains("metadata-difficulty\">2.5<"), "{page}");
     assert!(!page.contains("2 1/2"), "{page}");
     assert!(!page.contains("1 1/2"), "{page}");
     // `preptime` is a `get_field` alias, so it has the standard field's

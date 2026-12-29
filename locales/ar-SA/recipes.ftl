@@ -2,6 +2,7 @@
 recipes-title = كل الوصفات
 recipes-directory-title = { $name }
 recipes-empty = لم يُعثر على وصفات في هذا المجلد.
+recipes-folders = المجلدات
 recipes-count =
     { $count ->
         [zero] لا وصفات
@@ -22,6 +23,8 @@ recipe-note-optional = ({ $note }، اختياري)
 recipe-timers = المؤقّتات
 recipe-tags = الوسوم
 recipe-add-to-shopping = إضافة إلى قائمة التسوق
+recipe-cook = اطبخ
+recipe-cook-hint = ابدأ الطبخ
 recipe-add-all-to-shopping = إضافة الكل إلى قائمة التسوق
 recipe-scale-label = المقدار
 recipe-servings-label = حصص

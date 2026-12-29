@@ -9,6 +9,9 @@
    and elements keep the outgoing theme's colour until the next recalc.
    ============================================================ */
 @layer components {
+    /* ---------- Titles ---------- */
+    h1, h2, h3 { font-family: var(--font-read); text-wrap: balance; }
+
     /* ---------- Focus ---------- */
     :focus-visible {
         outline: 2px solid var(--accent);
@@ -34,10 +37,8 @@
     .card-head h2,
     .card-head h3 {
         margin: 0;
-        font-size: var(--text-label);
-        font-weight: 600;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+        font-size: var(--text-ui);
+        font-weight: 700;
         color: var(--text-muted);
     }
 
@@ -56,13 +57,137 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* The nav container: main's rounded card, not sticky. */
+    /* The page header: no box of its own, it sits on the page. */
     .nav-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-card);
-        box-shadow: var(--shadow-card);
-        margin-bottom: 2rem;
+        position: relative;
+        margin-bottom: 1.25rem;
+    }
+
+    /* ---------- Page ---------- */
+    .viewport {
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto 2rem;
+        padding: 0 1rem;
+    }
+
+    /* ---------- Split pages ---------- */
+    .split h1 { font-size: clamp(2.125rem, 4.6vw, 3.5rem); }
+
+    /* A page with a green column: the ingredients of a recipe, the folders of
+       the collection. On a small screen the column is a band across the page,
+       where it stands in the markup. */
+    .split-aside {
+        margin: 1.5rem -1rem;
+        padding: 1.25rem 1rem;
+        background: var(--field);
+        color: var(--field-ink);
+    }
+
+    .split-aside :focus-visible { outline-color: var(--highlight); }
+    .split-aside h2 { font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+    .split-aside h3 { font-size: 1.1875rem; font-weight: 700; color: var(--highlight); }
+    .split-aside .ingredient-row { border-color: var(--field-line); }
+    .split-aside .row-value,
+    .split-aside .row-note { color: inherit; }
+    .split-aside .row-value { white-space: normal; text-align: end; }
+
+    .split-aside .stepper {
+        height: 44px;
+        background: transparent;
+        border-color: var(--field-ink);
+    }
+
+    .split-aside .stepper button,
+    .split-aside .stepper input { color: inherit; }
+    .split-aside .stepper button { width: 44px; }
+    .split-aside .stepper button:hover { background: var(--field-line); }
+    .split-aside .stepper:focus-within { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); }
+    .split-aside input[type="checkbox"] { accent-color: var(--highlight); }
+
+    .folder-nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+
+    .folder-link {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        min-height: 44px;
+        min-width: 0;
+        padding: .375rem .875rem;
+        border-radius: var(--radius-control);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .folder-link:hover { background: var(--field-line); }
+
+    .folder-link[aria-current="page"] {
+        background: var(--highlight);
+        color: var(--highlight-ink);
+        font-weight: 700;
+    }
+
+    .folder-link img { width: 2rem; height: 2rem; object-fit: cover; border-radius: 6px; }
+    .folder-name { min-width: 0; overflow-wrap: anywhere; }
+    .folder-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+
+    @media screen and (min-width: 1024px) {
+        .viewport.split {
+            --split-gutter: clamp(2rem, 4.4vw, 3.5rem);
+            display: grid;
+            grid-template-columns: 20rem minmax(0, 1fr);
+            /* The last row takes the height the green column needs. */
+            grid-template-rows: repeat(8, auto) 1fr auto;
+            max-width: none;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .split > main,
+        .split > main > div:first-of-type,
+        .split-contents { display: contents; }
+
+        .split > nav,
+        .split > footer,
+        :where(.split > main > div:first-of-type) > *,
+        .split-contents > * {
+            grid-column: 2;
+            width: 100%;
+            max-width: 66rem;
+            padding-inline: var(--split-gutter);
+        }
+
+        .split .split-rest { grid-row: 9; padding-bottom: 4rem; }
+        .split > footer { grid-row: 10; }
+
+        .split .split-aside {
+            grid-column: 1;
+            grid-row: 1 / -1;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .split-aside-inner {
+            position: sticky;
+            top: -4rem;
+            max-height: calc(100vh + 4rem);
+            overflow-y: auto;
+            padding: 6rem 2rem 2rem;
+        }
+
+        .folder-nav { flex-direction: column; padding-inline: 1.125rem; }
+        .folder-child { padding-inline-start: 1.5rem; }
+
+        /* The brand stands at the top of the green column. */
+        .split .brand {
+            position: absolute;
+            z-index: 1;
+            inset-inline-start: calc(-18rem - var(--split-gutter));
+            top: 1.75rem;
+            color: var(--highlight);
+        }
     }
 
     /* ---------- Controls ---------- */
@@ -239,24 +364,23 @@
 
     /* ---------- Navigation ---------- */
     .nav-pill {
-        padding: .5rem 1.25rem;
-        border-radius: 9999px;
+        padding: .625rem .25rem;
+        margin-inline: .5rem;
+        border-bottom: 3px solid transparent;
         font-size: var(--text-body);
         font-weight: 500;
-        color: var(--text-muted);
+        color: var(--text);
         text-decoration: none;
         white-space: nowrap;
     }
 
     .nav-pill:hover {
-        background: var(--surface-sunk);
-        color: var(--text);
+        border-bottom-color: var(--border-strong);
     }
 
     .nav-pill.active {
-        background: var(--accent-soft);
-        color: var(--accent-text);
-        font-weight: 600;
+        border-bottom-color: var(--accent);
+        font-weight: 700;
     }
 
     /* Rows of the small-screen overflow menu. A component rather than
@@ -315,11 +439,14 @@
 
     .dropdown-panel .menu-item { white-space: nowrap; }
 
-    /* The brand mark is orange with dark dots on transparency; it needs a
-       light backing on a dark nav. */
-    .dark .brand-mark {
-        background: var(--text);
-        padding: 2px;
+    .brand {
+        margin-inline-end: 1rem;
+        font-family: var(--font-read);
+        font-size: 1.625rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--accent-text);
+        text-decoration: none;
     }
 
     /* ---------- Lists ---------- */
@@ -360,23 +487,21 @@
         opacity: .6;
     }
 
-    /* Recipe ingredient rows: main's tinted row, on the sunk surface. */
+    /* Recipe ingredient rows: a rule under each, no box. */
     .ingredient-list { list-style: none; margin: 0; padding: 0; }
 
     .ingredient-row {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        padding: .5rem .75rem;
-        border-radius: var(--radius-control);
-        background: var(--surface-sunk);
+        align-items: baseline;
+        gap: .5rem;
+        padding: .625rem 0;
+        border-bottom: 1px solid var(--border);
     }
 
     .section-label {
-        font-size: var(--text-label);
-        font-weight: 600;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+        font-size: var(--text-ui);
+        font-weight: 700;
         color: var(--text-faint);
         margin: 18px 0 8px;
         padding: 0 14px;
@@ -414,7 +539,7 @@
 
     .item-status-dot.in-stock { background: var(--ok); }
 
-    .item-status-dot.low-stock { background: var(--accent); }
+    .item-status-dot.low-stock { background: var(--warn); }
 
     .item-status-dot.out-of-stock { background: var(--danger); }
 
@@ -438,11 +563,11 @@
     }
 
     .timer-badge {
-        padding: 1px 6px;
+        padding: 1px 8px;
         border-radius: 5px;
-        background: var(--surface-sunk);
-        border: 1px solid var(--border);
-        color: var(--text);
+        background: var(--highlight);
+        border: 1px solid transparent;
+        color: var(--highlight-ink);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -506,20 +631,15 @@
         color: var(--danger);
     }
 
-    /* main's 32px circle, on a flat accent tint. */
+    /* The number is part of the text column, not a badge. */
     .step-number {
-        flex: 0 0 32px;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--accent-soft);
-        color: var(--accent-text);
-        font-size: var(--text-body);
+        flex: 0 0 2.25rem;
+        font-family: var(--font-read);
+        font-size: 1.625rem;
         font-weight: 700;
+        line-height: 1.3;
         font-variant-numeric: tabular-nums;
+        color: var(--accent-text);
     }
 
     .tag {
@@ -535,39 +655,41 @@
 
     /* A tag or tag pill that links to its tag page. */
     .tag-link {
+        padding: 0;
+        margin-inline-end: .5rem;
+        border: 0;
+        background: transparent;
+        font-size: var(--text-body);
         text-decoration: none;
     }
 
     .tag-link:hover {
-        color: var(--text);
-        border-color: var(--text-faint);
+        color: var(--accent-text);
+        text-decoration: underline;
     }
 
-    /* Neutral bordered pill. The metadata-* key classes stay in the markup as
-       hooks but carry no colour of their own any more. */
-    .metadata-pill {
-        display: inline-flex;
+    /* A fact about the recipe, as plain text. The metadata-* key classes stay
+       in the markup as hooks. The chips that open something keep a border. */
+    .recipe-facts {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: .375rem 1.25rem;
+    }
+    .metadata-pill {
         max-width: 100%;
         min-width: 0;
-        padding: .25rem .75rem;
-        border-radius: 1rem;
         font-size: var(--text-body);
-        font-weight: 500;
-        /* A long value (a URL, a source) wraps inside the pill rather than
-           pushing the page wider than a phone. */
-        white-space: normal;
         overflow-wrap: anywhere;
-        background: var(--surface);
-        border: 1px solid var(--border);
         color: var(--text-muted);
     }
 
     /* What a scaled recipe was written for (its servings, or x1): accent-
        tinted so it is noticed, and a link back to the original. */
     .metadata-original {
+        padding: .125rem .75rem;
+        border-radius: 9999px;
         background: var(--accent-soft);
-        border-color: transparent;
         color: var(--accent-text);
     }
     .metadata-original:hover {
@@ -581,41 +703,48 @@
     }
 
     /* ---------- Recipes index ---------- */
-    /* main's tall card: block layout, p-6 content from the template, no
-       gradient stripe, no scale transform. */
+    /* A typographic index: one line per recipe, its name first. */
+    .recipe-index > .recipe-card:first-child { border-top: 1px solid var(--border); }
+
     .recipe-card {
         display: flex;
-        flex-direction: column;
-        overflow: hidden;
+        align-items: center;
+        gap: .25rem 1.5rem;
+        padding: .875rem 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
         text-decoration: none;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-card);
-        box-shadow: var(--shadow-card);
     }
 
-    .recipe-card:hover { border-color: var(--border-strong); }
+    .recipe-card:hover .recipe-card-title { color: var(--accent-text); }
 
-    .recipe-card-icon {
-        width: 64px;
-        height: 64px;
+    .recipe-card-main { flex: 1; min-width: 0; }
+
+    .recipe-card-side {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: var(--surface-sunk);
-        border: 1px solid var(--border);
-        font-size: 24px;
-        margin-bottom: 1rem;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .5rem;
+    }
+
+    .recipe-card-picture {
+        flex: none;
+        width: 5.5rem;
+        height: 4.5rem;
+        object-fit: cover;
+        border-radius: var(--radius-control);
     }
 
     /* An <h2>, not an <h3>: the index has an <h1> and nothing between. */
     .recipe-card-title {
-        display: block;
-        margin: 0 0 .5rem;
-        font-size: var(--text-title);
-        font-weight: 700;
-        line-height: 1.35;
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-family: var(--font-read);
+        font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -.01em;
         color: var(--text);
     }
 
@@ -629,9 +758,10 @@
     .recipe-card-facts {
         display: flex;
         flex-wrap: wrap;
-        gap: .25rem 1rem;
+        justify-content: flex-end;
+        gap: .125rem 1rem;
         margin: 0;
-        font-size: var(--text-meta);
+        font-size: var(--text-ui);
         color: var(--text-muted);
     }
 
@@ -639,13 +769,31 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: .5rem;
-        margin-top: .75rem;
+        gap: .125rem .75rem;
+        margin-top: .25rem;
     }
 
     /* Every tag is in the markup (a tag page reorders them); a card shows
        three, then the "+N" after them. */
     .recipe-card-tags > .tag:nth-child(n+4) { display: none; }
+
+    .recipe-card-tags > .tag:not(.tag-active) {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-size: var(--text-ui);
+        font-weight: 400;
+    }
+
+    .recipe-card-time { color: var(--text); font-weight: 600; }
+
+    /* On a phone the facts go under the name. */
+    @media (max-width: 639px) {
+        .recipe-card { flex-wrap: wrap; }
+        .recipe-card-main { flex-basis: 60%; }
+        .recipe-card-side { flex-basis: 100%; order: 3; align-items: flex-start; }
+        .recipe-card-facts { justify-content: flex-start; }
+    }
 
     /* The tag a page is about, or that it is narrowed down by. */
     .tag.tag-active {
@@ -783,40 +931,69 @@
     /* ---------- Recipe page ---------- */
     .step-list { list-style: none; margin: 0; padding: 0; }
 
-    /* main's per-step box. */
+    /* A step: its number, what it needs, then what to do. */
     .step-box {
-        background: var(--surface-sunk);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-card);
-        padding: 1rem;
+        padding-block: 1.25rem;
+        border-top: 1px solid var(--border);
     }
 
-    /* Step prose keeps main's leading-8 (2.0) on 16px text — the one place
-       the reading step's line-height is overridden, by decision. */
+    /* Read from arm's length, so larger than anything around it. */
     .step-body {
-        font-size: var(--text-read);
-        line-height: 2;
+        max-width: 60ch;
+        font-family: var(--font-read);
+        font-size: 1.25rem;
+        line-height: 1.6;
         color: var(--text);
     }
 
     .step-refs {
-        margin-top: .5rem;
-        padding-left: 1rem;
-        border-left: 2px solid var(--accent);
+        list-style: none;
+        margin: 0 0 .75rem;
+        padding: .5rem .875rem;
+        border-radius: var(--radius-control);
+        background: var(--surface-sunk);
         font-size: var(--text-body);
-        color: var(--text-muted);
+        color: var(--text);
+    }
+
+    .step-refs li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: .125rem;
+    }
+
+    .step-refs b { text-align: end; font-variant-numeric: tabular-nums; }
+    .step-main { flex: 1; min-width: 0; }
+
+    /* Beside the text once there is room for both. */
+    @media screen and (min-width: 1200px) {
+        .step-main { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2rem; }
+        .step-body { flex: 1 1 0; }
+        .step-refs { flex: 0 0 13rem; align-self: flex-start; margin: 0; }
+        .step-main:not(:has(.step-refs)) .step-body { margin-inline-end: 15rem; }
+    }
+
+    .step-section {
+        margin: 2.5rem 0 1rem;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .recipe-picture {
+        width: 100%;
+        max-height: 26rem;
+        object-fit: cover;
+        border-radius: var(--radius-card);
     }
 
     .recipe-note {
-        display: flex;
-        gap: 8px;
-        padding: 12px 14px;
+        padding: 12px 16px;
         border-radius: var(--radius-card);
-        border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
         background: var(--surface-sunk);
-        color: var(--text-muted);
-        font-style: italic;
+        color: var(--text);
+        max-width: 68ch;
     }
 
     .image-step {
@@ -909,7 +1086,7 @@
     /* One row per item. The quantity is plain text while there is enough,
        and takes the stock colour once the item runs low or out. */
     .pantry-row .row-value { color: var(--text); font-weight: 500; }
-    .pantry-row[data-stock="low"] .row-value { color: var(--accent-text); font-weight: 600; }
+    .pantry-row[data-stock="low"] .row-value { color: var(--warn-text); font-weight: 600; }
     .pantry-row[data-stock="out"] .row-value { color: var(--danger); font-weight: 600; }
 
     /* A filter hides rows; the first one left shown sits under the heading's
@@ -1122,14 +1299,13 @@
     }
     .panel-frame > legend {
         padding: 0 .375rem; margin-left: -.25rem;
-        font-size: var(--text-meta); line-height: 1.2; letter-spacing: .06em;
-        text-transform: uppercase; color: var(--text-muted);
+        font-size: var(--text-meta); line-height: 1.2; color: var(--text-muted);
     }
     /* A family of the recipe page is one chip in the row of pills. A pointer over it, the keyboard on
        it or a tap opens a bubble that lists every entry; `static/js/list-chip.js` decides when and
        sets `.is-open`, and moves the bubble sideways when it would leave the screen. */
     .list-chip-wrap { position: relative; display: inline-flex; max-width: 100%; }
-    .list-chip { gap: .5rem; cursor: pointer; font-family: inherit; color: inherit; }
+    .list-chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: .25rem .75rem; border: 1px solid var(--border-strong); border-radius: 9999px; background: var(--surface); gap: .5rem; cursor: pointer; font-family: inherit; color: inherit; }
     .list-chip:hover, .list-chip-wrap.is-open .list-chip { border-color: var(--accent); }
     .list-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .list-chip-icon { display: inline-flex; flex: none; width: 1rem; height: 1rem; color: var(--accent); }
@@ -1148,8 +1324,7 @@
     .list-chip-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -.5rem; height: .5rem; }
     .list-chip-wrap.is-open .list-chip-tip { display: flex; }
     .list-chip-tip-title {
-        font-size: var(--text-meta); line-height: 1.2; letter-spacing: .06em;
-        text-transform: uppercase; color: var(--text-muted);
+        font-size: var(--text-meta); line-height: 1.2; color: var(--text-muted);
     }
     .list-chip-entry { display: flex; align-items: center; gap: .625rem; min-width: 0; }
     /* On paper the chip and its bubble are left out; a family that must be printed (the allergens)

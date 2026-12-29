@@ -186,7 +186,7 @@
             <div id="metadata-container" class="flex flex-wrap gap-3">
                 {% match metadata.servings %}
                 {% when Some with (servings) %}
-                <span class="metadata-pill metadata-servings">👥 {{ servings }} {{ tr.t("recipe-servings-label") }}</span>
+                <span class="metadata-pill metadata-servings">{{ servings }} {{ tr.t("recipe-servings-label") }}</span>
                 {% when None %}
                 {% endmatch %}
                 {#- Scaled away from the servings it was written for: say so, since
@@ -197,7 +197,7 @@
                 {% when Some with (count) %}
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-servings"
-                   title="{{ tr.t("recipe-written-for-hint") }}">📖 {{ tr.tn("recipe-written-for", count) }}</a>
+                   title="{{ tr.t("recipe-written-for-hint") }}">{{ tr.tn("recipe-written-for", count) }}</a>
                 {% when None %}
                 {% endmatch %}
                 {% endif %}
@@ -206,18 +206,18 @@
                 {% if servings.is_none() && scale != 1.0 %}
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-scale"
-                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">📖 {{ tr.tf("recipe-scaled-from-original", scale) }}</a>
+                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">{{ tr.tf("recipe-scaled-from-original", scale) }}</a>
                 {% endif %}
 
                 {% match metadata.time %}
                 {% when Some with (time) %}
-                <span class="metadata-pill metadata-time">⏱️ {{ time }}</span>
+                <span class="metadata-pill metadata-time">{{ time }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.author %}
                 {% when Some with (author) %}
-                <span class="metadata-pill metadata-author">👤 {{ author }}</span>
+                <span class="metadata-pill metadata-author">{{ tr.t("meta-author") }}: {{ author }}</span>
                 {% when None %}
                 {% endmatch %}
 
@@ -238,7 +238,7 @@
             <div id="metadata-container" class="flex flex-wrap gap-3">
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-scale"
-                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">📖 {{ tr.tf("recipe-scaled-from-original", scale) }}</a>
+                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">{{ tr.tf("recipe-scaled-from-original", scale) }}</a>
             </div>
             {% endif %}
             {% endmatch %}

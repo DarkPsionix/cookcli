@@ -2,6 +2,7 @@
 recipes-title = Alle Rezepte
 recipes-directory-title = { $name }
 recipes-empty = Keine Rezepte in diesem Verzeichnis gefunden.
+recipes-folders = Ordner
 recipes-count =
     { $count ->
         [one] { $count } Rezept
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, optional)
 recipe-timers = Timer
 recipe-tags = Schlagwörter
 recipe-add-to-shopping = Zur Einkaufsliste hinzufügen
+recipe-cook = Kochen
+recipe-cook-hint = Kochmodus starten
 recipe-add-all-to-shopping = Alles zur Einkaufsliste hinzufügen
 recipe-scale-label = Skalierung
 recipe-servings-label = Portionen

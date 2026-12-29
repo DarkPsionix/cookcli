@@ -2,6 +2,7 @@
 recipes-title = Όλες οι συνταγές
 recipes-directory-title = { $name }
 recipes-empty = Δεν βρέθηκαν συνταγές σε αυτόν τον φάκελο.
+recipes-folders = Φάκελοι
 recipes-count =
     { $count ->
         [one] { $count } συνταγή
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, προαιρετικό)
 recipe-timers = Χρονόμετρα
 recipe-tags = Ετικέτες
 recipe-add-to-shopping = Προσθήκη στη λίστα αγορών
+recipe-cook = Μαγείρεμα
+recipe-cook-hint = Έναρξη μαγειρέματος
 recipe-add-all-to-shopping = Προσθήκη όλων στη λίστα αγορών
 recipe-scale-label = Αναλογία
 recipe-servings-label = μερίδες

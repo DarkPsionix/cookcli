@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "./fonts.css";
 
 /* Tailwind v4 is CSS-first. The two things tailwind.config.js used to own —
    class-based dark mode and the list of files to scan for class names — are
@@ -19,39 +20,45 @@
    Twenty-one semantic colour names plus radii and shadows, defined once per
    theme. Every colour in the UI resolves through one of these. Do not
    introduce raw hex values or Tailwind palette utilities in templates.
-   This fork replaces the upstream colours with a cream, terracotta and sage
-   palette; the token names are upstream's.
-   --accent-strong is the fill for controls that carry white text
-   (--accent-ink), so it has to clear AA (4.5:1) under white in both themes.
+   This fork replaces the upstream colours with a spinach green, beetroot and
+   pea green palette; the token names are upstream's, plus --field* and
+   --highlight*.
+   --accent-strong is the fill for controls that carry --accent-ink (white in
+   light, near-black in dark), so that pair has to clear AA (4.5:1).
    --accent itself stays on icons, borders, focus rings and status dots.
    ============================================================ */
 :root {
     color-scheme: light;
 
-    --bg:            #f5f0e8;
-    --surface:       #fdfaf5;
-    --surface-sunk:  #eee7db;
-    --border:        #ded6c8;
-    --border-strong: #bfb4a2;
-    --text:          #1a1612;
-    --text-muted:    #5e5140;
-    --text-faint:    #695c49;
-    --accent:        #b44b27;   /* terracotta */
-    --accent-strong: #a8401a;   /* darker terracotta: fills that carry white text */
-    --accent-text:   #8a3a1c;
-    --accent-soft:   #f3dccf;
+    --bg:            #fbfdf9;
+    --surface:       #ffffff;
+    --surface-sunk:  #ebf2e3;
+    --border:        #cfdac7;
+    --border-strong: #a9b9a2;
+    --text:          #15211a;
+    --text-muted:    #46564b;
+    --text-faint:    #566659;
+    --accent:        #a3195b;   /* beetroot */
+    --accent-strong: #a3195b;   /* fills that carry --accent-ink */
+    --accent-text:   #94154f;
+    --accent-soft:   #f7e1eb;
     --accent-ink:    #ffffff;
-    --ok:            #4a5b3f;   /* sage, darkened for AA */
-    --ok-soft:       #e3e9da;
-    --danger:        #c4261c;   /* DS Text/Warning, darkened for AA */
-    --danger-soft:   #f7dfdc;
+    --ok:            #2c6340;
+    --ok-soft:       #deeedd;
+    --danger:        #b8281b;
+    --danger-soft:   #f9e2de;
     --danger-ink:    #ffffff;
-    /* Links. The palette is entirely warm, so this is the dark end of
-       the terracotta rather than a blue; every link also carries an underline
-       so the affordance never rests on hue alone. */
-    --info:          #8a3d14;
-    --disabled:      #d6ccbd;
-    --inactive:      #7e694d;
+    /* Links take the accent; each also carries an underline, so the
+       affordance never rests on hue alone. */
+    --info:          #94154f;
+    --disabled:      #c9d2c3;
+    --inactive:      #6a7a6c;
+    /* The deep green field (ingredients, folders) and the one highlight on it. */
+    --field:          #1f4630;
+    --field-ink:      #ffffff;
+    --field-line:     #5f7f6c;
+    --highlight:      #cfe39a;
+    --highlight-ink:  #15211a;
     /* The one cool hue: a nutrient with no threshold to judge it by. */
     --cool:          #0b6b63;   /* "no threshold": turquoise, 5.6:1 on --cool-soft */
     --cool-soft:     #d9f0ee;
@@ -72,8 +79,11 @@
     --fam-min:       #a0612a;
     --fam-vit:       #b0408a;
 
-    --radius-control: 6px;
-    --radius-card:    6px;
+    --font-ui:   "Commissioner", system-ui, sans-serif;
+    --font-read: "Literata", Georgia, "Times New Roman", serif;
+
+    --radius-control: 10px;
+    --radius-card:    10px;
 
     /* Two elevations. In-flow surfaces get --shadow-card, which is barely a
        shadow at all — the border does the work. --shadow-overlay is only for
@@ -89,27 +99,33 @@
 .cooking-overlay {
     color-scheme: dark;
 
-    --bg:            #16120e;
-    --surface:       #1e1915;
-    --surface-sunk:  #27211b;
-    --border:        #362f28;
-    --border-strong: #4a4138;
-    --text:          #f0ebe3;
-    --text-muted:    #b3a693;
-    --text-faint:    #9c8f7e;
-    --accent:        #d9653b;
-    --accent-strong: #b44b27;
-    --accent-text:   #ee8a62;
-    --accent-soft:   #3a251b;
-    --accent-ink:    #ffffff;
-    --ok:            #9db28c;
-    --ok-soft:       #232a1d;
-    --danger:        #ff6b60;
-    --danger-soft:   #2e1b1a;
-    --danger-ink:    #16120e;
-    --info:          #e59a6d;
-    --disabled:      #4d453c;
-    --inactive:      #8c8277;
+    --bg:            #111b15;
+    --surface:       #18241c;
+    --surface-sunk:  #203027;
+    --border:        #33473a;
+    --border-strong: #4b6353;
+    --text:          #edf4ec;
+    --text-muted:    #b0c1b2;
+    --text-faint:    #9bae9f;
+    --accent:        #f08ab8;
+    --accent-strong: #f08ab8;
+    --accent-text:   #f49cc3;
+    --accent-soft:   #40202f;
+    --accent-ink:    #2b0a1a;
+    --ok:            #8fcf9f;
+    --ok-soft:       #1c3625;
+    --danger:        #ff8a7a;
+    --danger-soft:   #3d1f1b;
+    --danger-ink:    #2a0803;
+    --info:          #f49cc3;
+    --disabled:      #45564a;
+    --inactive:      #87998b;
+    /* The deep green field (ingredients, folders) and the one highlight on it. */
+    --field:          #1f4630;
+    --field-ink:      #ffffff;
+    --field-line:     #5f7f6c;
+    --highlight:      #cfe39a;
+    --highlight-ink:  #15211a;
     --cool:          #4fd1c5;
     --cool-soft:     #0f2a29;
     --macro-fat:     #7aa2ff;
@@ -154,39 +170,42 @@
     --color-info:        var(--info);
     --color-disabled:    var(--disabled);
     --color-inactive:    var(--inactive);
+    --color-field:       var(--field);
+    --color-field-ink:   var(--field-ink);
+    --font-sans:         var(--font-ui);
+    --font-serif:        var(--font-read);
 }
 
 /* ============================================================
    TYPE SCALE
    Seven steps, each with a role and a line-height chosen for that role.
-   `display` is 30px — the size main's page titles have always been — the
-   rest are the PR #456 scale. Tailwind's xs/sm/base/lg/2xl/3xl names are
+   `display` grows with the window; split pages set theirs larger. Tailwind's xs/sm/base/lg/2xl/3xl names are
    aliased onto the steps so a stray `text-sm` cannot drift off the scale.
    ============================================================ */
 @theme {
-    --text-display: 30px;
-    --text-display--line-height: 1.2;
-    --text-display--letter-spacing: -.01em;
+    --text-display: clamp(2rem, 3.4vw, 2.625rem);
+    --text-display--line-height: 1.06;
+    --text-display--letter-spacing: -.02em;
 
-    --text-title: 18px;
+    --text-title: 21px;
     --text-title--line-height: 1.35;
     --text-title--letter-spacing: -.005em;
 
-    --text-read: 16px;
+    --text-read: 17px;
     --text-read--line-height: 1.6;
 
-    --text-body: 14px;
+    --text-body: 16px;
     --text-body--line-height: 1.5;
 
-    --text-ui: 13px;
+    --text-ui: 15px;
     --text-ui--line-height: 1.4;
 
-    --text-meta: 12px;
+    --text-meta: 14px;
     --text-meta--line-height: 1.4;
 
-    --text-label: 11px;
+    --text-label: 14px;
     --text-label--line-height: 1.3;
-    --text-label--letter-spacing: .06em;
+    --text-label--letter-spacing: 0;
 
     --text-xs:   var(--text-meta);
     --text-xs--line-height: var(--text-meta--line-height);
@@ -203,6 +222,7 @@
 }
 
 body {
+    font-family: var(--font-ui);
     font-size: var(--text-body);
     line-height: 1.5;
 }
@@ -227,19 +247,24 @@ body {
         --text:          #111111;
         --text-muted:    #444444;
         --text-faint:    #666666;
-        --accent:        #a8380c;
-        --accent-strong: #a8380c;
-        --accent-text:   #a8380c;
-        --accent-soft:   #f7ece5;
+        --accent:        #94154f;
+        --accent-strong: #94154f;
+        --accent-text:   #94154f;
+        --accent-soft:   #f7e1eb;
         --accent-ink:    #ffffff;
         --ok:            #23624a;
         --ok-soft:       #eaf3ee;
         --danger:        #96201a;
         --danger-soft:   #f8eae9;
         --danger-ink:    #ffffff;
-        --info:          #1f4f86;
+        --info:          #94154f;
         --disabled:      #cccccc;
         --inactive:      #767676;
+        --field:         #ffffff;
+        --field-ink:     #111111;
+        --field-line:    #cccccc;
+        --highlight:     #ffffff;
+        --highlight-ink: #111111;
 
         --shadow-card:    none;
         --shadow-overlay: none;
@@ -248,18 +273,20 @@ body {
     .card,
     .btn,
     .stepper,
-    .nav-card,
-    .recipe-card,
-    .step-box,
-    .ingredient-row {
+    .nav-card {
         border: 1px solid var(--border) !important;
         box-shadow: none !important;
     }
 
     .card,
-    .step-box {
+    .step-box,
+    .ingredient-row {
         break-inside: avoid;
     }
+
+    /* No tint behind a timer on paper, so no room for it either. */
+    .timer-badge { padding: 0 !important; border: 0 !important; }
+    .step-picture-link { display: none !important; }
 }
 
 /* ============================================================
@@ -370,6 +397,6 @@ body {
 /* Accent bars — map CodeMirror's hardcoded #d11/orange/#999/#66d onto tokens so
    they read in both themes. */
 .cm-tooltip.cm-tooltip .cm-diagnostic-error   { border-left-color: var(--danger); }
-.cm-tooltip.cm-tooltip .cm-diagnostic-warning { border-left-color: var(--accent); }
+.cm-tooltip.cm-tooltip .cm-diagnostic-warning { border-left-color: var(--warn); }
 .cm-tooltip.cm-tooltip .cm-diagnostic-info    { border-left-color: var(--info); }
 .cm-tooltip.cm-tooltip .cm-diagnostic-hint    { border-left-color: var(--info); }

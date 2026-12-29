@@ -2,6 +2,7 @@
 recipes-title = Todas las Recetas
 recipes-directory-title = { $name }
 recipes-empty = No se encontraron recetas en este directorio.
+recipes-folders = Carpetas
 recipes-count =
     { $count ->
         [one] { $count } receta
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, opcional)
 recipe-timers = Temporizadores
 recipe-tags = Etiquetas
 recipe-add-to-shopping = Agregar a la lista de compras
+recipe-cook = Cocinar
+recipe-cook-hint = Empezar a cocinar
 recipe-add-all-to-shopping = Agregar todo a la lista de compras
 recipe-scale-label = Escala
 recipe-servings-label = porciones

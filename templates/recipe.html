@@ -2,6 +2,8 @@
 
 {% block title %}{{ recipe.name }} - Cook{% endblock %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <script type="application/ld+json">{{ self.recipe_jsonld()|safe }}</script>
 <div>
@@ -25,14 +27,14 @@
         <!-- Recipe image if available -->
         {% match image_path %}
         {% when Some with (img) %}
-        <div class="mb-6 max-w-4xl mx-auto flex justify-center">
-            <img src="{{ img }}" alt="{{ recipe.name }}" class="rounded-xl shadow-[var(--shadow-card)] max-w-full h-auto max-h-[500px]">
+        <div class="mb-6">
+            <img src="{{ img }}" alt="{{ recipe.name }}" class="recipe-picture">
         </div>
         {% when None %}
         {% endmatch %}
 
         <!-- Title bar with scale and shopping list button -->
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 print:flex-row print:items-center">
+        <div class="mb-4 print:flex print:justify-between print:items-center">
             <h1 class="text-display font-bold text-text print:text-2xl">
                 {{ recipe.name }}
             </h1>
@@ -44,78 +46,6 @@
             <div class="hidden print:block text-lg font-normal text-muted">{{ tr.t("recipe-scale-label") }}: {{ scale }}x</div>
             {% endmatch %}
             {% endif %}
-            <div class="flex flex-wrap items-center gap-2 lg:gap-3 print:hidden">
-                {% if !static_mode %}
-                <div class="flex items-center">
-                    {% match servings %}
-                    {% when Some with (servings) %}
-                    {# The recipe declares servings: count servings, from half a
-                       serving up, with no upper bound. A menu's `?scale=` can
-                       still land below half a serving or between steps, so
-                       the field takes that the way the scale field does. #}
-                    <label for="servings" class="text-sm font-medium text-muted mr-2">{{ tr.t("label-servings") }}:</label>
-                    <div class="stepper">
-                        <button type="button" aria-label="{{ tr.t("aria-decrease-servings") }}" onclick="adjustScale(-0.5)">&minus;</button>
-                        <input type="number"
-                               id="servings"
-                               value="{{ servings.chosen }}"
-                               min="{% if servings.chosen < 0.5 %}{{ servings.chosen }}{% else %}0.5{% endif %}"
-                               step="any"
-                               data-base-servings="{{ servings.base }}"
-                               onchange="goToScale(this.value)">
-                        <button type="button" aria-label="{{ tr.t("aria-increase-servings") }}" onclick="adjustScale(0.5)">+</button>
-                    </div>
-                    {% when None %}
-                    <label for="scale" class="text-sm font-medium text-muted mr-2">{{ tr.t("recipe-scale-label") }}:</label>
-                    <div class="stepper">
-                        <button type="button" aria-label="{{ tr.t("aria-decrease-scale") }}" onclick="adjustScale(-0.5)">&minus;</button>
-                        <input type="number"
-                               id="scale"
-                               value="{{ scale }}"
-                               {#- A menu can open a recipe at any factor, such as 0.333 for one
-                                   serving of three: the field takes it rather than showing it as
-                                   invalid, and − stops there rather than jumping up to 0.5. #}
-                               min="{% if scale < 0.5 %}{{ scale }}{% else %}0.5{% endif %}"
-                               max="200"
-                               step="any"
-                               onchange="goToScale(this.value)">
-                        <button type="button" aria-label="{{ tr.t("aria-increase-scale") }}" onclick="adjustScale(0.5)">+</button>
-                    </div>
-                    {% endmatch %}
-                </div>
-                {% if viewer.can_edit_recipes() %}
-                <a href="{{ prefix }}/edit/{{ recipe_path }}" class="btn" title="{{ tr.t("action-edit") }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                    </svg>
-                    <span class="hidden lg:inline">{{ tr.t("action-edit") }}</span>
-                </a>
-                {% endif %}
-                {% if viewer.can_edit_lists() %}
-                <button onclick="addToShoppingList(event, {{ recipe_path|json }})" class="btn" title="{{ tr.t("recipe-add-to-shopping") }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                    <span class="hidden lg:inline">{{ tr.t("recipe-add-to-shopping") }}</span>
-                </button>
-                {% endif %}
-                {% endif %}
-                <button id="start-cooking-btn" onclick="startCookingMode()" class="btn btn-primary" title="Start Cooking">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span class="hidden lg:inline">Cook</span>
-                </button>
-                {% if static_mode %}
-                <a href="{{ prefix }}/recipe/{{ recipe_path }}.cook" download class="btn" title="Download .cook source">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
-                    </svg>
-                    <span class="hidden lg:inline">.cook</span>
-                </a>
-                {% endif %}
-            </div>
         </div>
 
         <!-- Recipe info section -->
@@ -142,10 +72,10 @@
             {% endmatch %}
 
             <!-- Metadata row -->
-            <div id="metadata-container" class="flex flex-wrap gap-3">
+            <div id="metadata-container" class="recipe-facts">
                 {% match metadata.servings %}
                 {% when Some with (servings) %}
-                <span class="metadata-pill metadata-servings">👥 {{ servings }} {{ tr.t("recipe-servings-label") }}</span>
+                <span class="metadata-pill metadata-servings">{{ servings }} {{ tr.t("recipe-servings-label") }}</span>
                 {% when None %}
                 {% endmatch %}
                 {#- Scaled away from the servings it was written for: say so, since
@@ -156,7 +86,7 @@
                 {% when Some with (count) %}
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-servings"
-                   title="{{ tr.t("recipe-written-for-hint") }}">📖 {{ tr.tn("recipe-written-for", count) }}</a>
+                   title="{{ tr.t("recipe-written-for-hint") }}">{{ tr.tn("recipe-written-for", count) }}</a>
                 {% when None %}
                 {% endmatch %}
                 {% endif %}
@@ -165,12 +95,12 @@
                 {% if servings.is_none() && scale != 1.0 %}
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-scale"
-                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">📖 {{ tr.tf("recipe-scaled-from-original", scale) }}</a>
+                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">{{ tr.tf("recipe-scaled-from-original", scale) }}</a>
                 {% endif %}
 
                 {% match metadata.time %}
                 {% when Some with (time) %}
-                <span class="metadata-pill metadata-time">⏱️ {{ time }}</span>
+                <span class="metadata-pill metadata-time">{{ time }}</span>
                 {% when None %}
                 {% endmatch %}
 
@@ -182,43 +112,43 @@
 
                 {% match metadata.difficulty %}
                 {% when Some with (difficulty) %}
-                <span class="metadata-pill metadata-difficulty">📊 {{ difficulty }}</span>
+                <span class="metadata-pill metadata-difficulty">{{ difficulty }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.course %}
                 {% when Some with (course) %}
-                <span class="metadata-pill metadata-course">🍽️ {{ course }}</span>
+                <span class="metadata-pill metadata-course">{{ course }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.prep_time %}
                 {% when Some with (prep_time) %}
-                <span class="metadata-pill metadata-prep">⏱️ {{ tr.t("meta-prep-time") }}: {{ prep_time }}</span>
+                <span class="metadata-pill metadata-prep">{{ tr.t("meta-prep-time") }}: {{ prep_time }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.cook_time %}
                 {% when Some with (cook_time) %}
-                <span class="metadata-pill metadata-cook">🔥 {{ tr.t("meta-cook-time") }}: {{ cook_time }}</span>
+                <span class="metadata-pill metadata-cook">{{ tr.t("meta-cook-time") }}: {{ cook_time }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.cuisine %}
                 {% when Some with (cuisine) %}
-                <span class="metadata-pill metadata-cuisine">🌍 {{ cuisine }}</span>
+                <span class="metadata-pill metadata-cuisine">{{ cuisine }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.diet %}
                 {% when Some with (diet) %}
-                <span class="metadata-pill metadata-diet">🥗 {{ diet }}</span>
+                <span class="metadata-pill metadata-diet">{{ diet }}</span>
                 {% when None %}
                 {% endmatch %}
 
                 {% match metadata.author %}
                 {% when Some with (author) %}
-                <span class="metadata-pill metadata-author">👤 {{ author }}</span>
+                <span class="metadata-pill metadata-author">{{ tr.t("meta-author") }}: {{ author }}</span>
                 {% when None %}
                 {% endmatch %}
 
@@ -239,31 +169,103 @@
 
             {% when None %}
             {% if scale != 1.0 %}
-            <div id="metadata-container" class="flex flex-wrap gap-3">
+            <div id="metadata-container" class="recipe-facts">
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-scale"
-                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">📖 {{ tr.tf("recipe-scaled-from-original", scale) }}</a>
+                   title="{{ tr.t("recipe-scaled-from-original-hint") }}">{{ tr.tf("recipe-scaled-from-original", scale) }}</a>
             </div>
             {% endif %}
             {% endmatch %}
         </div>
+            <div class="flex flex-wrap items-center gap-2 mt-6 print:hidden">
+                <button id="start-cooking-btn" onclick="startCookingMode()" class="btn btn-primary" title="{{ tr.t("recipe-cook-hint") }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    {{ tr.t("recipe-cook") }}
+                </button>
+                {% if !static_mode %}
+                {% if viewer.can_edit_recipes() %}
+                <a href="{{ prefix }}/edit/{{ recipe_path }}" class="btn" title="{{ tr.t("action-edit") }}" aria-label="{{ tr.t("action-edit") }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">{{ tr.t("action-edit") }}</span>
+                </a>
+                {% endif %}
+                {% if viewer.can_edit_lists() %}
+                <button onclick="addToShoppingList(event, {{ recipe_path|json }})" class="btn" title="{{ tr.t("recipe-add-to-shopping") }}" aria-label="{{ tr.t("recipe-add-to-shopping") }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">{{ tr.t("recipe-add-to-shopping") }}</span>
+                </button>
+                {% endif %}
+                {% endif %}
+                {% if static_mode %}
+                <a href="{{ prefix }}/recipe/{{ recipe_path }}.cook" download class="btn" title="Download .cook source" aria-label="Download .cook source">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+                    </svg>
+                    <span class="hidden sm:inline">.cook</span>
+                </a>
+                {% endif %}
+            </div>
     </div>
 
-    <div id="recipe-body" class="grid md:grid-cols-3 gap-8 mb-8">
-        <div class="md:col-span-1">
-            <div class="card p-6">
-                <h2 class="text-title font-bold mb-4 text-accent-text">🥘 {{ tr.t("recipe-ingredients") }}</h2>
+    <div id="recipe-body" class="split-contents">
+        <aside class="split-aside">
+            <div class="split-aside-inner">
+                <h2 class="mb-4">{{ tr.t("recipe-ingredients") }}</h2>
+                <div class="flex items-center print:hidden">
+                    {% match servings %}
+                    {% when Some with (servings) %}
+                    {# The recipe declares servings: count servings, from half a
+                       serving up, with no upper bound. A menu's `?scale=` can
+                       still land below half a serving or between steps, so
+                       the field takes that the way the scale field does. #}
+                    <label for="servings" class="text-sm font-medium mr-3">{{ tr.t("label-servings") }}:</label>
+                    <div class="stepper">
+                        <button type="button" aria-label="{{ tr.t("aria-decrease-servings") }}" onclick="adjustScale(-0.5)">&minus;</button>
+                        <input type="number"
+                               id="servings"
+                               value="{{ servings.chosen }}"
+                               min="{% if servings.chosen < 0.5 %}{{ servings.chosen }}{% else %}0.5{% endif %}"
+                               step="any"
+                               data-base-servings="{{ servings.base }}"
+                               onchange="goToScale(this.value)">
+                        <button type="button" aria-label="{{ tr.t("aria-increase-servings") }}" onclick="adjustScale(0.5)">+</button>
+                    </div>
+                    {% when None %}
+                    <label for="scale" class="text-sm font-medium mr-3">{{ tr.t("recipe-scale-label") }}:</label>
+                    <div class="stepper">
+                        <button type="button" aria-label="{{ tr.t("aria-decrease-scale") }}" onclick="adjustScale(-0.5)">&minus;</button>
+                        <input type="number"
+                               id="scale"
+                               value="{{ scale }}"
+                               {#- A menu can open a recipe at any factor, such as 0.333 for one
+                                   serving of three: the field takes it rather than showing it as
+                                   invalid, and − stops there rather than jumping up to 0.5. #}
+                               min="{% if scale < 0.5 %}{{ scale }}{% else %}0.5{% endif %}"
+                               max="200"
+                               step="any"
+                               onchange="goToScale(this.value)">
+                        <button type="button" aria-label="{{ tr.t("aria-increase-scale") }}" onclick="adjustScale(0.5)">+</button>
+                    </div>
+                    {% endmatch %}
+                </div>
                 {% if sections.len() > 1 %}
                 <!-- Display ingredients grouped by section -->
                 {% for section in sections %}
                 {% if section.ingredients.len() > 0 %}
                 {% match section.name %}
                 {% when Some with (name) %}
-                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">{{ name }}</h3>
+                <h3 class="mt-5 mb-1">{{ name }}</h3>
                 {% when None %}
-                {% if !loop.first %}<h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">{{ tr.t("recipe-main-section") }}</h3>{% endif %}
+                {% if !loop.first %}<h3 class="mt-5 mb-1">{{ tr.t("recipe-main-section") }}</h3>{% endif %}
                 {% endmatch %}
-                <ul class="ingredient-list space-y-3 {% if !loop.last %}mb-4{% endif %}">
+                <ul class="ingredient-list {% if !loop.last %}mb-4{% endif %}">
                     {% for ingredient in section.ingredients %}
                     <li class="ingredient-row">
                         <div class="flex-1 flex items-center">
@@ -271,12 +273,12 @@
                             {% when Some with (path) %}
                             {% if !static_mode && viewer.can_edit_lists() && !ingredient.optional %}
                             <input type="checkbox" checked
-                                   class="ref-checkbox accent-[var(--accent)] mr-2 shrink-0"
+                                   class="ref-checkbox mr-2 shrink-0"
                                    data-ref-path="{{ path }}"
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
                             {% endif %}
-                            <a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ ingredient.reference_query }}" class="font-medium text-info hover:underline flex items-center gap-1">
+                            <a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ ingredient.reference_query }}" class="font-medium underline underline-offset-4 flex items-center gap-1">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                                 </svg>
@@ -285,7 +287,7 @@
                             {% when None %}
                             {% if !static_mode && viewer.can_edit_lists() && ingredient.optional %}
                             <input type="checkbox"
-                                   class="opt-checkbox accent-[var(--accent)] mr-2 shrink-0"
+                                   class="opt-checkbox mr-2 shrink-0"
                                    data-name="{{ ingredient.name }}"
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
@@ -314,7 +316,7 @@
                 {% endfor %}
                 {% else %}
                 <!-- Fallback to original flat list for recipes without sections -->
-                <ul class="ingredient-list space-y-3">
+                <ul class="ingredient-list">
                     {% for ingredient in ingredients %}
                     <li class="ingredient-row">
                         <div class="flex-1 flex items-center">
@@ -322,12 +324,12 @@
                             {% when Some with (path) %}
                             {% if !static_mode && viewer.can_edit_lists() && !ingredient.optional %}
                             <input type="checkbox" checked
-                                   class="ref-checkbox accent-[var(--accent)] mr-2 shrink-0"
+                                   class="ref-checkbox mr-2 shrink-0"
                                    data-ref-path="{{ path }}"
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
                             {% endif %}
-                            <a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ ingredient.reference_query }}" class="font-medium text-info hover:underline flex items-center gap-1">
+                            <a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ ingredient.reference_query }}" class="font-medium underline underline-offset-4 flex items-center gap-1">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                                 </svg>
@@ -336,7 +338,7 @@
                             {% when None %}
                             {% if !static_mode && viewer.can_edit_lists() && ingredient.optional %}
                             <input type="checkbox"
-                                   class="opt-checkbox accent-[var(--accent)] mr-2 shrink-0"
+                                   class="opt-checkbox mr-2 shrink-0"
                                    data-name="{{ ingredient.name }}"
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
@@ -364,8 +366,8 @@
                 {% endif %}
 
                 {% if cookware.len() > 0 %}
-                <h2 class="text-title font-bold mt-6 mb-4 text-text">🍳 {{ tr.t("recipe-cookware") }}</h2>
-                <ul class="cookware-list ingredient-list space-y-2">
+                <h2 class="mt-8 mb-2">{{ tr.t("recipe-cookware") }}</h2>
+                <ul class="cookware-list ingredient-list">
                     {% for item in cookware %}
                     <li class="ingredient-row">
                         <div class="flex-1 flex items-center">
@@ -384,17 +386,17 @@
                 </ul>
                 {% endif %}
             </div>
-        </div>
+        </aside>
 
-        <div class="md:col-span-2">
-            <div class="card p-6" data-recipe-path="{{ recipe_path }}">
+        <div class="split-rest">
+            <div data-recipe-path="{{ recipe_path }}">
                 {% for (section_index, section) in sections.iter().enumerate() %}
                 {% match section.name %}
                 {% when Some with (name) %}
-                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">{{ name }}</h2>
+                <h2 class="step-section">{{ name }}</h2>
                 {% when None %}
                 {% endmatch %}
-                <ol class="step-list space-y-4 {% if section_index > 0 %}mt-4{% endif %}">
+                <ol class="step-list {% if section_index > 0 %}mt-4{% endif %}">
                     {% for item in section.items %}
                     {% match item %}
                     {% when crate::web::templates::RecipeSectionItem::Step with (step) %}
@@ -407,21 +409,21 @@
                             {% endmatch %}
                             <div class="flex gap-4">
                                 <div class="step-number">{{ step.number }}</div>
-                                <div class="flex-1">
-                                    <div class="step-body mb-2">
-                                        {% for (item_index, step_item) in step.items.iter().enumerate() %}
-                                        {% match step_item %}
-                                        {% when crate::web::templates::StepItem::Text with (text) %}{{ text }}{% when crate::web::templates::StepItem::Ingredient with { name, reference_path, reference_query } %}{% match reference_path %}{% when Some with (path) %}<a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ reference_query }}" class="ingredient-badge hover:underline" title="View recipe: {{ name }}">{{ name }}</a>{% when None %}<span class="ingredient-badge">{{ name }}</span>{% endmatch %}{% when crate::web::templates::StepItem::Cookware with { name, note } %}<span class="cookware-badge">{{ name }}</span>{% match note %}{% when Some with (n) %} <span class="italic text-faint break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ n }}">({{ n }})</span>{% when None %}{% endmatch %}{% when crate::web::templates::StepItem::Timer with { display, seconds } %}{% match seconds %}{% when Some with (secs) %}<span class="timer-badge" data-timer data-timer-key="{{ section_index }}-{{ step.number }}-{{ item_index }}" data-seconds="{{ secs }}" data-display="{{ display }}" data-section="{% match section.name %}{% when Some with (n) %}{{ n }}{% when None %}{% endmatch %}" data-step="{{ step.number }}" role="button" tabindex="0">⏱️ {{ display }}</span>{% when None %}<span class="timer-badge">⏱️ {{ display }}</span>{% endmatch %}{% when crate::web::templates::StepItem::Quantity with (qty) %}<span class="font-bold text-accent-text">{{ qty }}</span>{% when crate::web::templates::StepItem::LineBreak %}<br>{% endmatch %}{% endfor %}
-                                    </div>
+                                <div class="step-main">
                                     {% if step.ingredients.len() > 0 %}
-                                    <div class="step-refs">
+                                    <ul class="step-refs" aria-label="{{ tr.t("recipe-ingredients") }}">
                                         {% for ing in step.ingredients %}
-                                        <span class="inline-block mr-3">
-                                            {{ ing.name }}{% match ing.quantity %}{% when Some with (q) %}: {{ q }}{% when None %}{% endmatch %}{% match ing.unit %}{% when Some with (u) %} {{ u }}{% when None %}{% endmatch %}{% match ing.note %}{% when Some with (note) %} <span class="italic text-faint break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ note }}{% if ing.optional %} {{ tr.t("recipe-optional") }}{% endif %}">{{ tr.note(note, ing.optional) }}</span>{% when None %}{% endmatch %}{% if ing.optional && ing.note.is_none() %} <span class="italic text-faint break-words">{{ tr.t("recipe-optional") }}</span>{% endif %}{% if !loop.last %},{% endif %}
-                                        </span>
+                                        <li>
+                                            <span>{{ ing.name }}{% match ing.note %}{% when Some with (note) %} <span class="italic break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ note }}{% if ing.optional %} {{ tr.t("recipe-optional") }}{% endif %}">{{ tr.note(note, ing.optional) }}</span>{% when None %}{% endmatch %}{% if ing.optional && ing.note.is_none() %} <span class="italic break-words">{{ tr.t("recipe-optional") }}</span>{% endif %}</span>
+                                            {% if ing.quantity.is_some() || ing.unit.is_some() %}<b>{% match ing.quantity %}{% when Some with (q) %}{{ q }}{% when None %}{% endmatch %}{% match ing.unit %}{% when Some with (u) %} {{ u }}{% when None %}{% endmatch %}</b>{% endif %}
+                                        </li>
                                         {% endfor %}
-                                    </div>
+                                    </ul>
                                     {% endif %}
+                                    <div class="step-body">
+                                        {% for (item_index, step_item) in step.items.iter().enumerate() %}{% match step_item %}
+                                        {% when crate::web::templates::StepItem::Text with (text) %}{{ text }}{% when crate::web::templates::StepItem::Ingredient with { name, reference_path, reference_query } %}{% match reference_path %}{% when Some with (path) %}<a href="{{ prefix }}/recipe/{{ path }}{% if static_mode %}.html{% endif %}{{ reference_query }}" class="ingredient-badge hover:underline" title="View recipe: {{ name }}">{{ name }}</a>{% when None %}<span class="ingredient-badge">{{ name }}</span>{% endmatch %}{% when crate::web::templates::StepItem::Cookware with { name, note } %}<span class="cookware-badge">{{ name }}</span>{% match note %}{% when Some with (n) %} <span class="italic text-faint break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ n }}">({{ n }})</span>{% when None %}{% endmatch %}{% when crate::web::templates::StepItem::Timer with { display, seconds } %}{% match seconds %}{% when Some with (secs) %}<span class="timer-badge" data-timer data-timer-key="{{ section_index }}-{{ step.number }}-{{ item_index }}" data-seconds="{{ secs }}" data-display="{{ display }}" data-section="{% match section.name %}{% when Some with (n) %}{{ n }}{% when None %}{% endmatch %}" data-step="{{ step.number }}" role="button" tabindex="0">{{ display }}</span>{% when None %}<span class="timer-badge">{{ display }}</span>{% endmatch %}{% when crate::web::templates::StepItem::Quantity with (qty) %}<span class="font-bold text-accent-text">{{ qty }}</span>{% when crate::web::templates::StepItem::LineBreak %}<br>{% endmatch %}{% endfor %}
+                                    </div>
                                 </div>
                                 {% if !static_mode && viewer.can_edit_recipes() %}
                                 {% let picture_label %}{% if step.image_path.is_some() %}{% let picture_label = tr.t("step-picture-change") %}{% else %}{% let picture_label = tr.t("step-picture-add") %}{% endif %}
@@ -437,7 +439,6 @@
                     </li>
                     {% when crate::web::templates::RecipeSectionItem::Note with (note) %}
                     <li class="recipe-note mb-3">
-                        <span>📝</span>
                         <p class="m-0" style="white-space: pre-line">{{ note|link_urls|safe }}</p>
                     </li>
                     {% endmatch %}

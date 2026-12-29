@@ -99,7 +99,7 @@ test.describe('Accessibility', () => {
     await helpers.navigateTo('/');
 
     // Check navigation has proper role
-    const nav = page.getByRole('navigation');
+    const nav = page.getByRole('navigation').first();
     await expect(nav).toBeVisible();
 
     // Check search has proper label

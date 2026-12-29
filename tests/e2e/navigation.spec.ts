@@ -57,7 +57,7 @@ test.describe('Navigation', () => {
 
       if (breadcrumbCount > 0) {
         // Navigate back using breadcrumb
-        await breadcrumbs.first().click();
+        await breadcrumbs.first().getByRole('link').first().click();
         await page.waitForLoadState('networkidle');
         await expect(page.locator('h1')).toContainText(/Recipe/);
       }

@@ -2037,7 +2037,7 @@ mod servings_tests {
         assert!(html.contains(r#"value="4""#));
         assert!(html.contains(r#"data-base-servings="4""#));
         assert!(!html.contains(r#"id="scale""#));
-        assert!(html.contains("👥 4 servings"));
+        assert!(html.contains(">4 servings<"));
     }
 
     /// #838: custom metadata whose value YAML reads as a number or a boolean
@@ -2123,7 +2123,7 @@ mod servings_tests {
 
         let html = template.render().unwrap();
         assert!(html.contains("300"), "200 g x 1.5: {html}");
-        assert!(html.contains("👥 6 servings"));
+        assert!(html.contains(">6 servings</span>"));
         assert!(html.contains("6 servings</div>"), "print header");
     }
 
@@ -2132,7 +2132,7 @@ mod servings_tests {
         let half = page(SERVES_FOUR, 1.0, Some(0.5));
         assert_eq!(half.scale, 0.125);
         // `scale` rounds the metadata to a whole serving; the pill must not.
-        assert!(half.render().unwrap().contains("👥 0.5 servings"));
+        assert!(half.render().unwrap().contains(">0.5 servings<"));
 
         assert_eq!(page(SERVES_FOUR, 1.0, Some(1000.0)).scale, 250.0);
     }
@@ -2146,12 +2146,12 @@ mod servings_tests {
         assert!(!html.contains("metadata-original-servings"), "unscaled");
 
         let html = page(SERVES_FOUR, 1.0, Some(6.0)).render().unwrap();
-        assert!(html.contains("📖 Written for 4 servings"), "{html}");
+        assert!(html.contains("Written for 4 servings"), "{html}");
         assert!(html.contains(r#"<a href="/recipe/Soup""#));
 
         let one = "---\nservings: 1\n---\n\nAdd @flour{200%g}.\n";
         let html = page(one, 2.0, None).render().unwrap();
-        assert!(html.contains("📖 Written for 1 serving<"));
+        assert!(html.contains("Written for 1 serving<"));
 
         let html = page(NO_SERVINGS, 2.0, None).render().unwrap();
         assert!(!html.contains("metadata-original-servings"), "no servings");
@@ -2166,12 +2166,12 @@ mod servings_tests {
 
         // No metadata at all: the badge gets a row of its own.
         let html = page(NO_SERVINGS, 1.5, None).render().unwrap();
-        assert!(html.contains("📖 ×1.5 of the original recipe"), "{html}");
+        assert!(html.contains("×1.5 of the original recipe"), "{html}");
         assert!(html.contains(r#"<a href="/recipe/Soup""#));
 
         let titled = "---\ntitle: Soup\n---\n\nAdd @flour{200%g}.\n";
         let html = page(titled, 0.333333, None).render().unwrap();
-        assert_eq!(html.matches("📖 ×0.333 of the original recipe").count(), 1);
+        assert_eq!(html.matches("×0.333 of the original recipe").count(), 1);
 
         // A recipe with servings says what it was written for instead.
         let html = page(SERVES_FOUR, 1.5, None).render().unwrap();
@@ -2329,8 +2329,8 @@ mod servings_tests {
 
         let (template, html) = menu_html("servings: 2\n", 1.0, Some(4.0));
         assert_eq!(template.scale, 2.0);
-        assert!(html.contains("👥 4 servings"));
-        assert!(html.contains("📖 Written for 2 servings"));
+        assert!(html.contains(">4 servings<"));
+        assert!(html.contains("Written for 2 servings"));
     }
 
     #[test]
@@ -2339,7 +2339,7 @@ mod servings_tests {
         assert_eq!(template.scale, 2.0, "?servings= is ignored");
         assert!(template.servings.is_none());
         assert!(html.contains(r#"id="scale""#));
-        assert!(html.contains("📖 ×2 of the original recipe"));
+        assert!(html.contains("×2 of the original recipe"));
     }
 
     /// A recipe that declares servings is linked by its servings, as its page

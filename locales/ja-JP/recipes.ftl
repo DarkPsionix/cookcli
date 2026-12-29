@@ -2,6 +2,7 @@
 recipes-title = すべてのレシピ
 recipes-directory-title = { $name }
 recipes-empty = このフォルダにはレシピがありません。
+recipes-folders = フォルダ
 recipes-count = { $count } 件のレシピ
 
 # Recipe Display
@@ -14,6 +15,8 @@ recipe-note-optional = （{ $note }、任意）
 recipe-timers = タイマー
 recipe-tags = タグ
 recipe-add-to-shopping = 買い物リストに追加
+recipe-cook = 調理する
+recipe-cook-hint = 調理を始める
 recipe-add-all-to-shopping = すべて買い物リストに追加
 recipe-scale-label = 倍率
 recipe-servings-label = 人分

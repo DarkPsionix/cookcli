@@ -2,6 +2,7 @@
 recipes-title = Alle Recepten
 recipes-directory-title = { $name }
 recipes-empty = Geen recepten gevonden in deze map.
+recipes-folders = Mappen
 recipes-count =
     { $count ->
         [one] { $count } recept
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, optioneel)
 recipe-timers = Timers
 recipe-tags = Tags
 recipe-add-to-shopping = Toevoegen aan boodschappenlijst
+recipe-cook = Koken
+recipe-cook-hint = Beginnen met koken
 recipe-add-all-to-shopping = Alles toevoegen aan boodschappenlijst
 recipe-scale-label = Schaal
 recipe-servings-label = porties

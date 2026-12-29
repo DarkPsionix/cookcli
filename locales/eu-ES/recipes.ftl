@@ -2,6 +2,7 @@
 recipes-title = Errezeta guztiak
 recipes-directory-title = { $name }
 recipes-empty = Direktorio honetan ez da errezetarik aurkitu.
+recipes-folders = Karpetak
 recipes-count =
     { $count ->
         [one] { $count } errezeta
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, aukerakoa)
 recipe-timers = Tenporizadoreak
 recipe-tags = Etiketak
 recipe-add-to-shopping = Gehitu erosketa zerrendara
+recipe-cook = Sukaldatu
+recipe-cook-hint = Hasi sukaldatzen
 recipe-add-all-to-shopping = Gehitu dena erosketa zerrendara
 recipe-scale-label = Eskala
 recipe-servings-label = anoa

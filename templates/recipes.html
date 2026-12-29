@@ -2,10 +2,12 @@
 
 {% block title %}{{ tr.t("nav-recipes") }} - Cook{% endblock %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <div>
     {% if !breadcrumbs.is_empty() %}
-    <nav class="mb-4">
+    <nav class="mb-4 breadcrumb">
         <ol class="flex items-center space-x-2 text-sm text-muted">
             <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
             {% for crumb in breadcrumbs %}
@@ -91,11 +93,10 @@
 
     {% match todays_menu %}
     {% when Some with (menu) %}
-    <div class="mb-8 card p-6 border-l-[3px] border-l-accent">
+    <div class="mb-8 card p-6 bg-sunk">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex-1">
                 <div class="flex items-center gap-3 mb-2">
-                    <span class="text-2xl">📋</span>
                     <h2 class="text-title font-bold text-text">{{ tr.t("todays-menu-title") }}</h2>
                     <span class="text-sm text-faint">{{ menu.date_display }}</span>
                 </div>
@@ -112,32 +113,33 @@
     {% when None %}
     {% endmatch %}
 
-    <div id="recipes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {#- Where one is in the collection: the way up, then the folders of this one. -#}
+    <aside class="split-aside">
+        <nav class="split-aside-inner folder-nav" aria-label="{{ tr.t("recipes-folders") }}">
+            <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="folder-link"{% if breadcrumbs.is_empty() %} aria-current="page"{% endif %}>{{ tr.t("recipes-title") }}</a>
+            {% for crumb in breadcrumbs %}
+            <a href="{{ prefix }}/directory/{{ crumb.path }}{% if static_mode %}.html{% endif %}" class="folder-link"{% if loop.last %} aria-current="page"{% endif %}>{{ crumb.name }}</a>
+            {% endfor %}
+            {% for item in items %}
+            {% if item.is_directory %}
+            <a href="{{ prefix }}/directory/{{ item.path }}{% if static_mode %}.html{% endif %}" data-type="directory" data-name="{{ item.name }}" class="folder-link folder-child">
+                {#- `folder.jpg` in the folder, as a recipe shows its title picture. -#}
+                {% if let Some(img) = item.image_path %}
+                <img src="{{ img }}" alt="" loading="lazy">
+                {% endif %}
+                <span class="folder-name">{{ item.name }}</span>
+                {% if let Some(count) = item.count %}
+                <span class="folder-count"><span aria-hidden="true">{{ count }}</span><span class="sr-only">{{ tr.tn("recipes-count", count) }}</span></span>
+                {% endif %}
+            </a>
+            {% endif %}
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <div id="recipes-grid" class="recipe-index split-rest">
         {% for item in items %}
-        {% if item.is_directory %}
-        <a href="{{ prefix }}/directory/{{ item.path }}{% if static_mode %}.html{% endif %}" data-type="directory" data-name="{{ item.name }}" class="recipe-card">
-            {#- `folder.jpg` in the folder, as a recipe card shows its title picture. -#}
-            {% match item.image_path %}
-            {% when Some with (img) %}
-            <div class="h-48 bg-sunk overflow-hidden">
-                <img src="{{ img }}" alt="{{ item.name }}" loading="lazy" class="w-full h-full object-cover">
-            </div>
-            <div class="p-6 flex-1">
-            {% when None %}
-            <div class="p-6 flex-1">
-                <div class="recipe-card-icon">
-                    <span>📁</span>
-                </div>
-            {% endmatch %}
-                <h2 class="recipe-card-title">{{ item.name }}</h2>
-                {% match item.count %}
-                {% when Some with (count) %}
-                <span class="text-sm text-accent-text font-medium">{{ tr.tn("recipes-count", count) }}</span>
-                {% when None %}
-                {% endmatch %}
-            </div>
-        </a>
-        {% else %}
+        {% if !item.is_directory %}
         {% include "recipe_card.html" %}
         {% endif %}
         {% endfor %}

@@ -2,6 +2,7 @@
 recipes-title = 全部食谱
 recipes-directory-title = { $name }
 recipes-empty = 此目录中没有食谱。
+recipes-folders = 文件夹
 recipes-count =
     { $count ->
        *[other] { $count } 个食谱
@@ -17,6 +18,8 @@ recipe-note-optional = （{ $note }，可选）
 recipe-timers = 计时器
 recipe-tags = 标签
 recipe-add-to-shopping = 加入购物清单
+recipe-cook = 烹饪
+recipe-cook-hint = 开始烹饪
 recipe-add-all-to-shopping = 全部加入购物清单
 recipe-scale-label = 倍数
 recipe-servings-label = 份

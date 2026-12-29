@@ -2,6 +2,7 @@
 recipes-title = Alla recept
 recipes-directory-title = { $name }
 recipes-empty = Inga recept hittades i denna kategori.
+recipes-folders = Mappar
 recipes-count =
     { $count ->
         [one] { $count } recept
@@ -18,6 +19,8 @@ recipe-note-optional = ({ $note }, valfritt)
 recipe-timers = Timers
 recipe-tags = Taggar
 recipe-add-to-shopping = Lägg till handlingslistan
+recipe-cook = Laga
+recipe-cook-hint = Börja laga
 recipe-add-all-to-shopping = Lägg allt till handlingslistan
 recipe-scale-label = Skala
 recipe-servings-label = portioner

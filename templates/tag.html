@@ -68,7 +68,7 @@
     </div>
     {% endif %}
 
-    <div id="recipes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-tag="{{ slug }}">
+    <div id="recipes-grid" class="recipe-index" data-tag="{{ slug }}">
         {% for item in items %}
         {% include "recipe_card.html" %}
         {% endfor %}

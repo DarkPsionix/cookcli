@@ -351,10 +351,11 @@ Component classes live in `static/css/components.css` and resolve every colour t
 - `.btn`, `.btn-primary`, `.btn-danger`, `.btn-sm` - 40px controls (32px compact); one accent-filled primary per view
 - `.icon-btn` - 36px icon-only control
 - `.nav-card`, `.nav-pill`, `.menu-item` - Navigation card, pills, and small-screen menu rows
-- `.recipe-card`, `.recipe-card-icon`, `.recipe-card-title` - Index cards with a flat icon disc
+- `.split`, `.split-aside`, `.split-rest` - Page with a green column (recipe ingredients, folders); a band on small screens
+- `.recipe-index`, `.recipe-card`, `.recipe-card-title` - Recipes as the lines of an index
 - `.ingredient-badge`, `.cookware-badge`, `.timer-badge` - Inline recipe entities (tint, dotted underline, chip)
-- `.metadata-pill`, `.tag` - Neutral bordered pills
-- `.step-box`, `.step-number`, `.step-body`, `.step-refs` - Boxed recipe steps
+- `.metadata-pill` - Recipe facts as plain text; `.tag` - neutral bordered pill
+- `.step-box`, `.step-number`, `.step-main`, `.step-refs` - Recipe steps, each with its own ingredients
 - `.ingredient-row`, `.row`, `.row-value`, `.row-note` - List rows
 - `.pantry-row`, `.pantry-editor`, `.pantry-expiry`, `.pantry-actions`, `.item-status-dot` - Pantry item rows, their edit panel, expiry tags and stock state
 - `.stepper`, `.select`, `.search-input` - Form controls

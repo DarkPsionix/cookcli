@@ -21,7 +21,7 @@ test.describe('Static site search over file://', () => {
     const repoRoot = path.resolve(__dirname, '../..');
     execFileSync(
       path.join(repoRoot, 'target/debug/cook'),
-      ['build', 'web', outDir, '--base-path', path.join(repoRoot, 'seed')],
+      ['build', 'web', outDir, '--base-path', path.join(repoRoot, 'seed'), '--lang', 'en-US'],
       { cwd: repoRoot },
     );
     indexUrl = pathToFileURL(path.join(outDir, 'index.html')).href;

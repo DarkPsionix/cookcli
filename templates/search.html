@@ -13,13 +13,13 @@
         </p>
     </div>
 
-    <div id="search-page-results" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div id="search-page-results" class="recipe-index">
         {% for item in items %}
         {% include "recipe_card.html" %}
         {% endfor %}
 
         {% if items.is_empty() %}
-        <div class="text-faint text-center py-8 md:col-span-2 lg:col-span-3">
+        <div class="text-faint text-center py-8">
             {{ tr.t("search-no-results") }}
         </div>
         {% endif %}

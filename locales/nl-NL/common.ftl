@@ -52,3 +52,7 @@ new-recipe-create = Recept Aanmaken
 delete-recipe = Recept Verwijderen
 delete-recipe-confirm = Weet je zeker dat je dit recept wilt verwijderen?
 delete-recipe-warning = Deze actie kan niet ongedaan worden gemaakt.
+
+# Errors
+error-title = Er is iets misgegaan
+error-back-home = Terug naar recepten

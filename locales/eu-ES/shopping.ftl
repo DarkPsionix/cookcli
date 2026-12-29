@@ -26,3 +26,4 @@ shopping-failed-to-generate = Errorea erosketa zerrenda sortzerakoan
 shopping-failed-to-add = Errorea erosketa zerrendara gehitzerakoan
 shopping-error = Errorea
 shopping-print = Inprimatu
+shopping-include-in-list = Sartu erosketa zerrendan

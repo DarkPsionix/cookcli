@@ -52,3 +52,7 @@ new-recipe-create = Sortu errezeta
 delete-recipe = Ezabatu errezeta
 delete-recipe-confirm = Ziur zaude errezeta hau ezabatu nahi duzula?
 delete-recipe-warning = Ekintza hau ezin da desegin.
+
+# Errors
+error-title = Zerbait gaizki joan da
+error-back-home = Itzuli errezetetara

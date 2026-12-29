@@ -52,3 +52,7 @@ new-recipe-create = Rezept erstellen
 delete-recipe = Rezept löschen
 delete-recipe-confirm = Möchten Sie dieses Rezept wirklich löschen?
 delete-recipe-warning = Diese Aktion kann nicht rückgängig gemacht werden.
+
+# Errors
+error-title = Etwas ist schiefgelaufen
+error-back-home = Zurück zu den Rezepten

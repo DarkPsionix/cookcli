@@ -52,3 +52,7 @@ new-recipe-create = Creer la Recette
 delete-recipe = Supprimer la Recette
 delete-recipe-confirm = Êtes-vous sûr de vouloir supprimer cette recette?
 delete-recipe-warning = Cette action est irréversible.
+
+# Errors
+error-title = Une erreur est survenue
+error-back-home = Retour aux recettes

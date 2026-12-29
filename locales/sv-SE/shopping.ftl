@@ -26,3 +26,4 @@ shopping-failed-to-generate = Misslyckades att generera handlingslista
 shopping-failed-to-add = Misslyckades att lägga till handlingslista
 shopping-error = Fel
 shopping-print = Skriv ut
+shopping-include-in-list = Inkludera i handlingslistan

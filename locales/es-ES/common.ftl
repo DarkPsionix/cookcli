@@ -52,3 +52,7 @@ new-recipe-create = Crear Receta
 delete-recipe = Eliminar Receta
 delete-recipe-confirm = ¿Estás seguro de que quieres eliminar esta receta?
 delete-recipe-warning = Esta acción no se puede deshacer.
+
+# Errors
+error-title = Algo salió mal
+error-back-home = Volver a las recetas

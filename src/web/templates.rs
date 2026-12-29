@@ -420,6 +420,14 @@ pub struct RecipesTemplate {
     pub viewer: Viewer,
 }
 
+impl RecipesTemplate {
+    /// Nothing but folders here: the page lists them, or it would be blank
+    /// beside the green column.
+    pub fn only_folders(&self) -> bool {
+        !self.items.is_empty() && self.items.iter().all(|item| item.is_directory)
+    }
+}
+
 /// The `/search` page: every hit of the search box's query, best first, as
 /// the recipe index's cards.
 #[cfg(feature = "server")]

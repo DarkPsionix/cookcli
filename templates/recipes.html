@@ -141,6 +141,16 @@
         {% for item in items %}
         {% if !item.is_directory %}
         {% include "recipe_card.html" %}
+        {% else if self.only_folders() %}
+        <a href="{{ prefix }}/directory/{{ item.path }}{% if static_mode %}.html{% endif %}" class="recipe-card folder-line">
+            <div class="recipe-card-main"><h2 class="recipe-card-title">{{ item.name }}</h2></div>
+            {% if let Some(count) = item.count %}
+            <div class="recipe-card-side"><p class="recipe-card-facts">{{ tr.tn("recipes-count", count) }}</p></div>
+            {% endif %}
+            {% if let Some(img) = item.image_path %}
+            <img src="{{ img }}" alt="" loading="lazy" class="recipe-card-picture">
+            {% endif %}
+        </a>
         {% endif %}
         {% endfor %}
 

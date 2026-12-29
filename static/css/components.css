@@ -129,6 +129,11 @@
 
     .folder-link img { width: 2rem; height: 2rem; object-fit: cover; border-radius: 6px; }
     .folder-name { min-width: 0; overflow-wrap: anywhere; }
+    /* The page lists the folders itself: no second list above it on a phone. */
+    @media (max-width: 1023px) {
+        .split:has(.folder-line) .folder-child { display: none; }
+    }
+
     .folder-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 
     @media screen and (min-width: 1024px) {
@@ -549,7 +554,6 @@
     .ingredient-badge {
         color: var(--accent-text);
         font-weight: 600;
-        white-space: nowrap;
     }
 
     /* Distinguished from an ingredient by texture, not hue, so the split is
@@ -557,7 +561,6 @@
     .cookware-badge {
         color: var(--text);
         font-weight: 600;
-        white-space: nowrap;
         text-decoration: underline dotted var(--inactive);
         text-underline-offset: 3px;
     }
@@ -570,7 +573,8 @@
         color: var(--highlight-ink);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
     }
 
     /* Timers are only interactive inside cooking mode (static/js/timers.js) —

@@ -19,49 +19,50 @@
    Twenty-one semantic colour names plus radii and shadows, defined once per
    theme. Every colour in the UI resolves through one of these. Do not
    introduce raw hex values or Tailwind palette utilities in templates.
-   --accent-strong is the fill for controls that carry text: the DS orange
-   (--accent) only reaches 3.7:1 under white text, so filled buttons use
-   this slightly darker step, where white (--accent-ink) clears AA at 4.7:1.
+   This fork replaces the upstream colours with a cream, terracotta and sage
+   palette; the token names are upstream's.
+   --accent-strong is the fill for controls that carry white text
+   (--accent-ink), so it has to clear AA (4.5:1) under white in both themes.
    --accent itself stays on icons, borders, focus rings and status dots.
    ============================================================ */
 :root {
     color-scheme: light;
 
-    --bg:            #fcfcfb;
-    --surface:       #ffffff;
-    --surface-sunk:  #f5f3f0;
-    --border:        #e4e0da;
-    --border-strong: #c3bcb1;
-    --text:          #16161d;   /* DS Text/Primary */
-    --text-muted:    #5f5a51;   /* DS Text/Secondary, darkened for AA */
-    --text-faint:    #6a645b;
-    --accent:        #e15a29;   /* DS Controls/Primary, Icons/Primary */
-    --accent-strong: #c94a1c;   /* --accent darkened until white text clears AA */
-    --accent-text:   #715329;   /* DS Text/Tags */
-    --accent-soft:   #f5dacf;   /* DS Background/UI One */
+    --bg:            #f5f0e8;
+    --surface:       #fdfaf5;
+    --surface-sunk:  #eee7db;
+    --border:        #ded6c8;
+    --border-strong: #bfb4a2;
+    --text:          #1a1612;
+    --text-muted:    #5e5140;
+    --text-faint:    #695c49;
+    --accent:        #b44b27;   /* terracotta */
+    --accent-strong: #a8401a;   /* darker terracotta: fills that carry white text */
+    --accent-text:   #8a3a1c;
+    --accent-soft:   #f3dccf;
     --accent-ink:    #ffffff;
-    --ok:            #3d6849;
-    --ok-soft:       #e2e8df;
+    --ok:            #4a5b3f;   /* sage, darkened for AA */
+    --ok-soft:       #e3e9da;
     --danger:        #c4261c;   /* DS Text/Warning, darkened for AA */
     --danger-soft:   #f7dfdc;
     --danger-ink:    #ffffff;
-    /* Links. The design system is entirely warm, so this is the dark end of
-       the DS orange rather than a blue; every link also carries an underline
+    /* Links. The palette is entirely warm, so this is the dark end of
+       the terracotta rather than a blue; every link also carries an underline
        so the affordance never rests on hue alone. */
     --info:          #8a3d14;
-    --disabled:      #d3cdcb;   /* DS Controls/Disabled */
-    --inactive:      #8a8075;   /* DS Controls/Inactive, darkened for AA */
+    --disabled:      #d6ccbd;
+    --inactive:      #7e694d;
     /* The one cool hue: a nutrient with no threshold to judge it by. */
     --cool:          #0b6b63;   /* "no threshold": turquoise, 5.6:1 on --cool-soft */
     --cool-soft:     #d9f0ee;
     /* The donut and the macros take the colours of the food families: fats blue,
        carbohydrates orange, proteins violet. */
     --macro-fat:     #3b6fc4;
-    --macro-carb:    #d9730d;
+    --macro-carb:    #cc6a0a;
     --macro-prot:    #7c4dcc;
     /* "Medium" on the nutrition cards: amber, as in the traffic-light scheme, so it
        is never mistaken for the red of "high". */
-    --warn:          #c98a00;
+    --warn:          #b57b00;
     --warn-text:     #7a4f00;   /* 6.2:1 on --warn-soft */
     --warn-soft:     #fbefd0;
     /* One colour per family of the nutrition table: macronutrients, other
@@ -88,27 +89,27 @@
 .cooking-overlay {
     color-scheme: dark;
 
-    --bg:            #16161d;
-    --surface:       #1c1c24;
-    --surface-sunk:  #23232c;
-    --border:        #30303b;
-    --border-strong: #43434f;
-    --text:          #efeae6;
-    --text-muted:    #ada69b;
-    --text-faint:    #948d83;
-    --accent:        #e15a29;
-    --accent-strong: #c94a1c;
-    --accent-text:   #f08050;
-    --accent-soft:   #3a2820;
+    --bg:            #16120e;
+    --surface:       #1e1915;
+    --surface-sunk:  #27211b;
+    --border:        #362f28;
+    --border-strong: #4a4138;
+    --text:          #f0ebe3;
+    --text-muted:    #b3a693;
+    --text-faint:    #9c8f7e;
+    --accent:        #d9653b;
+    --accent-strong: #b44b27;
+    --accent-text:   #ee8a62;
+    --accent-soft:   #3a251b;
     --accent-ink:    #ffffff;
-    --ok:            #6fb283;
-    --ok-soft:       #1e2a22;
+    --ok:            #9db28c;
+    --ok-soft:       #232a1d;
     --danger:        #ff6b60;
     --danger-soft:   #2e1b1a;
-    --danger-ink:    #16161d;
+    --danger-ink:    #16120e;
     --info:          #e59a6d;
-    --disabled:      #4a4a55;
-    --inactive:      #8f8880;
+    --disabled:      #4d453c;
+    --inactive:      #8c8277;
     --cool:          #4fd1c5;
     --cool-soft:     #0f2a29;
     --macro-fat:     #7aa2ff;

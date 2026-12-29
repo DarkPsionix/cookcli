@@ -50,9 +50,9 @@ flowchart TB
 
 | Domaine | Commande | Fonctionnalités | Code |
 |---|---|---|---|
-| **Recette** | `cook recipe [read]` | Lire / valider / afficher une recette (fichier, nom, ou stdin). Mise à l'échelle `recette.cook:2` ou `--scale`. Formats : `human`, `json`, `yaml`, `cooklang`, `markdown`, `latex`, `typst`, `schema` (schema.org JSON-LD) | `src/recipe/`, `crates/format/` |
+| **Recette** | `cook recipe [read]` | Lire / valider / afficher une recette (fichier, nom, ou stdin). Mise à l'échelle `recette.cook:2` ou `--scale`. Formats : `human`, `json`, `yaml`, `cooklang`, `markdown`, `latex`, `typst`, `schema` (schema.org JSON-LD). Titres et libellés dans la langue du système ou de `--lang` | `src/recipe/`, `crates/format/` |
 | **Courses** | `cook shopping-list` (`sl`) | Liste agrégée de plusieurs recettes/menus, fusion des ingrédients identiques, conversion d'unités, tri par rayon (`aisle.conf`), filtrage par garde-manger, `--plain`, sortie fichier, formats multiples | `src/shopping_list.rs`, `crates/core/src/shopping_list/` |
-| **Recherche** | `cook search` | Recherche plein texte (titres, ingrédients, étapes, métadonnées), classement par pertinence | `src/search.rs`, `crates/core/src/search.rs` |
+| **Recherche** | `cook search` | Recherche plein texte (titres, ingrédients, étapes, métadonnées), sans tenir compte des majuscules ni des accents, classement par pertinence | `src/search.rs`, `crates/core/src/search.rs` |
 | **Garde-manger** | `cook pantry list/add/update/remove` | CRUD des articles de `pantry.conf` (TOML édité avec `toml_edit`, commentaires préservés) | `src/pantry.rs`, `crates/core/src/pantry/` |
 | | `cook pantry depleted / expiring` | Articles épuisés, articles proches de la péremption | |
 | | `cook pantry recipes / plan` | Recettes réalisables avec le stock, planification | |
@@ -61,7 +61,7 @@ flowchart TB
 | | `cook doctor pantry` | Ingrédients déjà présents dans le garde-manger | |
 | **Rapports** | `cook report -t tpl.j2` | Sorties personnalisées via templates Jinja2 (cooklang-reports) : fiches, nutrition, plans… avec échelle, datastore, rayons, garde-manger | `src/report.rs`, `crates/core/src/report.rs` |
 | **Import** | `cook import <URL>` | Import depuis un site web et conversion en Cooklang (`--skip-conversion` possible) | `src/import.rs` (feature `import`) |
-| **Site statique** | `cook build web` | Génère un site HTML autonome : index, pages recettes, flux Atom/RSS/JSON, sitemap, langue fixée par `--lang`, `--base-url`, `--compress` (.gz) | `src/build/` |
+| **Site statique** | `cook build web` | Génère un site HTML autonome : index, pages recettes, pages d'étiquettes, pages de nutrition, recherche, flux Atom/RSS/JSON, sitemap, langue fixée par `--lang`, `--base-url`, `--compress` (.gz) | `src/build/` |
 | **Démarrage** | `cook seed` | Crée des recettes d'exemple | `src/seed.rs` |
 | **Éditeur** | `cook lsp` | Serveur de langage Cooklang : diagnostics temps réel, complétion, coloration sémantique, survol, symboles | `src/lsp.rs` (feature `lsp`) |
 | **Compte cook.md** | `cook login` / `cook logout` | Connexion par device-code, `session.json` dans le dossier de config global | `src/login.rs`, `src/logout.rs`, `src/sync/` |
@@ -78,17 +78,19 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 
 | Page | Route | Fonctionnalités | Template |
 |---|---|---|---|
-| Bibliothèque | `/`, `/directory/…` | Navigation par dossiers, fil d'Ariane, cartes recettes, tri, bannière « menu du jour » | `recipes.html`, `recipe_card.html` |
+| Bibliothèque | `/`, `/directory/…` | Navigation par dossiers, fil d'Ariane, cartes recettes, image de dossier (`folder.jpg`), tri, bannière « menu du jour » | `recipes.html`, `recipe_card.html` |
+| Étiquettes | `/tags`, `/tag/…` | Toutes les étiquettes de la collection ; recettes et menus portant une étiquette, affinage par d'autres étiquettes (`?and=`) | `tags.html`, `tag.html` |
 | Recette au hasard | `/random`, `/random/…` | Ouvre une recette aléatoire (globale ou d'un dossier) | — |
-| Recette | `/recipe/…` | Ingrédients, étapes en boîtes, badges ingrédient/ustensile/minuteur, métadonnées, image, mise à l'échelle (URL), ajout à la liste de courses, impression, **mode cuisine**, minuteurs | `recipe.html` |
+| Recette | `/recipe/…` | Ingrédients, étapes en boîtes, badges ingrédient/ustensile/minuteur, métadonnées, image, mise à l'échelle (URL), ajout à la liste de courses, impression, **mode cuisine**, minuteurs, pastilles pour les métadonnées personnalisées (allergènes, fichier…) | `recipe.html`, `panels/` |
+| Nutrition | `/detail/nutrition/…` | Tableau de bord nutritionnel d'une recette : anneau, cartes, vitamines et minéraux, tableau complet, selon la norme choisie | `family_page.html`, `panels/nutrition.html` |
 | Menu / plan de repas | `/recipe/….menu` | Affichage par jours/repas, mise à l'échelle, **édition du calendrier** (ajout via sélecteur, déplacement, copie, glisser-déposer), ajout aux courses | `menu.html`, `static/js/src/planner.js` |
 | Recherche | `/search` | Résultats plein texte + recherche instantanée dans l'en-tête | `search.html`, `static/js/search.js` |
 | Édition | `/edit/…` | Éditeur CodeMirror : coloration Cooklang, autocomplétion via LSP (WebSocket), barre d'outils d'insertion, sélecteur de recette, renommage, suppression | `edit.html`, `static/js/src/editor.js`, `toolbar.js`, `cooklang-mode.js` |
 | Nouveau fichier | `/new` | Création de recette ou de menu | `new.html` |
-| Liste de courses | `/shopping-list` | Liste persistante, cochage, articles libres, regroupement par rayon, filtrage garde-manger, copie, compactage, **mise à jour en direct** (SSE + watcher fichier) | `shopping_list.html` |
+| Liste de courses | `/shopping-list` | Liste persistante, cochage, articles libres (saisie, collage d'une liste, modification), regroupement par rayon, filtrage garde-manger, copie, compactage, **mise à jour en direct** (SSE + watcher fichier) | `shopping_list.html` |
 | Garde-manger | `/pantry` | Sections, ajout/édition/suppression, quantités, dates, alertes péremption/épuisé, édition brute du fichier | `pantry.html` |
 | Rayons | `/aisles` | Gestion de `aisle.conf`, ingrédients non classés, édition brute | `aisles.html` |
-| Préférences | `/preferences` | Configuration, langue, thème, synchronisation cook.md | `preferences.html` |
+| Préférences | `/preferences` | Configuration, langue, norme nutritionnelle, synchronisation cook.md | `preferences.html` |
 | Documentation API | `/api-docs` | Doc générée de l'API (aussi `docs/api.md`) | `api_docs.html` |
 | Flux | `/atom.xml`, `/rss.xml`, `/feed.json` | Flux des recettes | — |
 | Connexion | `/login`, `/logout` | Sign-in si `users.toml` existe | `login.html` |
@@ -99,7 +101,7 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 |---|---|
 | Recettes | `GET /recipes`, `GET/PUT/DELETE /recipes/{path}`, `GET /recipes/raw/{path}`, `POST /recipe_rename/{path}`, `/recipe_image/{path}` |
 | Menus & plans | `GET /menus`, `GET /menus/{path}`, `POST /plans/{path}` (édition avec contrôle de version) |
-| Liste de courses | `POST /shopping_list`, `GET /shopping_list/items`, `add`, `add_menu`, `remove`, `clear`, `extra_items`, `remove_extra_item`, `check`, `uncheck`, `checked`, `compact`, `events` (SSE) |
+| Liste de courses | `POST /shopping_list`, `GET /shopping_list/items`, `add`, `add_menu`, `remove`, `clear`, `extra_items`, `recognize`, `add_items`, `edit_extra_item`, `remove_extra_item`, `check`, `uncheck`, `checked`, `compact`, `events` (SSE) |
 | Garde-manger | `GET /pantry`, `add`, `rename`, `raw`, `PUT/DELETE /pantry/{section}/{name}`, `expiring`, `depleted` |
 | Rayons | `GET /aisles`, `aisles/raw`, `POST aisles/changes`, `aisles/uncategorized` |
 | Divers | `GET /search`, `GET /stats`, `GET/POST /reload`, `GET /ws/lsp` (WebSocket LSP) |
@@ -108,12 +110,13 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 
 ### 2.3 Expérience front-end transverse
 
-- **Mode cuisine** plein écran, étape par étape (`cooking-mode.js`) et **minuteurs** (`timers.js`)
+- **Mode cuisine** plein écran, étape par étape, notes comprises (`cooking-mode.js`) et **minuteurs** (`timers.js`)
 - **Raccourcis clavier** : `/` recherche, `g h/s/p/x` navigation, `t` thème, `?` aide ; sur une recette `c` cuisine, `e` édition, `a` courses, `p` impression, `+/-` et `[ ]` échelle
 - **Garde-fou « modifications non enregistrées »** (`unsaved.js`)
 - **Avis de connexion** quand une écriture est refusée (`sign-in-notice.js`)
 - **Thème clair/sombre**, design responsive mobile
-- **i18n** : 10 langues (de, el, en, es, eu, fr, it, ja, nl, sv) via Fluent (`locales/`), choix selon `Accept-Language`
+- **Pastilles de métadonnées** et leurs bulles (`list-chip.js`), **tri** des recettes (`recipe-sort.js`)
+- **i18n** : 13 langues (ar, cs, de, el, en, es, eu, fr, it, ja, nl, sv, zh) via Fluent (`locales/`), choix selon `Accept-Language`
 
 ### 2.4 Sécurité, déploiement et exploitation
 
@@ -126,7 +129,7 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 | Reverse proxy | `--url-prefix`, `--proxy-strips-prefix` (Traefik, nginx, Home Assistant ingress) | |
 | LSP distant | Pont WebSocket vers des sous-processus `cook lsp`, nombre de sessions limité | `src/server/lsp_bridge.rs` |
 | Journal d'activité | Une ligne stdout par modification (qui a fait quoi) | `src/server/activity.rs` |
-| Confidentialité | Chemins absolus masqués dans les erreurs | `src/server/private_paths.rs` |
+| Confidentialité | Chemins absolus masqués dans les erreurs ; état de connexion cook.md et page Préférences invisibles pour les autres sites | `src/server/private_paths.rs`, `cors.rs` |
 | Écritures sûres | Écriture atomique des fichiers | `fs_atomic.rs` |
 | Synchronisation | Sync du dossier avec cook.md (`sync.db`) au démarrage si connecté | `src/sync/` |
 | Conteneur | Dockerfile, docker-compose, entrypoint | racine |
@@ -150,15 +153,15 @@ Dossier global : `$COOK_CONFIG_DIR`, sinon `~/.config/cook/` (Linux),
 |---|---|
 | `cookcli` | Binaire : CLI, serveur, build statique, sync |
 | `crates/core` (`cookcli-core`) | Logique métier : parseur, recherche, recette, liste de courses (+ store, jours), garde-manger, rayons, doctor, rapports |
-| `crates/format` (`cooklang-format`) | Formateurs publiés : human, markdown, latex, typst, schema.org, source Cooklang |
+| `crates/format` (`cooklang-format`) | Formateurs publiés : human, markdown, latex, typst, schema.org, source Cooklang ; nutrition et ses normes (`data/standards/` : `eu`, `us`, `uk`) |
 | Dépendances Cooklang | `cooklang` (parseur), `cooklang-find`, `cooklang-reports`, `cooklang-import`, `cooklang-language-server`, `cooklang-sync-client` |
 | Features | `default = self-update, sync, server, import, lsp` ; l'image Docker n'embarque que `server,lsp` |
 
 ## 5. Couverture de tests
 
 - **Rust** (`tests/*.rs`, snapshots `insta`) : CLI, formats, doctor, config, API docs, locales.
-- **Playwright** (`tests/e2e/`, 34 specs) : navigation, affichage et échelle des recettes, recherche,
-  liste de courses (live, copie, retrait, garde-manger), garde-manger, rayons, éditeur (autocomplétion,
+- **Playwright** (`tests/e2e/`, 41 specs) : navigation, affichage et échelle des recettes, étiquettes,
+  nutrition, tri, recherche, liste de courses (live, copie, retrait, saisie, garde-manger), garde-manger, rayons, éditeur (autocomplétion,
   coloration, barre d'outils, renommage), menus et plans (édition, échelle, courses), mode cuisine,
   préférences, avis de connexion, modifications non enregistrées, accessibilité, performance.
 
@@ -168,7 +171,9 @@ Dossier global : `$COOK_CONFIG_DIR`, sinon `~/.config/cook/` (Linux),
 |---|:-:|:-:|:-:|
 | Afficher une recette / la mettre à l'échelle | ✅ | ✅ | ✅ |
 | Formats d'export (JSON, YAML, LaTeX, Typst…) | ✅ | partiel (raw, JSON) | — |
-| Recherche | ✅ | ✅ | — |
+| Recherche | ✅ | ✅ | ✅ |
+| Étiquettes | — | ✅ | ✅ |
+| Tableau nutritionnel | export `schema` | ✅ (norme au choix) | ✅ (norme UE) |
 | Liste de courses | ✅ (ponctuelle) | ✅ (persistante, live) | — |
 | Garde-manger | ✅ | ✅ | — |
 | Rayons | doctor | ✅ (édition) | — |

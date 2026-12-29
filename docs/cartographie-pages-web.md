@@ -30,6 +30,9 @@ flowchart LR
 
     HOME["/<br/>Bibliothèque"]
     DIR["/directory/…<br/>Sous-dossier"]
+    TAGS["/tags<br/>Étiquettes"]
+    TAG["/tag/…<br/>Une étiquette"]
+    NUTRI["/detail/nutrition/…<br/>Nutrition"]
     RND["/random[/…]<br/>Recette au hasard"]
     REC["/recipe/….cook<br/>Recette"]
     MENU["/recipe/….menu<br/>Menu ou plan de repas"]
@@ -57,8 +60,11 @@ flowchart LR
     HOME --> MENU
     HOME --> RND --> REC
     HOME --> NEW
+    HOME --> TAGS --> TAG --> REC
     SEARCH --> REC
     REC --> COOK
+    REC --> NUTRI
+    REC --> TAG
     REC --> EDIT
     REC -- "Ajouter aux courses" --> SHOP
     MENU --> REC
@@ -79,6 +85,8 @@ flowchart LR
 | [Bibliothèque](#1-bibliothèque) | `GET /`, `GET /directory/{*path}` | `recipes.html` | tous | — |
 | [Recette au hasard](#2-recette-au-hasard) | `GET /random`, `GET /random/{*path}` | — (redirection) | tous | — |
 | [Recette](#3-recette) | `GET /recipe/{*path}.cook` | `recipe.html` | tous | `shopper` (courses), `editor` (photos d'étape) |
+| [Nutrition](#16-nutrition) | `GET /detail/nutrition/{*path}` | `family_page.html` | tous | — |
+| [Étiquettes](#17-étiquettes) | `GET /tags`, `GET /tag/{tag}` | `tags.html`, `tag.html` | tous | — |
 | [Menu / plan de repas](#4-menu-et-plan-de-repas) | `GET /recipe/{*path}.menu` | `menu.html` | tous | `shopper` (courses), `editor` (calendrier) |
 | [Recherche](#5-recherche) | `GET /search?q=` | `search.html` | tous | — |
 | [Éditeur](#6-éditeur) | `GET /edit/{*path}` | `edit.html` | `editor` | `editor` |
@@ -94,8 +102,9 @@ flowchart LR
 
 « Droits » suppose qu'un fichier `users.toml` existe. Sans lui, tout le monde
 peut tout faire. ¹ Avec `--recipes-only`, un visiteur non connecté n'a accès
-qu'à la bibliothèque, aux recettes, à la recherche, aux préférences (réduites
-au choix de la langue) et aux flux ; les autres pages lui demandent de se
+qu'à la bibliothèque, aux recettes et à leur nutrition, aux étiquettes, à la
+recherche, aux préférences (réduites aux choix de la langue et de la norme
+nutritionnelle) et aux flux ; les autres pages lui demandent de se
 connecter.
 
 ---
@@ -129,7 +138,7 @@ Toutes les pages héritent de `templates/base.html`.
   refusée (401 ou 403), un bandeau l'explique, avec un lien de connexion pour
   un visiteur non connecté.
 - **Langue** : choisie d'après l'en-tête `Accept-Language` du navigateur parmi
-  10 langues (`locales/`), ou fixée dans les préférences.
+  13 langues (`locales/`), ou fixée dans les préférences.
 
 ---
 
@@ -146,17 +155,26 @@ Toutes les pages héritent de `templates/base.html`.
 **Contenu**
 - Fil d'Ariane du dossier courant.
 - Cartes des sous-dossiers, des recettes (`.cook`) et des menus (`.menu`),
-  avec image de titre quand elle existe, et le nombre de recettes.
+  avec image de titre quand elle existe, et le nombre de recettes. La carte
+  d'un dossier montre son `folder.jpg` (ou `.jpeg`, `.png`, `.webp`).
+- Sur la carte d'une recette : durée, portions et difficulté quand ses
+  métadonnées les donnent, et l'énergie par portion quand elle a une
+  `nutrition:`.
 - Bannière **« Menu du jour »** quand un plan de repas contient la date du
   jour, avec un lien vers ce plan.
 - Message dédié quand le dossier est vide.
 
 **Actions**
 - Trier par nom, date de création ou date de modification, et inverser
-  l'ordre.
-- **Recette au hasard** dans le dossier courant (→ `/random/…`).
-- **Nouvelle recette**, **nouveau menu**, **nouveau plan** (→ `/new`) : boutons
-  visibles seulement pour un `editor`.
+  l'ordre (`static/js/recipe-sort.js`).
+- **Recette au hasard** dans le dossier courant (→ `/random/…`) : le bouton en
+  forme de dé, à côté du titre.
+- **Étiquettes** (→ `/tags`).
+- **Nouveau** : menu qui propose une recette, un menu ou un planning de repas
+  (→ `/new`), visible seulement pour un `editor`.
+
+Un dossier caché, ou un lien symbolique qui mène hors du dossier de recettes,
+n'a pas de page.
 
 ## 2. Recette au hasard
 
@@ -183,7 +201,10 @@ Toutes les pages héritent de `templates/base.html`.
 
 **Contenu**
 - Titre, image, description, métadonnées (temps de préparation et de cuisson,
-  tags, source…).
+  source…). Les étiquettes sont des liens vers leur page `/tag/…`.
+- **Pastilles** : toute métadonnée dont la valeur est une liste ou un tableau de
+  clés (`allergens`, `file`…) devient une pastille, dont la bulle montre le
+  détail. La pastille **Nutrition** ouvre `/detail/nutrition/…`.
 - **Ingrédients** (avec les optionnels marqués), **ustensiles**.
 - **Étapes** numérotées, regroupées par section, avec les ingrédients, les
   ustensiles et les minuteurs mis en évidence ; photo d'étape le cas échéant.
@@ -196,7 +217,7 @@ Toutes les pages héritent de `templates/base.html`.
 | Action | Comment | Droits |
 |---|---|---|
 | Mettre à l'échelle | Boutons +/− sur le facteur ou sur les portions, ou paramètre d'URL | tous |
-| **Mode cuisine** | Bouton « Commencer à cuisiner » : affichage plein écran, étape par étape, avec les minuteurs | tous |
+| **Mode cuisine** | Bouton « Commencer à cuisiner » : affichage plein écran, étape par étape, avec les notes de la recette et les minuteurs | tous |
 | Lancer un minuteur | Clic sur un minuteur d'une étape | tous |
 | Ajouter à la liste de courses | Bouton, à l'échelle courante | `shopper` |
 | Modifier | Bouton → `/edit/…` | `editor` |
@@ -226,6 +247,7 @@ aux courses, `p` imprimer, `+` / `-` échelle, `[` / `]` échelle par pas de 0,5
   déjeuner, dîner, en-cas) et les recettes de chacun ; les lignes hors des
   jours du plan sont regroupées à part.
 - Liens vers chaque recette référencée.
+- Les notes (`>`) du menu.
 
 **Actions**
 
@@ -256,7 +278,8 @@ On y arrive en appuyant sur Entrée dans le champ de recherche de l'en-tête.
 
 **Contenu** : le nombre de résultats et une carte par recette trouvée, ou un
 message « aucun résultat ». La recherche porte sur les titres, ingrédients,
-étapes et métadonnées.
+étapes et métadonnées, sans tenir compte des majuscules ni des accents. Un
+texte de plus de 200 caractères est refusé.
 
 ## 6. Éditeur
 
@@ -327,7 +350,7 @@ sa propre origine.
 | **Route** | `GET /shopping-list` |
 | **Handler** | `shopping_list_page` |
 | **Template** | `templates/shopping_list.html` |
-| **API appelées** | `GET /api/shopping_list/items`, `POST /api/shopping_list`, `GET /api/shopping_list/checked`, `POST /api/shopping_list/check` / `uncheck`, `POST /api/shopping_list/remove`, `POST /api/shopping_list/clear`, `GET /api/shopping_list/extra_items`, `POST /api/shopping_list/remove_extra_item`, `GET /api/aisles`, `POST /api/aisles/changes`, SSE `GET /api/shopping_list/events` |
+| **API appelées** | `GET /api/shopping_list/items`, `POST /api/shopping_list`, `GET /api/shopping_list/checked`, `POST /api/shopping_list/check` / `uncheck`, `POST /api/shopping_list/remove`, `POST /api/shopping_list/clear`, `GET /api/shopping_list/extra_items`, `POST /api/shopping_list/recognize` / `add_items` / `edit_extra_item` / `remove_extra_item`, `GET /api/aisles`, `POST /api/aisles/changes`, SSE `GET /api/shopping_list/events` |
 | **Données** | `.shopping-list` et `.shopping-checked` à la racine du dossier de recettes |
 
 **Rôle** : la liste de courses persistante, partagée par tous ceux qui
@@ -338,8 +361,8 @@ utilisent le serveur.
 - **Ingrédients agrégés** (les mêmes ingrédients sont additionnés), groupés
   par rayon selon `aisle.conf`.
 - Ingrédients déjà **présents dans le garde-manger**, mis à part.
-- **Articles libres** : lignes du fichier `.shopping-list` qui ne viennent pas
-  d'une recette (ajoutées en éditant le fichier, par exemple).
+- **Autres articles** : les articles libres, c'est-à-dire les lignes du fichier
+  `.shopping-list` qui ne viennent pas d'une recette.
 - Avertissements (par exemple : garde-manger illisible, donc rien n'a été
   retiré de la liste).
 
@@ -349,7 +372,8 @@ utilisent le serveur.
 |---|---|
 | Cocher / décocher un article | `shopper` |
 | Retirer une recette de la liste | `shopper` |
-| Retirer un article libre | `shopper` |
+| Saisir un article (« Lait 2 l ») ou coller toute une liste, avec aperçu avant l'ajout (`static/js/shopping-manual-items.js`) | `shopper` |
+| Modifier ou retirer un article libre | `shopper` |
 | Ranger un ingrédient dans un rayon, ou créer un rayon | `shopper` |
 | Vider la liste | `shopper` |
 | Copier la liste dans le presse-papiers, avec ou sans quantités et rayons | tous |
@@ -431,7 +455,9 @@ de courses.
 **Rôle** : réglages de l'interface et informations sur le serveur.
 
 **Contenu**
-- **Langue** de l'interface.
+- **Langue** de l'interface (cookie `cook_lang`).
+- **Norme nutritionnelle** : Union européenne (par défaut), États-Unis,
+  Royaume-Uni ou Essentiel (cookie `cook_standard`).
 - **Fonctionnalités** affichées dans la barre de navigation (liste de
   courses, garde-manger…).
 - Chemins utilisés : dossier de recettes, `aisle.conf`, `pantry.conf`.
@@ -441,8 +467,11 @@ de courses.
   compte connecté, connexion par code d'appareil, déconnexion. Réservé au
   rôle `admin`.
 
-Avec `--recipes-only`, un visiteur non connecté ne voit que le choix de la
-langue.
+Avec `--recipes-only`, un visiteur non connecté ne voit que les choix de la
+langue et de la norme nutritionnelle.
+
+Cette page contient l'état de connexion à cook.md : un autre site ne peut pas la
+lire, sauf une origine nommée avec `--cors-origin` (`*` ne suffit pas).
 
 ## 12. Documentation de l'API
 
@@ -494,8 +523,67 @@ l'adresse de la requête et de `--url-prefix`. Les mêmes flux sont produits par
 
 Affichée quand une page ne peut pas être construite : recette introuvable,
 chemin invalide (seuls les fichiers `.cook` et `.menu` sont acceptés), erreur
-de lecture. Le message passe par `private_paths::hide`, qui remplace les
+de lecture. Une recette ou un dossier introuvable répond avec le statut
+**404**. Quand une recette contient une erreur de syntaxe, la page propose un
+lien vers l'éditeur. Le message passe par `private_paths::hide`, qui remplace les
 chemins absolus par des chemins relatifs au dossier de recettes.
+
+## 16. Nutrition
+
+| | |
+|---|---|
+| **Route** | `GET /detail/{family}/{*path}` ; seule la famille `nutrition` a une page |
+| **Paramètres** | `?servings=` ou `?scale=`, repris de la page de la recette |
+| **Handler** | `family_page` → `web::builders::build_family_page` |
+| **Templates** | `templates/family_page.html`, `templates/panels/nutrition.html` |
+| **Données** | La métadonnée `nutrition:` de la recette, lue selon une norme de `crates/format/data/standards/` |
+
+**Rôle** : le tableau de bord nutritionnel d'une recette. On y arrive par la
+pastille Nutrition de la page de la recette.
+
+**Contenu**
+- Un **anneau** : l'énergie au centre et la part des glucides, lipides et
+  protéines, quand la recette donne les trois.
+- Des **cartes** par nutriment, notées selon la norme, et les vitamines et
+  minéraux bien présents.
+- Un **tableau complet** qui se replie : par portion, pour la recette entière,
+  et pour 100 g si la recette donne `weight:`. Une bulle explique chaque
+  nutriment et cite sa source.
+
+**Actions** (tous)
+- Cliquer sur une part de l'anneau ou une couleur de la légende pour mettre en
+  évidence ce qui lui correspond.
+- Changer de norme : le choix est le même que dans les Préférences.
+
+Une recette sans `nutrition:` répond 404. La norme décide de la présentation, des
+apports de référence et des notes ; voir
+[la référence des formats](reference-formats-fichiers.md#nutrition).
+
+## 17. Étiquettes
+
+| | |
+|---|---|
+| **Routes** | `GET /tags` (toutes), `GET /tag/{tag}` (une seule) |
+| **Paramètre** | `?and=<étiquette>` sur `/tag/…`, pour affiner |
+| **Handlers** | `tags_page`, `tag_page` → `src/web/tags.rs` |
+| **Templates** | `templates/tags.html`, `templates/tag.html` |
+
+**Rôle** : retrouver les recettes et menus par étiquette (`tags`), quel que soit
+leur dossier.
+
+**`/tags`** : les six étiquettes les plus utilisées sous forme de cartes, puis,
+s'il y en a d'autres, toutes les étiquettes de A à Z ou par fréquence, avec un
+filtre.
+
+**`/tag/…`** : les recettes et menus qui portent l'étiquette, avec leur
+dossier.
+- **Affiner** : ajouter d'autres étiquettes ; elles restent dans l'adresse, qui
+  peut donc être partagée.
+- **Trier** comme dans la bibliothèque, ou ouvrir une recette **au hasard**
+  parmi celles affichées.
+
+`Dîner` et `dîner` sont une seule étiquette. Une étiquette que rien ne porte
+répond 404.
 
 ---
 
@@ -503,7 +591,9 @@ chemins absolus par des chemins relatifs au dossier de recettes.
 
 | Composant | Fichier | Utilisé par |
 |---|---|---|
-| Carte de recette | `templates/recipe_card.html` | Bibliothèque, recherche |
+| Carte de recette | `templates/recipe_card.html` | Bibliothèque, recherche, étiquettes |
+| Commandes de tri | `templates/sort_controls.html`, `static/js/recipe-sort.js` | Bibliothèque, étiquettes |
+| Pastilles de métadonnées | `templates/panels/`, `static/js/list-chip.js` | Recette, menu, nutrition |
 | Sélecteur de recette (fenêtre de recherche) | `templates/recipe_picker.html`, `static/js/src/picker.js` | Éditeur (référence de recette), plan de repas (ajout) |
 | Mode cuisine | `static/js/cooking-mode.js`, `static/css/cooking-mode.css` | Recette |
 | Minuteurs | `static/js/timers.js` | Recette, mode cuisine |

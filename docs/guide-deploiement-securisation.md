@@ -107,6 +107,11 @@ le dossier de recettes. Le serveur refuse de démarrer dans ce cas, car ce
 dossier est servi en partie par `/api/static` et les hashes et la clé de
 session seraient exposés.
 
+Il refuse aussi de démarrer **s'il ne peut pas savoir si `users.toml` existe**
+(dossier de configuration illisible, lien symbolique cassé, disque réseau
+déconnecté) : sinon il démarrerait sans comptes, ouvert à tous. Vérifiez alors
+les droits de ce dossier.
+
 ## 3. Mettre le serveur derrière un reverse proxy HTTPS
 
 Le serveur ne gère pas TLS. **Sans HTTPS, les mots de passe et les cookies de
@@ -198,12 +203,13 @@ ingress), ajoutez aussi `--proxy-strips-prefix`. Détails dans
 ### Ce qu'il ne faut pas faire
 
 - **N'utilisez `--no-csrf-check` qu'en dernier recours.** Cette option retire
-  la vérification de l'en-tête `Host` et de l'origine des écritures. Elle ne
+  la vérification de l'en-tête `Host` et de l'origine des écritures, et laisse
+  les autres sites lire l'état de connexion à cook.md. Elle ne
   sert que pour un proxy qui réécrit `Host` d'une façon impossible à décrire
   avec `--cors-origin`.
 - **N'utilisez pas `--cors-origin "*"`** sauf pour publier les recettes en
   lecture à n'importe quel site ; les écritures restent alors refusées aux
-  autres origines.
+  autres origines, comme la page Préférences et l'état de connexion à cook.md.
 - **Ne publiez pas le port 9080 directement sur Internet**, sans proxy TLS.
 
 ## 4. Créer les comptes et choisir les rôles
@@ -233,7 +239,7 @@ Conseils :
   personne.
 - Pour un site public de recettes en lecture, ajoutez `--recipes-only` (ou
   `COOK_RECIPES_ONLY=1`) : les visiteurs non connectés ne voient que les
-  recettes.
+  recettes, leur nutrition et les étiquettes.
 - Un compte ajouté ou modifié est pris en compte sans redémarrer.
 
 Pour **déconnecter tout le monde** (par exemple après une fuite), supprimez
@@ -312,7 +318,7 @@ Conseils :
 ## 8. Mettre à jour
 
 - **Docker** : `docker compose pull && docker compose up -d`. Préférez une
-  version précise (`ghcr.io/cooklang/cookcli:0.41.1`) à `latest` pour choisir
+  version précise (`ghcr.io/cooklang/cookcli:0.44.0`) à `latest` pour choisir
   le moment des mises à jour.
 - **Binaire** : `cook update` (ou `cook update --check-only` pour vérifier).
 - Lisez le [CHANGELOG](../CHANGELOG.md) avant une mise à jour : les options de

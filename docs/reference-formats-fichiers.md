@@ -66,6 +66,7 @@ Servir avec du @?parmesan{50%g} et une @./Sauces/Gremolata{}.
 | Note | ligne commençant par `>` | `> Se conserve 3 jours.` |
 | Commentaire de ligne | `--` jusqu'à la fin de la ligne | `-- à vérifier` |
 | Commentaire de bloc | `[- … -]` | `[- variante sans gluten -]` |
+| Plage de valeurs | `{min-max%unité}` | `@riz{2-3%tasses}` |
 | Échappement | `\` devant un caractère | `\@` |
 | Métadonnées | Bloc YAML entre `---` en tête de fichier | voir ci-dessous |
 
@@ -79,7 +80,6 @@ par d'autres outils Cooklang, restent du texte ici :
 
 | Syntaxe | Effet dans CookCLI |
 |---|---|
-| Plage de valeurs `@riz{2-3%tasses}` | Pas une plage : `2-3` reste du texte |
 | Fractions Unicode `@lait{½%l}` | Non reconnues ; écrire `1/2` |
 | Unité sans `%` `@farine{250 g}` | Pas d'unité séparée ; écrire `250%g` |
 | Référence `@&nom` à un ingrédient précédent | Non reconnue |
@@ -92,7 +92,9 @@ Autres points :
   `cook doctor validate` les signale.
 - **`--` et `[-` ouvrent un commentaire partout** sur la ligne, notes `>`
   comprises. Pour écrire « -- » dans le texte, échappez-le : `\--`.
-- **Mise à l'échelle** : les quantités sont multipliées par le facteur. Une
+- **Mise à l'échelle** : les quantités sont multipliées par le facteur. Les deux
+  bornes d'une plage le sont aussi (`2-3` devient `4-6`), et les plages
+  s'additionnent dans la liste de courses. Une
   quantité fixe s'écrit avec `=` : `@sel{=1%pincée}` ne change pas.
 
 ### Métadonnées utilisées par CookCLI
@@ -104,12 +106,66 @@ Toute clé est permise ; celles-ci ont un effet :
 | `title` | Titre affiché (sinon le nom du fichier) |
 | `servings` | Nombre de portions de base, pour la mise à l'échelle par portions |
 | `description` | Description sur la page et dans les flux |
-| `tags` | Étiquettes affichées |
+| `tags` | Étiquettes affichées ; chacune a sa page `/tag/…` |
+| `difficulty` | Difficulté affichée, aussi sur la carte de la recette |
+| `nutrition` | Valeurs nutritionnelles, voir [Nutrition](#nutrition) |
+| `weight` | Poids de la recette entière (`900g`), pour les valeurs pour 100 g |
+| `allergens` | Allergènes, dans une pastille ; écrits en entier à l'impression |
+| `file` (ou `meta`) | Dates et auteurs de création et de modification |
 | `prep time`, `cook time` | Temps affichés |
 | `image` | Image de titre (remplace `Recette.jpg`) |
 | `date` | Date dans les flux et pour le tri (sinon la date du fichier) |
 | `author` (ou `source.author`) | Auteur dans les flux |
 | `source` | Source de la recette |
+
+Toute autre clé dont la valeur est une **liste** ou un **groupe de clés** s'affiche
+aussi dans une pastille. Un point devant le nom la cache de la page
+(`.notes-internes:`), mais **elle n'est pas privée** : elle reste dans l'API et
+dans les exports.
+
+```yaml
+allergens: [œufs, soja]
+file:
+  created-at: 2026-08-20
+  created-by: Alice
+  modified-at: 2026-08-24
+  modified-by: Bob
+```
+
+### Nutrition
+
+Les valeurs sont données **par portion** :
+
+```yaml
+servings: 4
+weight: 900g          # recette entière ; ajoute la colonne « pour 100 g »
+nutrition:
+  calories: 258       # kcal
+  fat: 4.8            # g
+  saturated fat: 1.2
+  carbohydrates: 48   # fibres comprises
+  sugars: 39.4
+  fiber: 5.3
+  protein: 4.2
+  salt: 0.4
+```
+
+- **Les noms des clés sont en anglais** ; la page les affiche dans la langue du
+  visiteur. Majuscules, espaces, `-` et `_` ne comptent pas. Le cholestérol, les
+  minéraux et les vitamines sont aussi acceptés : liste complète dans
+  [`server.md`](server.md#nutrients) (en anglais).
+- **Unités** : un nombre seul est dans l'unité de sa clé. `1255 kJ` ou `400 mg`
+  sont convertis.
+- **Une valeur illisible est écartée du tableau** : `<1 g`, `10 %`, ou `1,200 mg`,
+  dont la virgule est ambiguë. Écrivez les décimales avec un point.
+- **Les glucides comprennent les fibres.** Une étiquette européenne les donne
+  sans les fibres : ajoutez-les avant de recopier le chiffre.
+- **Sans `weight:`**, les notes calculées pour 100 g (Union européenne,
+  Royaume-Uni) ne s'affichent pas.
+- L'ancienne forme en liste (`- "258%kcal"`) est encore lue, mais ne donne
+  qu'une pastille, sans tableau.
+
+`cook recipe -f schema` exporte ces valeurs au format schema.org.
 
 ### Validation
 
@@ -173,6 +229,7 @@ Règles :
 | `Recette.jpg` (ou `.jpeg`, `.png`, `.webp`) | Image de titre de `Recette.cook` |
 | `Recette.S.N.jpg` | Photo de l'étape N de la section S (comptées à partir de 1) |
 | `Recette.N.jpg` | Photo de l'étape N, comptée sur toute la recette (format ancien, toujours lu) |
+| `folder.jpg` (ou `.jpeg`, `.png`, `.webp`) | Image du dossier qui le contient, dans la bibliothèque ; majuscules indifférentes. À déposer dans le dossier : pas d'envoi depuis l'interface |
 
 L'interface web réenregistre toute image envoyée en JPEG, redressée, réduite à
 2048 px et **sans ses métadonnées (y compris la position GPS)**. La limite
@@ -303,8 +360,8 @@ lait{1%l}
 | Ligne indentée sous une recette | Sous-recette référencée à inclure. Sans ligne indentée, **toutes** les sous-recettes sont incluses |
 | Ligne indentée sous un menu | Recette du menu |
 | `? ./chemin{n}` (indenté) | Recette optionnelle choisie |
-| `? nom{quantité}` (indenté) | Ingrédient optionnel choisi, avec la quantité finale à acheter (non multipliée) |
-| Ligne sans `./` | Article libre, avec éventuellement `{quantité}` |
+| `? nom{quantité}` (indenté) | Ingrédient optionnel choisi, avec la quantité finale à acheter (non multipliée), exacte : `1/3`, `0.5` |
+| Ligne sans `./` | Article libre, avec éventuellement `{quantité}`. C'est ce qu'écrit le champ de saisie de la liste de courses |
 
 L'ancien fichier `.shopping_list.txt` (colonnes séparées par des
 tabulations) est converti automatiquement au premier chargement, puis renommé.

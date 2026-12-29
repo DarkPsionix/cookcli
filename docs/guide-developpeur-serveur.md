@@ -46,7 +46,9 @@ npm run watch-js
 | Page HTML | handler dans `src/server/ui.rs` (route dans `ui()`), structure dans `src/web/templates.rs`, gabarit dans `templates/` | Rendu Askama |
 | Construction des données d'une page | `src/web/builders.rs` | Partagée par le serveur et le site statique (`cook build web`) |
 | Droits | `src/server/auth/middleware.rs` | Tables `WRITES`, `PROTECTED_READS`, `RECIPE_READS` |
-| Traductions | `locales/<langue>/*.ftl` | 10 langues |
+| Nutrition | `crates/format/data/standards/*.yaml`, lus par `crates/format/src/reference.rs` ; affichage dans `src/web/family_renderers/` | Une norme par fichier : présentation, apports de référence, notes |
+| Étiquettes | `src/web/tags.rs` | Partagé par le serveur et le site statique |
+| Traductions | `locales/<langue>/*.ftl` | 13 langues |
 | Script de page | `<script>` dans le template, ou `static/js/` ; module bundlé dans `static/js/src/` | JS natif, sans framework |
 
 **Règle** : si la logique peut servir à la CLI, mettez-la dans `cookcli-core`
@@ -213,6 +215,21 @@ Règles propres aux pages :
   construisez ses données dans `src/web/builders.rs` et tenez compte de
   `static_mode` (pas d'API, pas d'écriture).
 
+### Afficher une métadonnée autrement
+
+Une métadonnée dont la valeur est une liste ou un groupe de clés devient déjà
+une pastille, sans code. Pour un rendu particulier :
+
+1. Ajoutez un fichier dans `src/web/family_renderers/` et un cas dans
+   `renderer_for` (`mod.rs`).
+2. Pour lui donner une page `/detail/<famille>/…`, ajoutez `has_page` à son
+   rendu et la famille à `PAGE_FAMILIES`. Le serveur et `cook build web` la
+   produisent alors tous les deux.
+
+**N'écrivez jamais une règle nutritionnelle** (seuil, apport de référence, ordre
+du tableau) dans le Rust, un template ou un script : elle va dans les fichiers de
+`crates/format/data/standards/`, avec sa source et un test.
+
 ## 5. Ajouter des textes traduits
 
 Tout texte visible passe par Fluent :
@@ -231,8 +248,8 @@ recettes-trouvees = { $count ->
 {{ tr.tn("recettes-trouvees", count) }}
 ```
 
-- **Ajoutez chaque nouveau message aux 10 langues** : de-DE, el-GR, en-US,
-  es-ES, eu-ES, fr-FR, it-IT, ja-JP, nl-NL, sv-SE. `tests/locales_test.rs`
+- **Ajoutez chaque nouveau message aux 13 langues** : ar-SA, cs-CZ, de-DE,
+  el-GR, en-US, es-ES, eu-ES, fr-FR, it-IT, ja-JP, nl-NL, sv-SE, zh-CN. `tests/locales_test.rs`
   échoue sinon.
 - **Un même identifiant défini deux fois** fait planter toutes les pages de
   cette langue. Deux branches qui ajoutent la même clé passent leurs tests
@@ -258,13 +275,16 @@ faire de plus.
 
 - **Parseur sans extensions** : tous les parseurs Cooklang sont construits
   avec `Extensions::empty()`. N'en activez aucune sans changement de la
-  spécification.
+  spécification. (Les plages `2-3` n'en dépendent pas : elles font partie du
+  parseur depuis cooklang 0.23.)
 - **Coloration de l'éditeur** (`static/js/src/cooklang-mode.js`) : elle doit
   suivre les mêmes règles que le parseur (`--` et `[-` ouvrent un commentaire
   partout, `\` échappe un caractère).
 - **Chemins de références** : ils gardent leur `./` initial. Pour comparer deux
   références, retirez `./` et l'extension.
-- **`pantry.conf`** se modifie uniquement par `cookcli-core` (`toml_edit`),
+- **`pantry.conf`** peut être créé pendant que le serveur tourne : lisez son
+  chemin avec `AppState::pantry_file()`, pas une valeur gardée au démarrage. Il
+  se modifie uniquement par `cookcli-core` (`toml_edit`),
   pour garder les commentaires.
 - **`.shopping-list` et `.shopping-checked`** sont partagés avec les
   applications Cooklang : leur format ne doit pas changer.
@@ -288,7 +308,7 @@ Liste de vérification d'une nouvelle route ou page :
 - [ ] Liens et `fetch` préfixés par `{{ prefix }}`.
 - [ ] Contrôles cachés selon `viewer` ; ajouté à `RECIPE_READS` si les
       visiteurs `--recipes-only` doivent y accéder.
-- [ ] Messages ajoutés aux 10 langues.
+- [ ] Messages ajoutés aux 13 langues.
 - [ ] Route documentée dans `api_docs.rs` et `docs/api.md` régénéré.
 - [ ] Tests Rust (API) et Playwright (interface) ajoutés.
 - [ ] Rien d'indispensable sous `#[cfg(feature = "sync")]`.

@@ -71,14 +71,22 @@ n'y a pas de réinitialisation par e-mail.
   (fil d'Ariane) permet de remonter.
 - **Trier** : par nom, date de création ou date de modification ; le bouton à
   côté inverse l'ordre.
+- **Étiquettes** : ce bouton montre toutes les étiquettes de la collection
+  (« dîner », « facile »…). Choisissez-en une pour voir toutes ses recettes,
+  quel que soit leur dossier, puis **Affiner** pour en combiner plusieurs. Sur
+  une recette, cliquer sur une étiquette mène à la même page.
 - **Rechercher** : tapez dans la barre de recherche ; les résultats
   apparaissent au fil de la frappe. Appuyez sur Entrée pour voir tous les
   résultats. La recherche porte sur les titres, les ingrédients, les étapes et
-  les étiquettes.
-- **Se laisser surprendre** : le bouton **Recette au hasard** ouvre une
-  recette tirée au sort dans le dossier affiché.
+  les étiquettes. Les majuscules et les accents ne comptent pas : `crepes`
+  trouve « Crêpes ».
+- **Se laisser surprendre** : le dé à côté du titre (**Recette au hasard**)
+  ouvre une recette tirée au sort dans le dossier affiché.
 - **Menu du Jour** : si un planning de repas prévoit quelque chose pour
   aujourd'hui, un bandeau l'annonce en haut de la page Recettes.
+
+Pour donner une **image à un dossier**, placez-y un fichier nommé `folder.jpg`
+(ou `folder.png`). Il n'y a pas de bouton pour l'envoyer depuis le site.
 
 ![Recherche](screenshots/search.png)
 
@@ -109,6 +117,16 @@ d'origine.
 
 **Lancer un minuteur** : cliquez sur une durée dans une étape.
 
+**Voir le détail d'une pastille** : sous le titre, des pastilles résument
+d'autres informations, comme les allergènes. Passez la souris dessus, ou
+touchez-les, pour tout voir.
+
+**Consulter la nutrition** : si la recette donne ses valeurs nutritionnelles, une
+pastille indique l'énergie par portion. Cliquez dessus pour ouvrir le détail :
+répartition des glucides, lipides et protéines, repères par nutriment, tableau
+complet. Les repères suivent la norme choisie dans les Préférences (§ 10) ; ils
+sont donnés à titre d'information et ne remplacent pas un avis médical.
+
 **Imprimer** : utilisez l'impression du navigateur, ou la touche `p`.
 
 ---
@@ -119,6 +137,7 @@ Sur une recette, cliquez sur le bouton **Cook** (icône de lecture ▶, ou touch
 
 - La recette s'affiche **une étape à la fois**, en grand, avec en tête de
   chaque partie la liste des ingrédients à préparer (« mise en place »).
+- **Les notes** de la recette apparaissent entre les étapes, à leur place.
 - **Passer à l'étape suivante** : glissez le doigt vers le haut (vers le bas
   pour revenir), ou utilisez les flèches du clavier.
 - **Les minuteurs** de l'étape se lancent d'un clic.
@@ -138,6 +157,10 @@ Sur une recette, cliquez sur le bouton **Cook** (icône de lecture ▶, ou touch
   sont celles du nombre de portions affiché : réglez-le avant.
 - Sur un menu ou un planning : **Tout ajouter à la liste de courses**, ou
   seulement certains jours (voir § 8).
+- **À la main**, dans le champ en haut de la liste : tapez `Lait 2 l` ou
+  `2l lait`, puis Entrée. La quantité est reconnue pendant la frappe.
+- **En collant une liste** copiée d'un message ou d'une note dans ce même champ :
+  un aperçu permet d'écarter des lignes avant d'ajouter le reste.
 
 ### Utiliser la liste
 
@@ -155,6 +178,8 @@ En magasin :
 - **La liste est partagée et se met à jour toute seule** : si quelqu'un coche
   un article sur son téléphone, vous le voyez aussitôt sur le vôtre.
 - **Retirer une recette** : la croix à côté de son nom.
+- **Modifier ou retirer** un article ajouté à la main : sous **Autres
+  articles**.
 - **Copier** la liste, avec ou sans quantités et rayons, pour l'envoyer par
   message.
 - **Tout effacer** une fois les courses terminées.
@@ -220,7 +245,8 @@ par repas.
 
 ### Créer un planning
 
-Sur la page Recettes : **Nouveau Planning de repas**. Choisissez :
+Sur la page Recettes : **Nouveau**, puis **Nouveau Planning de repas**.
+Choisissez :
 
 - le nom ;
 - le premier jour (aujourd'hui, cette semaine, la semaine prochaine…) ;
@@ -257,8 +283,8 @@ le planning d'un coup avec **Tout ajouter à la liste de courses**.
 
 ### Créer
 
-Sur la page Recettes : **Nouvelle Recette** (ou **Nouveau Menu**). Donnez un
-nom ; vous pouvez le placer dans un dossier en écrivant `Desserts/Tarte aux
+Sur la page Recettes : **Nouveau**, puis **Nouvelle Recette** (ou **Nouveau
+Menu**). Donnez un nom ; vous pouvez le placer dans un dossier en écrivant `Desserts/Tarte aux
 pommes`. L'éditeur s'ouvre ensuite.
 
 ### L'éditeur
@@ -306,8 +332,11 @@ confirmation.
 
 La page **Préférences** permet de :
 
-- choisir la **langue** de l'interface (10 langues, dont le français) ; par
+- choisir la **langue** de l'interface (13 langues, dont le français) ; par
   défaut, c'est celle du navigateur ;
+- choisir la **norme nutritionnelle** : Union européenne (par défaut),
+  États-Unis, Royaume-Uni, ou **Essentiel** pour un tableau simple de huit
+  lignes ; ce choix ne vaut que pour votre navigateur ;
 - choisir les **fonctionnalités affichées** dans la barre de navigation
   (masquer le garde-manger si vous ne l'utilisez pas, par exemple) ;
 - voir où sont rangés les fichiers et la version installée ;

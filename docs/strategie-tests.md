@@ -1,8 +1,8 @@
 # Stratégie de tests
 
 CookCLI a deux familles de tests automatisés : des **tests Rust** (environ
-1 500, unitaires et d'intégration) et des **tests de bout en bout Playwright**
-(un peu moins de 300, dans 34 fichiers) qui pilotent un vrai navigateur.
+2 300, unitaires et d'intégration) et des **tests de bout en bout Playwright**
+(un peu plus de 400, dans 41 fichiers) qui pilotent un vrai navigateur.
 
 Voir aussi : [guide développeur](guide-developpeur-serveur.md).
 
@@ -11,7 +11,7 @@ Voir aussi : [guide développeur](guide-developpeur-serveur.md).
 | Niveau | Emplacement | Outil | Ce qu'il vérifie |
 |---|---|---|---|
 | Unitaire | Modules `#[cfg(test)]` dans `src/` et `crates/` ; `crates/core/src/pantry/tests.rs`, `crates/core/src/shopping_list/tests.rs` | `cargo test` | Fonctions isolées : parseurs, calculs, middlewares, signature des sessions… |
-| Intégration CLI | `tests/*.rs` (49 fichiers) | `cargo test`, `assert_cmd`, `predicates` | Le binaire `cook` lancé comme un utilisateur le ferait |
+| Intégration CLI | `tests/*.rs` (58 fichiers) | `cargo test`, `assert_cmd`, `predicates` | Le binaire `cook` lancé comme un utilisateur le ferait |
 | Instantanés | `tests/snapshots/` | `insta` | Sorties complètes comparées à une référence enregistrée |
 | API du serveur | `tests/*_api_test.rs`, `server_*_test.rs`… | `reqwest`, `tokio-tungstenite` | Un vrai `cook server` lancé sur un port libre, interrogé en HTTP ou WebSocket |
 | Bout en bout | `tests/e2e/*.spec.ts` | Playwright (Chromium) | L'interface web dans un navigateur |
@@ -168,6 +168,7 @@ test.describe('Ma fonctionnalité', () => {
 | Symptôme | Cause | Solution |
 |---|---|---|
 | `seed/config/pantry.conf` ou `aisle.conf` modifiés après les tests | Les tests du garde-manger et des rayons écrivent dans `./seed` | `git status`, puis `git checkout seed/config/` |
+| `static-file-search`, `menu-editor` ou `tags` échouent en local | `static-file-search` attend des textes anglais, or le site suit la langue du système ; les deux autres supposent les recettes d'origine de `seed/` | `LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 npm test`, et un `seed/` sans recette ajoutée |
 | Échec aléatoire d'un test de liste de courses ou de garde-manger en local | Ces tests partagent les fichiers de `./seed` et tournent en parallèle | Relancer avec `--workers=1` avant de soupçonner le code |
 | Deux tests de permissions de `cookcli-core` échouent | Ils vérifient des droits de fichiers, que root ignore | Normal en conteneur root ; leur message le dit |
 | `cargo test` s'arrête au premier échec | Comportement par défaut | `--no-fail-fast` |
@@ -180,13 +181,15 @@ test.describe('Ma fonctionnalité', () => {
 
 | Fonctionnalité | Tests Rust | Tests Playwright |
 |---|---|---|
-| Lecture et formats de recette | `recipe_test`, `output_formats_test`, `document_formats_test`, `schema_output_test`, `fractions_test`, `snapshot_test` | `recipe-display`, `recipe-scaling`, `reference-scale` |
-| Liste de courses | `shopping_list_*_test` (9 fichiers) | `shopping-list`, `-live`, `-copy`, `-remove`, `-pantry` |
-| Garde-manger | `pantry_test`, `pantry_api_test`, tests de `cookcli-core` | `pantry`, `pantry-file` |
+| Lecture et formats de recette | `recipe_test`, `output_formats_test`, `document_formats_test`, `schema_output_test`, `fractions_test`, `ranges_test`, `recipe_lang_test`, `source_metadata_test`, `snapshot_test` | `recipe-display`, `recipe-scaling`, `reference-scale` |
+| Nutrition et pastilles | `detail_page_test`, `nutrition_standard_test`, tests de `cooklang-format` | `nutrition`, `family-chips` |
+| Étiquettes et tri | `tag_pages_test`, `recipe_api_tags_test` | `tags`, `recipes-sort` |
+| Liste de courses | `shopping_list_*_test` (10 fichiers) | `shopping-list`, `-live`, `-copy`, `-remove`, `-pantry`, `-manual-items`, `-nested-menus` |
+| Garde-manger | `pantry_test`, `pantry_api_test`, `pantry_late_create_test`, tests de `cookcli-core` | `pantry`, `pantry-file` |
 | Rayons | `aisles_api_test`, `doctor_characterization_test` | `aisles` |
 | Menus et plans | `menu_api_test`, `menu_in_menu_test`, `new_menu_test`, `plan_edit_test`, `plan_shopping_test` | `meal-plan`, `menu-editor`, `menu-scale`, `plan-editing`, `plan-shopping` |
 | Éditeur | `recipe_file_api_test`, `recipe_rename_api_test`, `recipe_image_api_test`, `step_images_test`, `lsp_sessions_test` | `editor*` (6 fichiers), `new-file-names` |
 | Recherche | `search_page_test` | `search`, `static-file-search` |
 | Sécurité | `server_auth_test`, `cors_test`, `path_traversal_test`, `shopping_list_path_traversal_test`, `server_symlinks_test`, `config_dir_env_test` | `sign-in-notice` |
 | Site statique et flux | `build`, `build_reproducible_test`, `server_feed_test` | — |
-| Divers | `cli_integration_test`, `completions_test`, `report_test`, `random_recipe_test`, `locales_test`, `api_docs_md_test` | `navigation`, `preferences`, `cooking-mode`, `unsaved-changes`, `api-docs`, `accessibility`, `performance` |
+| Divers | `cli_integration_test`, `completions_test`, `report_test`, `random_recipe_test`, `locales_test`, `api_docs_md_test`, `cooking_notes_test` | `navigation`, `preferences`, `cooking-mode`, `cooking-notes`, `unsaved-changes`, `api-docs`, `accessibility`, `performance` |

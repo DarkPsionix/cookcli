@@ -3,7 +3,7 @@
 Le serveur est un **monolithe Rust** qui sert des pages HTML générées côté
 serveur. Il n'utilise **aucune base de données** : tout l'état vit dans des
 fichiers texte du dossier de recettes. Les ressources front (CSS, JS) sont
-**compilées dans le binaire**. Le code serveur fait environ 24 000 lignes
+**compilées dans le binaire**. Le code serveur fait environ 30 000 lignes
 (`src/server/` et `src/web/`) et n'est compilé qu'avec la feature Cargo
 `server`.
 
@@ -36,24 +36,25 @@ NormalizePath (supprime le « / » final)
 Ce sont presque tous des middlewares maison écrits avec
 `axum::middleware::from_fn_with_state`. La logique de sécurité est donc dans
 le projet, pas dans une bibliothèque. À elle seule, `cors.rs` fait environ
-1 200 lignes.
+1 350 lignes.
 
 ## 2. Le rendu des pages
 
 | Élément | Technologie |
 |---|---|
 | Templates | **Askama 0.12** : templates Jinja-like **compilés en Rust**, vérifiés au typage. Une modification de template exige donc de recompiler. Ils sont dans `templates/`, et leurs structures dans `src/web/templates.rs` |
-| Traductions | **Fluent** (`fluent`, `fluent-templates`, `unic-langid`, `accept-language`) : 10 langues ; la langue est choisie par l'en-tête `Accept-Language` |
+| Traductions | **Fluent** (`fluent`, `fluent-templates`, `unic-langid`, `accept-language`) : 13 langues ; la langue est choisie par l'en-tête `Accept-Language` |
 | Ressources statiques | **rust-embed 8** : le dossier `static/` est intégré au binaire en release, et lu sur le disque en debug |
 | Images | **image 0.25** (jpeg, png, webp) : traitement de l'image de titre d'une recette au moment de l'upload |
 | Dates | **chrono** (formats localisés) |
+| Nutrition | Normes `eu`, `us`, `uk` en YAML dans `crates/format/data/standards/` ; la norme choisie est gardée dans le cookie `cook_standard` |
 
 ## 3. Le front-end
 
 | Élément | Technologie |
 |---|---|
 | CSS | **Tailwind CSS 4** (CLI) ; jetons de couleur dans `input.css`, composants dans `components.css` |
-| JavaScript | **JS natif sans framework** (pas de React, Vue ni htmx). Scripts autonomes : `search.js`, `cooking-mode.js`, `timers.js`, `keyboard-shortcuts.js`, `unsaved.js`, `sign-in-notice.js` |
+| JavaScript | **JS natif sans framework** (pas de React, Vue ni htmx). Scripts autonomes : `search.js`, `cooking-mode.js`, `timers.js`, `keyboard-shortcuts.js`, `unsaved.js`, `sign-in-notice.js`, `list-chip.js` (bulles des pastilles), `recipe-sort.js`, `shopping-manual-items.js`, `dropdown.js` |
 | Éditeur de recettes | **CodeMirror 6** (`@codemirror/*`, `@lezer/highlight`) avec un mode Cooklang maison, l'autocomplétion et le lint |
 | Empaquetage JS | **esbuild** : un seul bundle IIFE (`editor.bundle.js`), qui regroupe l'éditeur, la barre d'outils, le sélecteur de recette et le planificateur |
 
@@ -62,7 +63,7 @@ le projet, pas dans une bibliothèque. À elle seule, `cors.rs` fait environ
 | Besoin | Mécanisme |
 |---|---|
 | Liste de courses mise à jour en direct | **SSE** (`axum::response::sse` avec keep-alive) sur `/api/shopping_list/events` |
-| Détecter qu'un fichier a été modifié hors du serveur | **notify 8** et `notify-debouncer-full` (surveillance du système de fichiers), pour `.shopping-list` et pour `users.toml` |
+| Détecter qu'un fichier a été modifié hors du serveur | **notify 9** et `notify-debouncer-full` (surveillance du système de fichiers), pour `.shopping-list` et pour `users.toml` |
 | Autocomplétion dans l'éditeur | **WebSocket** `/api/ws/lsp` relié à un sous-processus `cook lsp` (`tower-lsp`, `cooklang-language-server`). Le nombre de sessions est limité, sinon le serveur répond 503 |
 
 ## 5. Les données et leur persistance

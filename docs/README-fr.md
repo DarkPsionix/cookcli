@@ -1,14 +1,15 @@
 # Documentation en français
 
 Ces documents complètent la documentation officielle de CookCLI, rédigée en
-anglais (une page par commande, listées dans [`README.md`](README.md)).
+anglais (une page par commande, listées dans [`README.md`](README.md)). Ils
+décrivent la version **0.44.0**.
 
 ## Pour utiliser CookCLI
 
 | Document | Pour qui | Contenu |
 |---|---|---|
-| [Guide d'utilisation de l'interface web](guide-utilisation-web.md) | Toute personne qui utilise le site | Trouver une recette, cuisiner, faire les courses, garde-manger, planning des repas, éditeur, raccourcis, questions fréquentes |
-| [Référence des formats de fichiers](reference-formats-fichiers.md) | Qui écrit ou modifie les fichiers à la main | Syntaxe des recettes et des menus acceptée par CookCLI, images, `aisle.conf`, `pantry.conf`, liste de courses, fichiers du serveur |
+| [Guide d'utilisation de l'interface web](guide-utilisation-web.md) | Toute personne qui utilise le site | Trouver une recette, étiquettes, nutrition, cuisiner, faire les courses, garde-manger, planning des repas, éditeur, raccourcis, questions fréquentes |
+| [Référence des formats de fichiers](reference-formats-fichiers.md) | Qui écrit ou modifie les fichiers à la main | Syntaxe des recettes et des menus acceptée par CookCLI, nutrition, images, `aisle.conf`, `pantry.conf`, liste de courses, fichiers du serveur |
 
 ## Pour installer et administrer le serveur
 

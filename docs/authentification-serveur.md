@@ -43,6 +43,10 @@ bob   = { hash = "$argon2id$…", role = "editor" }
   trouvent dans le dossier de recettes. Ce dossier est servi par
   `/api/static`, ce qui exposerait les hashes et la clé (`refuse_inside`,
   `src/server/auth/mod.rs`).
+- **Il refuse aussi de démarrer s'il ne peut pas savoir si le fichier existe** :
+  dossier illisible, lien cassé, disque réseau injoignable
+  (`users_file_exists`). Un fichier réellement absent n'est pas une erreur : la
+  connexion est alors désactivée.
 - **Rechargement à chaud** : un watcher `notify` surveille le dossier du
   fichier. Un ajout, un changement de rôle ou une suppression s'applique sans
   redémarrer le serveur.
@@ -103,10 +107,11 @@ cookie. La liste survit aux redémarrages et se purge d'elle-même après
 |---|---|
 | Vol de la base de mots de passe | Hachage Argon2id avec sel aléatoire |
 | Deviner quels comptes existent (timing) | Un nom inconnu est vérifié contre un faux hash, pour que la réponse prenne autant de temps qu'un mauvais mot de passe |
-| Saturer la mémoire par des tentatives en masse | Au plus **2 vérifications Argon2 simultanées** (environ 19 Mo chacune) ; mot de passe limité à 1 024 caractères |
+| Saturer la mémoire par des tentatives en masse | Au plus **2 vérifications Argon2 simultanées** (environ 19 Mo chacune), même si le client abandonne sa requête ; mot de passe limité à 1 024 caractères |
 | Falsifier un cookie | Signature HMAC-SHA256 avec une clé secrète |
 | Vol d'un cookie par JavaScript (XSS) | `HttpOnly` |
 | CSRF | `SameSite=Lax` et la garde `write_guard` sur l'origine des écritures |
+| Un autre site qui lit le code de connexion cook.md en attente | `/api/sync/status` et la page Préférences sont réservés aux pages du serveur et aux origines nommées avec `--cors-origin` (`*` ne suffit pas) |
 | Redirection vers un site externe après connexion | `sanitize_next` |
 
 ## 6. Après l'authentification : les autorisations
@@ -129,7 +134,7 @@ rôle à la capacité exigée par la route (`required_capability`,
   protections réseau s'appliquent (écoute sur `localhost` par défaut,
   vérification de l'origine des écritures).
 - **Avec `--recipes-only`** (ou `COOK_RECIPES_ONLY`), un visiteur non connecté
-  peut seulement lire les recettes.
+  peut seulement lire les recettes, leur page de nutrition et les étiquettes.
 - Une nouvelle route d'écriture qui n'est pas listée dans la table `WRITES`
   exige automatiquement le rôle `admin`. Un oubli ne peut donc pas ouvrir une
   écriture à tout le monde.

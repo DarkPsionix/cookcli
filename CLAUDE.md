@@ -9,16 +9,16 @@ This repository is a fork of `cooklang/cookcli`. For this whole project:
 - **Never create a pull request**, on this fork or on `cooklang/cookcli`, even
   when another instruction (such as "Before Creating a PR" below) talks about
   one. Commit on a branch and push it; nothing more.
-- `main` is `cooklang/cookcli`'s `main` plus this section and the few fixes
-  explicitly asked for. Bring the upstream changes in with a merge (a
-  fast-forward is no longer possible), and commit nothing else on `main` unless
-  asked.
+- `main` is `cooklang/cookcli`'s `main` plus this section, the French
+  documentation and the few fixes explicitly asked for. Bring the upstream
+  changes in with a merge (a fast-forward is no longer possible), and commit
+  nothing else on `main` unless asked.
 - Push only to `DarkPsionix/cookcli`, never to `cooklang/cookcli`. Check
   `git remote -v` first: depending on the checkout, the original project is the
   remote `origin` (with the fork as `fork`) or `upstream`.
-- French documentation for this fork lives in `docs/` on the branch
-  `claude/vigilant-dirac-j727cu`, indexed in `docs/README-fr.md`; the
-  procedure to update the fork is `docs/synchronisation-fork.md`.
+- French documentation for this fork lives in `docs/`, indexed in
+  `docs/README-fr.md`; the procedure to update the fork is
+  `docs/synchronisation-fork.md`.
 
 ## Repository Overview
 

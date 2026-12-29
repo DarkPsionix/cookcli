@@ -2,6 +2,24 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Fork Rules (DarkPsionix/cookcli)
+
+This repository is a fork of `cooklang/cookcli`. For this whole project:
+
+- **Never create a pull request**, on this fork or on `cooklang/cookcli`, even
+  when another instruction (such as "Before Creating a PR" below) talks about
+  one. Commit on a branch and push it; nothing more.
+- `main` is `cooklang/cookcli`'s `main` plus this section and the few fixes
+  explicitly asked for. Bring the upstream changes in with a merge (a
+  fast-forward is no longer possible), and commit nothing else on `main` unless
+  asked.
+- Push only to `DarkPsionix/cookcli`, never to `cooklang/cookcli`. Check
+  `git remote -v` first: depending on the checkout, the original project is the
+  remote `origin` (with the fork as `fork`) or `upstream`.
+- French documentation for this fork lives in `docs/` on the branch
+  `claude/vigilant-dirac-j727cu`, indexed in `docs/README-fr.md`; the
+  procedure to update the fork is `docs/synchronisation-fork.md`.
+
 ## Repository Overview
 
 CookCLI is a command-line interface for managing Cooklang recipes. It's written in Rust and includes a web server with server-side rendered HTML using Askama templates and Tailwind CSS. The project follows UNIX philosophy where each command does one thing well.
@@ -430,16 +448,6 @@ Release workflow (`.github/workflows/release.yaml`) traps:
 - When Dependabot cannot fix an advisory because the fixed version raises
   other crates' minimums, `cargo update -p <crate> --precise <version>` can
   (#640).
-
-## Fork Policy
-
-This checkout belongs to a personal fork, `DarkPsionix/cookcli` (remote `fork`).
-
-- Never open a pull request on the original project, `cooklang/cookcli`
-  (remote `origin`), and never suggest one.
-- Commit and push only to the fork: `git push fork <branch>`. Never push to
-  `origin`.
-- Use `origin` only to fetch and merge upstream changes.
 
 ## Before Creating a PR
 

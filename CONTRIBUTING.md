@@ -161,7 +161,24 @@ Custom component classes:
 
 ### Testing
 
-No tests at the moment 🤞.
+The project has Rust tests (unit, integration and snapshot) and Playwright tests for the web UI.
+
+```bash
+# Rust tests
+cargo test
+
+# Web UI tests (first time: npm install && npx playwright install)
+npm test
+```
+
+CI also checks formatting and lints, so run these before opening a pull request:
+
+```bash
+cargo fmt
+cargo clippy --all-targets --all-features -- -D warnings
+```
+
+If you change CLI output on purpose, update the expected output in `tests/snapshots/` too.
 
 ### Submitting a Pull Request
 

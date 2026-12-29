@@ -214,7 +214,14 @@ Custom Tailwind components for consistent styling:
 
 ## Testing Approach
 
-Currently no automated tests (as noted in CONTRIBUTING.md). Manual testing approach:
+Automated tests:
+- **Rust tests**: integration tests in `tests/*.rs`, plus unit tests in `src/`. Run with `cargo test`.
+- **Snapshot tests**: `tests/snapshot_test.rs`, with expected output in `tests/snapshots/`. Run with `cargo test --test snapshot_test`. If a change to CLI output is intentional, update the snapshots.
+- **Web UI tests**: Playwright specs in `tests/e2e/`. Run with `npm test`. See "UI Testing Documentation" below.
+
+CI runs both the Rust and Playwright tests (`.github/workflows/test.yml`).
+
+For behavior the tests do not cover, check manually:
 1. Use `cook seed` to create test recipes
 2. Test each command with various options
 3. Validate output formats
@@ -319,13 +326,13 @@ npm run test:debug
 # Run tests with browser visible
 npm run test:headed
 
-# Run specific browser tests
+# Run Chromium tests (the only browser currently enabled)
 npm run test:chrome
-npm run test:firefox
-npm run test:webkit
 
-# Run mobile tests
-npm run test:mobile
+# Disabled: these fail until their projects are uncommented in playwright.config.ts
+# npm run test:firefox
+# npm run test:webkit
+# npm run test:mobile
 
 # Show test report
 npm run test:report
@@ -345,7 +352,9 @@ tests/
 │   ├── recipe-display.spec.ts # Recipe rendering tests
 │   ├── recipe-scaling.spec.ts # Recipe scaling functionality
 │   ├── search.spec.ts         # Search functionality
+│   ├── cooking-mode.spec.ts   # Cooking mode overlay
 │   ├── shopping-list.spec.ts  # Shopping list management
+│   ├── shopping-list-live.spec.ts # Shopping list live updates
 │   ├── preferences.spec.ts    # User preferences
 │   ├── pantry.spec.ts        # Pantry management
 │   ├── accessibility.spec.ts  # WCAG compliance tests
@@ -404,6 +413,15 @@ The `test-helpers.ts` file provides reusable utilities:
 - Aisle organization
 - Session persistence
 
+### Shopping List Live Updates (`shopping-list-live.spec.ts`)
+- Sidebar update when `.shopping-list` changes on disk
+
+### Cooking Mode (`cooking-mode.spec.ts`)
+- Opening and closing the overlay
+- Mise en place card and ingredient checking
+- Step cards with keyboard and click navigation
+- Progress bar and done card
+
 ### Preferences (`preferences.spec.ts`)
 - Preference display
 - Pantry configuration
@@ -444,18 +462,17 @@ The `test-helpers.ts` file provides reusable utilities:
 Key settings:
 - **Base URL**: `http://localhost:9080`
 - **Web Server**: Automatically starts dev server
-- **Browsers**: Chrome, Firefox, Safari, Mobile
+- **Browsers**: Chromium only; Firefox, WebKit and mobile projects are commented out to speed up CI
 - **Parallel Execution**: Enabled
 - **Retries**: 2 on CI, 0 locally
 - **Artifacts**: Screenshots, videos, traces on failure
 
 ### CI/CD Integration
 
-GitHub Actions workflow (`ui-tests.yml`):
-- Runs on push/PR to main branch
-- Matrix testing across OS and browsers
-- Artifact upload for test results
-- Parallel job execution
+GitHub Actions workflow (`test.yml`, job `ui-tests`):
+- Runs on push to `main` or `develop`, and on PRs to `main`
+- Runs on Ubuntu, after the Rust `test` job passes; only Chromium is installed
+- Uploads the Playwright report, plus test videos on failure
 
 ## Writing New Tests
 
@@ -549,9 +566,8 @@ Available in `test-results/` directory after failures.
 ## Continuous Integration
 
 Tests run automatically on:
-- Push to main branch
-- Pull requests
-- Manual workflow dispatch
+- Push to `main` or `develop`
+- Pull requests to `main`
 
 Results available as GitHub Actions artifacts.
 

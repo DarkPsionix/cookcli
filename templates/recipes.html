@@ -120,7 +120,7 @@
             {% match item.image_path %}
             {% when Some with (img) %}
             <div class="h-48 bg-sunk overflow-hidden">
-                <img src="{{ img }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+                <img src="{{ img }}" alt="{{ item.name }}" loading="lazy" class="w-full h-full object-cover">
             </div>
             <div class="p-6 flex-1">
             {% when None %}

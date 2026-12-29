@@ -8,13 +8,13 @@
 <script type="application/ld+json">{{ self.recipe_jsonld()|safe }}</script>
 <div>
     <nav class="mb-4 breadcrumb print:hidden">
-        <ol class="flex items-center space-x-2 text-sm text-muted">
+        <ol class="flex flex-wrap items-center space-x-2 text-sm text-muted">
             <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
             {% for crumb in breadcrumbs %}
-            <li class="flex items-center">
+            <li class="flex items-center{% if loop.last %} min-w-0 max-w-full{% endif %}">
                 <span class="mx-2 text-faint">/</span>
                 {% if loop.last %}
-                    <span class="text-text">{{ crumb }}</span>
+                    <span class="crumb-current">{{ recipe.name }}</span>
                 {% else %}
                     <a href="{{ prefix }}/directory/{{ breadcrumbs[..loop.index0 + 1].join("/") }}{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ crumb }}</a>
                 {% endif %}
@@ -24,17 +24,8 @@
     </nav>
 
     <div class="mb-8">
-        <!-- Recipe image if available -->
-        {% match image_path %}
-        {% when Some with (img) %}
-        <div class="mb-6">
-            <img src="{{ img }}" alt="{{ recipe.name }}" class="recipe-picture">
-        </div>
-        {% when None %}
-        {% endmatch %}
-
         <!-- Title bar with scale and shopping list button -->
-        <div class="mb-4 print:flex print:justify-between print:items-center">
+        <div class="mb-3 print:flex print:justify-between print:items-center">
             <h1 class="text-display font-bold text-text print:text-2xl">
                 {{ recipe.name }}
             </h1>
@@ -50,26 +41,8 @@
 
         <!-- Recipe info section -->
         <div class="space-y-4">
-            <!-- Tags row -->
-            {% if !tags.is_empty() %}
-            <div class="flex flex-wrap gap-2">
-                {% for tag in tags %}
-                <a href="{{ prefix }}/tag/{{ tag|tag_slug|urlencode }}{% if static_mode %}.html{% endif %}" class="tag tag-link">#{{ tag }}</a>
-                {% endfor %}
-            </div>
-            {% endif %}
-
             {% match recipe.metadata %}
             {% when Some with (metadata) %}
-
-            <!-- Description if present -->
-            {% match metadata.description %}
-            {% when Some with (description) %}
-            <div class="recipe-note">
-                <p class="m-0">{{ description }}</p>
-            </div>
-            {% when None %}
-            {% endmatch %}
 
             <!-- Metadata row -->
             <div id="metadata-container" class="recipe-facts">
@@ -177,6 +150,16 @@
             {% endif %}
             {% endmatch %}
         </div>
+
+        <!-- Recipe image if available -->
+        {% match image_path %}
+        {% when Some with (img) %}
+        <div class="mt-5">
+            <img src="{{ img }}" alt="{{ recipe.name }}" class="recipe-picture">
+        </div>
+        {% when None %}
+        {% endmatch %}
+
             <div class="flex flex-wrap items-center gap-2 mt-6 print:hidden">
                 <button id="start-cooking-btn" onclick="startCookingMode()" class="btn btn-primary" title="{{ tr.t("recipe-cook-hint") }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -212,6 +195,21 @@
                 </a>
                 {% endif %}
             </div>
+
+        {#- What the recipe says of itself, then its tags: read once, so below
+            what is needed to choose it and to start. -#}
+        {% if let Some(metadata) = recipe.metadata %}
+        {% if let Some(description) = metadata.description %}
+        <p class="recipe-intro">{{ description }}</p>
+        {% endif %}
+        {% endif %}
+        {% if !tags.is_empty() %}
+        <div class="flex flex-wrap gap-2 mt-4">
+            {% for tag in tags %}
+            <a href="{{ prefix }}/tag/{{ tag|tag_slug|urlencode }}{% if static_mode %}.html{% endif %}" class="tag tag-link">#{{ tag }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
     </div>
 
     <div id="recipe-body" class="split-contents">

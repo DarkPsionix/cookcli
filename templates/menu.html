@@ -81,13 +81,13 @@
 {% block content %}
 <div id="menu-content">
     <nav class="mb-4 print:hidden">
-        <ol class="flex items-center space-x-2 text-sm text-muted">
+        <ol class="flex flex-wrap items-center space-x-2 text-sm text-muted">
             <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
             {% for crumb in breadcrumbs %}
-            <li class="flex items-center">
+            <li class="flex items-center{% if loop.last %} min-w-0 max-w-full{% endif %}">
                 <span class="mx-2 text-faint">/</span>
                 {% if loop.last %}
-                    <span class="text-text">{{ crumb }}</span>
+                    <span class="crumb-current">{{ name }}</span>
                 {% else %}
                     <a href="{{ prefix }}/directory/{{ breadcrumbs[..loop.index0 + 1].join("/") }}{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ crumb }}</a>
                 {% endif %}

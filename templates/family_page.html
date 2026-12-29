@@ -13,7 +13,7 @@
             <li class="flex items-center">
                 <span class="mx-2 text-faint">/</span>
                 {% if loop.last %}
-                    <a href="{{ self.recipe_href() }}" class="hover:text-text">{{ crumb }}</a>
+                    <a href="{{ self.recipe_href() }}" class="hover:text-text">{{ recipe_name }}</a>
                 {% else %}
                     <a href="{{ prefix }}/directory/{{ breadcrumbs[..loop.index0 + 1].join("/") }}{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ crumb }}</a>
                 {% endif %}

@@ -284,6 +284,9 @@ body {
         break-inside: avoid;
     }
 
+    /* --highlight is the paper itself here. */
+    .split-aside h3 { color: var(--field-ink) !important; }
+
     /* No tint behind a timer on paper, so no room for it either. */
     .timer-badge { padding: 0 !important; border: 0 !important; }
     .step-picture-link { display: none !important; }

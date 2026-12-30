@@ -189,3 +189,12 @@ aria-increase-scale = Increase scale
 aria-decrease-servings = Decrease servings
 aria-increase-servings = Increase servings
 aria-close = Close
+
+# Header and footer
+nav-home = Home
+nav-categories = Categories
+nav-cuisines = Countries & regions
+nav-tagline = The recipe notebook
+nav-search = Search
+nav-main = Main navigation
+footer-credit = Home recipes · powered by Cooklang & CookCLI

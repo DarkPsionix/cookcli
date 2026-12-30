@@ -441,3 +441,39 @@ cli-recipe-prep-time = voorbereidingstijd
 cli-recipe-cook-time = bereidingstijd
 cli-recipe-total-time = totale tijd
 cli-recipe-servings = porties
+
+# Front page, catalogue, categories and cuisines
+home-featured = Uitgelicht
+home-view-recipe = Bekijk recept
+home-notebook = Het schrift
+home-latest = Nieuwste recepten
+home-see-all = Bekijk alle recepten
+home-browse = Bladeren
+home-by-category = Per categorie
+home-travel = Op reis
+home-by-cuisine = Per land & regio
+browse-cuisines = Landen
+browse-regions = Regio's
+categories-empty = Nog geen mappen in deze verzameling. Een map met recepten wordt een categorie.
+cuisines-empty = Nog geen recept noemt zijn keuken. Voeg cuisine: toe aan de metadata van een recept.
+catalogue-all = Alles
+catalogue-filter = Filteren op categorie
+catalogue-search = Een recept, een ingrediënt…
+catalogue-none-hint = Probeer een ander woord of een andere categorie.
+recipe-progress = %1 / %2 stappen
+recipe-step-done = Stap klaar
+home-count =
+    { $count ->
+        [one] { $count } recept, geschreven in Cooklang.
+       *[other] { $count } recepten, geschreven in Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } categorie
+       *[other] { $count } categorieën
+    }
+cuisines-count =
+    { $count ->
+        [one] { $count } wereldkeuken
+       *[other] { $count } wereldkeukens
+    }

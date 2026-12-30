@@ -11,8 +11,16 @@ test.describe('Search Functionality', () => {
 
   test('should display search input', async ({ page }) => {
     const searchInput = page.getByPlaceholder('Search recipes...');
-    await expect(searchInput).toBeVisible();
-    await expect(searchInput).toBeEnabled();
+    await expect(searchInput).toBeHidden();
+    await page.locator('#search-toggle').click();
+    await expect(searchInput).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(searchInput).toBeHidden();
+    await expect(page.locator('#search-toggle')).toBeFocused();
+
+    await page.locator('#search-toggle').blur();
+    await page.keyboard.press('/');
+    await expect(searchInput).toBeFocused();
   });
 
   test('should display search results', async ({ page }) => {
@@ -41,7 +49,7 @@ test.describe('Search Functionality', () => {
 
     // Should return to main recipes page
     const url = page.url();
-    expect(url).not.toContain('q=');
+    expect(url).toMatch(/\/recipes$/);
     await expect(searchInput).toHaveValue('');
   });
 
@@ -61,8 +69,7 @@ test.describe('Search Functionality', () => {
       await expect(page.locator('h1')).toBeVisible();
 
       // Clear for next search
-      const searchInput = page.getByPlaceholder('Search recipes...');
-      await searchInput.clear();
+      await (await helpers.openSearch()).clear();
     }
   });
 
@@ -77,7 +84,7 @@ test.describe('Search Functionality', () => {
       })
     );
 
-    const searchInput = page.getByPlaceholder('Search recipes...');
+    const searchInput = await helpers.openSearch();
     await searchInput.fill('pizza');
 
     const result = page.locator('#search-results a.search-result');
@@ -90,7 +97,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Enter opens every result as cards, pictures included (#828)', async ({ page }) => {
-    const searchInput = page.getByPlaceholder('Search recipes...');
+    const searchInput = await helpers.openSearch();
     await searchInput.fill('pancakes');
     await expect(page.locator('#search-results a.search-result').first()).toBeVisible();
     await searchInput.press('Enter');
@@ -110,7 +117,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('the dropdown links to the results page', async ({ page }) => {
-    await page.getByPlaceholder('Search recipes...').fill('pancakes');
+    await (await helpers.openSearch()).fill('pancakes');
     const seeAll = page.locator('#search-results a.search-see-all');
     await expect(seeAll).toHaveText('See all results');
     await seeAll.click();
@@ -119,7 +126,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Enter on a highlighted result still opens that recipe', async ({ page }) => {
-    const searchInput = page.getByPlaceholder('Search recipes...');
+    const searchInput = await helpers.openSearch();
     await searchInput.fill('pancakes');
     const first = page.locator('#search-results a.search-result').first();
     await expect(first).toBeVisible();

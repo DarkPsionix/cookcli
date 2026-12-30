@@ -384,7 +384,7 @@ test.describe('Recipe reference in the recipe editor', () => {
 test('Edit on a menu opened from the listing gets the menu toolbar', async ({ page }) => {
   await interceptSaves(page);
   // The listing links menus without their extension.
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('.recipe-card', { hasText: '2 Day Plan' }).click();
   await expect(page).toHaveURL(/\/recipe\/2%20Day%20Plan$/);
 
@@ -403,7 +403,7 @@ test.describe('New menu', () => {
   });
 
   test('is created from the listing, filled in with the toolbar and rendered as a menu', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/recipes');
     await page.locator('#new-picker summary').click();
     await page.getByRole('link', { name: 'New Menu' }).click();
     await expect(page).toHaveURL(/\/new\?kind=menu$/);

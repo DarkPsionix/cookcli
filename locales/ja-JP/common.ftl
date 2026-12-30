@@ -189,3 +189,12 @@ aria-increase-scale = 倍率を上げる
 aria-decrease-servings = 人数を減らす
 aria-increase-servings = 人数を増やす
 aria-close = 閉じる
+
+# Header and footer
+nav-home = ホーム
+nav-categories = カテゴリー
+nav-cuisines = 国と地域
+nav-tagline = レシピ帳
+nav-search = 検索
+nav-main = メインナビゲーション
+footer-credit = 家庭のレシピ · Cooklang と CookCLI で動作

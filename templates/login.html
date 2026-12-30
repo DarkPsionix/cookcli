@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("sign-in") }} - Cook{% endblock %}
+{% block title %}{{ tr.t("sign-in") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block content %}
 <div class="max-w-sm mx-auto">
-    <h1 class="text-display font-bold text-text mb-2">{{ tr.t("sign-in") }}</h1>
+    <h1 class="mb-2">{{ tr.t("sign-in") }}</h1>
     <p class="text-muted mb-8">{{ tr.t("sign-in-intro") }}</p>
 
     {% if failed %}

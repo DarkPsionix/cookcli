@@ -189,3 +189,12 @@ aria-increase-scale = Zvýšit násobek
 aria-decrease-servings = Snížit porce
 aria-increase-servings = Zvýšit porce
 aria-close = Zavřít
+
+# Header and footer
+nav-home = Domů
+nav-categories = Kategorie
+nav-cuisines = Země a regiony
+nav-tagline = Sešit receptů
+nav-search = Hledat
+nav-main = Hlavní navigace
+footer-credit = Domácí recepty · používá Cooklang a CookCLI

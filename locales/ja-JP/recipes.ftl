@@ -429,3 +429,27 @@ cli-recipe-prep-time = 準備時間
 cli-recipe-cook-time = 調理時間
 cli-recipe-total-time = 合計時間
 cli-recipe-servings = 人数
+
+# Front page, catalogue, categories and cuisines
+home-featured = 今日の一品
+home-view-recipe = レシピを見る
+home-notebook = レシピ帳
+home-latest = 最近のレシピ
+home-see-all = すべてのレシピを見る
+home-browse = さがす
+home-by-category = カテゴリーから
+home-travel = 旅する
+home-by-cuisine = 国と地域から
+browse-cuisines = 国
+browse-regions = 地域
+categories-empty = このコレクションにはまだフォルダーがありません。レシピのフォルダーがカテゴリーになります。
+cuisines-empty = 料理の国を記したレシピはまだありません。レシピのメタデータに cuisine: を追加してください。
+catalogue-all = すべて
+catalogue-filter = カテゴリーで絞り込む
+catalogue-search = レシピ、材料…
+catalogue-none-hint = 別の言葉かカテゴリーを試してください。
+recipe-progress = %1 / %2 ステップ
+recipe-step-done = ステップ完了
+home-count = Cooklang で書かれた { $count } 件のレシピ。
+categories-count = { $count } カテゴリー
+cuisines-count = 世界の料理 { $count } 種

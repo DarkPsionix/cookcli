@@ -8,6 +8,7 @@
 use crate::util::recipe_info::{
     combined_quantity, ref_info_or_default_inside, reference_factor, RecipeInfo,
 };
+use crate::web::browse::{total_time, Cuisine};
 use crate::web::language::FeatureFlags;
 use crate::web::templates::*;
 use crate::web::viewer::Viewer;
@@ -15,7 +16,6 @@ use anyhow::Result;
 use camino::{Utf8Path, Utf8PathBuf};
 use cooklang::metadata::CooklangValueExt;
 use cooklang_find::MenuItem;
-use fluent_templates::Loader;
 use unic_langid::LanguageIdentifier;
 
 /// A request a builder refuses, which the server answers with `400` or `404`
@@ -70,21 +70,6 @@ pub(crate) fn value_to_text(value: &serde_yaml::Value) -> Option<String> {
     } else {
         value.as_f64().map(|n| n.to_string())
     }
-}
-
-/// Inputs for [`build_recipes_template`].
-pub struct RecipesBuildInput<'a> {
-    pub base_path: &'a Utf8Path,
-    pub url_prefix: &'a str,
-    pub sub_path: Option<&'a str>,
-    pub lang: LanguageIdentifier,
-    pub static_mode: bool,
-    pub repo_url: Option<String>,
-    pub features: FeatureFlags,
-    pub viewer: Viewer,
-    /// A directory under `base_path` to leave out of the listing: the output
-    /// of `cook build web`, which holds copies of the recipes it renders.
-    pub exclude: Option<&'a Utf8Path>,
 }
 
 /// Drop every subtree of `tree` that lives inside `dir`.
@@ -163,10 +148,12 @@ pub(crate) fn recipe_item(
     let facts = CardFacts::of(recipe.metadata());
     RecipeItem {
         name: name.to_string(),
+        category: category_of(&path),
         path,
         is_directory: false,
         count: None,
-        description: None,
+        description: facts.description,
+        cuisine: facts.cuisine,
         tags: recipe.tags(),
         nutrition_kcal: None,
         nutrition_ring: None,
@@ -202,12 +189,20 @@ pub(crate) struct CardFacts {
     pub time: Option<String>,
     pub servings: Option<String>,
     pub difficulty: Option<String>,
+    pub description: Option<String>,
+    pub cuisine: Option<Cuisine>,
+}
+
+/// The folder at the top of the collection that `path`, a recipe's URL path, is in: the category
+/// its card names.
+pub(crate) fn category_of(path: &str) -> Option<String> {
+    path.split_once('/').map(|(folder, _)| folder.to_string())
 }
 
 impl CardFacts {
     pub(crate) fn of(metadata: &cooklang_find::Metadata) -> Self {
         // Keys match whatever their case, as on the recipe page. A `time`
-        // split into `prep` and `cook` is not one duration, so it is left out.
+        // given only as `prep time` and `cook time` is their sum, when both can be read.
         let field = |keys: &[&str]| {
             keys.iter().find_map(|key| {
                 metadata
@@ -219,205 +214,17 @@ impl CardFacts {
             })
         };
         CardFacts {
-            time: field(&["time", "duration", "time required"]),
+            time: field(&["time", "duration", "time required"]).or_else(|| {
+                let prep = field(&["prep time", "prep_time"])?;
+                let cook = field(&["cook time", "cook_time"])?;
+                total_time(&prep, &cook)
+            }),
             servings: field(&["servings", "serves"]),
             difficulty: field(&["difficulty"]),
+            description: field(&["description"]),
+            cuisine: field(&["cuisine"]).as_deref().and_then(Cuisine::parse),
         }
     }
-}
-
-/// Build a [`RecipesTemplate`] for either the root or a subdirectory.
-pub fn build_recipes_template(input: RecipesBuildInput<'_>) -> Result<RecipesTemplate> {
-    let RecipesBuildInput {
-        base_path,
-        url_prefix,
-        sub_path,
-        lang,
-        static_mode,
-        repo_url,
-        features,
-        viewer,
-        exclude,
-    } = input;
-
-    let search_path = if let Some(p) = sub_path {
-        // On the server `p` comes straight from the `/directory/{*path}` URL.
-        if !crate::util::is_safe_relative_path(p) {
-            return Err(PathError::Invalid(p.to_string()).into());
-        }
-        base_path.join(p)
-    } else {
-        base_path.to_path_buf()
-    };
-
-    // A static site is built by its owner from their own collection and
-    // links; the server publishes, so it lists nothing that resolves out.
-    let mut tree = if static_mode {
-        cooklang_find::build_tree(&search_path)
-    } else {
-        build_tree_inside(base_path, &search_path)
-    }
-    .map_err(|e| match e {
-        cooklang_find::tree::TreeError::DirectoryNotFound(_)
-        | cooklang_find::tree::TreeError::NotADirectory(_) => {
-            PathError::NotFound(format!("Failed to build recipe tree: {e}")).into()
-        }
-        _ => anyhow::anyhow!("Failed to build recipe tree: {e}"),
-    })?;
-    if let Some(dir) = exclude {
-        prune_subtree(&mut tree, dir);
-    }
-
-    let mut items = Vec::new();
-
-    for (name, child) in &tree.children {
-        let is_dir = !child.children.is_empty();
-        let item_path = {
-            let url_path = child
-                .recipe
-                .as_ref()
-                .and_then(|recipe| recipe.file_name())
-                .map(|f| {
-                    f.trim_end_matches(".cook")
-                        .trim_end_matches(".menu")
-                        .to_string()
-                })
-                .unwrap_or_else(|| name.to_string());
-
-            match sub_path {
-                Some(p) => format!("{p}/{url_path}"),
-                None => url_path.to_string(),
-            }
-        };
-
-        let mut item = match child.recipe {
-            Some(ref recipe) => with_nutrition(
-                recipe_item(base_path, url_prefix, name, item_path, recipe),
-                recipe,
-                &lang,
-                features.standard(),
-            ),
-            None => {
-                let image_path = if is_dir {
-                    folder_picture(&child.path)
-                        // A linked picture pointing out of the collection is
-                        // not served (#698), so do not show a broken card for it.
-                        .filter(|pic| static_mode || crate::util::inside_collection(base_path, pic))
-                        .and_then(|pic| get_image_path(base_path, url_prefix, pic.into_string()))
-                } else {
-                    None
-                };
-                RecipeItem {
-                    name: name.to_string(),
-                    path: item_path,
-                    is_directory: false,
-                    count: None,
-                    description: None,
-                    tags: Vec::new(),
-                    nutrition_kcal: None,
-                    nutrition_ring: None,
-                    image_path,
-                    is_menu: false,
-                    modified_at: None,
-                    created_at: None,
-                    folder: None,
-                    time: None,
-                    servings: None,
-                    difficulty: None,
-                }
-            }
-        };
-        if is_dir {
-            item.is_directory = true;
-            item.count = count_recipes_tree(child);
-        }
-        items.push(item);
-    }
-
-    items.sort_by(|a, b| match (a.is_directory, b.is_directory) {
-        (true, false) => std::cmp::Ordering::Less,
-        (false, true) => std::cmp::Ordering::Greater,
-        _ => natural_cmp(&a.name, &b.name),
-    });
-
-    let todays_menu = if sub_path.is_none() {
-        // The date search follows links; on the server a menu it finds
-        // outside the collection must not be linked from the front page.
-        crate::web::menus::find_todays_menu(base_path, exclude).filter(|menu| {
-            static_mode
-                || crate::util::inside_collection(base_path, &base_path.join(&menu.menu_path))
-        })
-    } else {
-        None
-    };
-
-    let breadcrumbs = if let Some(p) = sub_path {
-        p.split('/')
-            .scan(String::new(), |acc, segment| {
-                if !acc.is_empty() {
-                    acc.push('/');
-                }
-                acc.push_str(segment);
-                Some(Breadcrumb {
-                    name: segment.to_string(),
-                    path: acc.clone(),
-                })
-            })
-            .collect()
-    } else {
-        vec![]
-    };
-
-    let current_name = if let Some(p) = sub_path {
-        p.split('/').next_back().unwrap_or("Recipes").to_string()
-    } else {
-        crate::web::i18n::LOCALES.lookup(&lang, "recipes-title")
-    };
-
-    let new_recipe_url = match sub_path {
-        Some(p) => format!("{url_prefix}/new?filename={}%2F", urlencoding::encode(p)),
-        None => format!("{url_prefix}/new"),
-    };
-    let new_menu_url = match sub_path {
-        Some(p) => format!(
-            "{url_prefix}/new?kind=menu&filename={}%2F",
-            urlencoding::encode(p)
-        ),
-        None => format!("{url_prefix}/new?kind=menu"),
-    };
-    let new_plan_url = match sub_path {
-        Some(p) => format!(
-            "{url_prefix}/new?kind=plan&filename={}%2F",
-            urlencoding::encode(p)
-        ),
-        None => format!("{url_prefix}/new?kind=plan"),
-    };
-
-    // The pick happens on the server (`/random`), so a static site has no
-    // button; neither does a folder with nothing but menus in it.
-    let random_recipe_url =
-        (!static_mode && !cook_recipe_paths(&tree).is_empty()).then(|| match sub_path {
-            Some(p) => format!("{url_prefix}/random/{}", crate::util::encode_url_path(p)),
-            None => format!("{url_prefix}/random"),
-        });
-
-    Ok(RecipesTemplate {
-        active: "recipes".to_string(),
-        current_name,
-        breadcrumbs,
-        items,
-        todays_menu,
-        new_recipe_url,
-        new_menu_url,
-        new_plan_url,
-        random_recipe_url,
-        tr: Tr::new(lang),
-        prefix: url_prefix.to_string(),
-        static_mode,
-        repo_url,
-        features,
-        viewer,
-    })
 }
 
 /// One chunk of a name for natural sorting: a run of digits compared by
@@ -1664,7 +1471,7 @@ pub fn cook_recipe_paths(tree: &cooklang_find::RecipeTree) -> Vec<&Utf8Path> {
     paths
 }
 
-fn count_recipes_tree(tree: &cooklang_find::RecipeTree) -> Option<usize> {
+pub(crate) fn count_recipes_tree(tree: &cooklang_find::RecipeTree) -> Option<usize> {
     let mut count = 0;
 
     for child in tree.children.values() {
@@ -1686,7 +1493,7 @@ fn count_recipes_tree(tree: &cooklang_find::RecipeTree) -> Option<usize> {
 /// with the file's own spelling, which a case-sensitive file system needs to
 /// serve it. Browsers don't show HEIC, so it is skipped and the next picture
 /// is used, as the conventions allow.
-fn folder_picture(dir: &Utf8Path) -> Option<Utf8PathBuf> {
+pub(crate) fn folder_picture(dir: &Utf8Path) -> Option<Utf8PathBuf> {
     cooklang_find::folder_pictures(dir)
         .into_iter()
         .find(|path| {
@@ -2037,7 +1844,7 @@ mod servings_tests {
         assert!(html.contains(r#"value="4""#));
         assert!(html.contains(r#"data-base-servings="4""#));
         assert!(!html.contains(r#"id="scale""#));
-        assert!(html.contains(">4 servings<"));
+        assert!(html.contains("<dt>Servings</dt><dd>4</dd>"));
     }
 
     /// #838: custom metadata whose value YAML reads as a number or a boolean
@@ -2123,8 +1930,8 @@ mod servings_tests {
 
         let html = template.render().unwrap();
         assert!(html.contains("300"), "200 g x 1.5: {html}");
-        assert!(html.contains(">6 servings</span>"));
-        assert!(html.contains("6 servings</div>"), "print header");
+        assert!(html.contains("<dt>Servings</dt><dd>6</dd>"));
+        assert!(html.contains("6 servings</p>"), "print header");
     }
 
     #[test]

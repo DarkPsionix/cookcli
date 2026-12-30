@@ -29,15 +29,19 @@ L'adresse du site vous est donnée par la personne qui a installé le serveur
 
 En haut de chaque page :
 
-- **Recettes** : votre collection.
-- **Liste de Courses** : ce qu'il reste à acheter.
-- **Garde-Manger** : ce que vous avez déjà chez vous.
-- **Préférences** (icône d'engrenage) : langue et affichage.
-- **La barre de recherche**.
-- **Le bouton soleil / lune** : thème clair ou sombre.
-- **Se connecter** : si le site demande un compte (voir ci-dessous).
+- **Le nom du site**, qui ramène à l'accueil.
+- **Accueil** : la recette du jour, les dernières recettes et des raccourcis
+  vers les catégories et les cuisines.
+- **Recettes** : toute votre collection.
+- **Catégories** et **Pays & régions** : la même collection, rangée par dossier
+  ou par cuisine.
+- **La loupe** : recherche (ou touche `/`).
+- **Liste de courses** et **Garde-manger** : ce qu'il reste à acheter, et ce que
+  vous avez déjà.
+- **Le menu** : préférences, aide, thème clair ou sombre, et **Se connecter** si
+  le site demande un compte (voir ci-dessous).
 
-Sur téléphone, ces liens sont regroupés derrière le bouton de menu.
+Sur téléphone, tous ces liens sont regroupés dans le menu.
 
 ### Avez-vous besoin d'un compte ?
 
@@ -66,9 +70,10 @@ n'y a pas de réinitialisation par e-mail.
 
 ![Liste des recettes](screenshots/recipe-list.png)
 
-- **Parcourir** : la page Recettes montre les dossiers et les recettes sous
-  forme de cartes. Cliquez sur un dossier pour y entrer ; le chemin en haut
-  (fil d'Ariane) permet de remonter.
+- **Filtrer** : sur la page Recettes, choisissez une catégorie ou tapez un mot
+  (nom, étiquette, pays, ingrédient).
+- **Parcourir** : la page Catégories montre les dossiers à gauche et leurs
+  recettes à droite ; la page Pays & régions fait de même avec les cuisines.
 - **Trier** : par nom, date de création ou date de modification ; le bouton à
   côté inverse l'ordre.
 - **Étiquettes** : ce bouton montre toutes les étiquettes de la collection
@@ -343,8 +348,8 @@ La page **Préférences** permet de :
 - pour l'administrateur : relier le site à un compte cook.md pour synchroniser
   les recettes.
 
-Le **thème** clair ou sombre se change avec le bouton soleil / lune de
-l'en-tête, ou la touche `t`.
+Le **thème** clair ou sombre se change dans le menu de l'en-tête, ou avec la
+touche `t`.
 
 ---
 

@@ -437,3 +437,39 @@ cli-recipe-prep-time = prestaketa denbora
 cli-recipe-cook-time = kozinatze denbora
 cli-recipe-total-time = denbora guztira
 cli-recipe-servings = anoa
+
+# Front page, catalogue, categories and cuisines
+home-featured = Nabarmendua
+home-view-recipe = Ikusi errezeta
+home-notebook = Koadernoa
+home-latest = Azken errezetak
+home-see-all = Ikusi koaderno osoa
+home-browse = Arakatu
+home-by-category = Kategoriaka
+home-travel = Bidaiatu
+home-by-cuisine = Herrialde eta eskualdeka
+browse-cuisines = Herrialdeak
+browse-regions = Eskualdeak
+categories-empty = Bilduma honek ez du karpetarik oraindik. Errezeta-karpeta bat kategoria bihurtzen da.
+cuisines-empty = Errezeta batek ere ez du bere sukaldaritza adierazten. Gehitu cuisine: errezeta baten metadatuetan.
+catalogue-all = Denak
+catalogue-filter = Iragazi kategoriaren arabera
+catalogue-search = Errezeta bat, osagai bat…
+catalogue-none-hint = Saiatu beste hitz edo kategoria batekin.
+recipe-progress = %1 / %2 urrats
+recipe-step-done = Urratsa eginda
+home-count =
+    { $count ->
+        [one] Errezeta { $count } koadernoan, Cooklang-en idatzia.
+       *[other] { $count } errezeta koadernoan, Cooklang-en idatziak.
+    }
+categories-count =
+    { $count ->
+        [one] Kategoria { $count }
+       *[other] { $count } kategoria
+    }
+cuisines-count =
+    { $count ->
+        [one] Munduko sukaldaritza { $count }
+       *[other] Munduko { $count } sukaldaritza
+    }

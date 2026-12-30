@@ -442,3 +442,39 @@ cli-recipe-prep-time = prep time
 cli-recipe-cook-time = cook time
 cli-recipe-total-time = total time
 cli-recipe-servings = servings
+
+# Front page, catalogue, categories and cuisines
+home-featured = Featured
+home-view-recipe = View recipe
+home-notebook = The notebook
+home-latest = Latest recipes
+home-see-all = See the whole notebook
+home-browse = Browse
+home-by-category = By category
+home-travel = Travel
+home-by-cuisine = By country & region
+browse-cuisines = Countries
+browse-regions = Regions
+categories-empty = No folders in this collection yet. Put recipes in a folder to make it a category.
+cuisines-empty = No recipe names its cuisine yet. Add cuisine: to a recipe's metadata.
+catalogue-all = All
+catalogue-filter = Filter by category
+catalogue-search = A recipe, an ingredient…
+catalogue-none-hint = Try another word or another category.
+recipe-progress = %1 / %2 steps
+recipe-step-done = Step done
+home-count =
+    { $count ->
+        [one] { $count } recipe in the notebook, written in Cooklang.
+       *[other] { $count } recipes in the notebook, written in Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } category
+       *[other] { $count } categories
+    }
+cuisines-count =
+    { $count ->
+        [one] { $count } cuisine of the world
+       *[other] { $count } cuisines of the world
+    }

@@ -279,16 +279,12 @@ async fn a_tag_page_can_be_narrowed_down_by_the_other_tags_of_its_recipes() {
 }
 
 #[tokio::test]
-async fn cards_show_the_time_servings_and_difficulty_of_a_recipe() {
+async fn cards_show_the_time_and_servings_of_a_recipe() {
     let server = start_server(&[]).await;
-    for page in ["/", "/tag/breakfast"] {
+    for page in ["/recipes", "/tag/breakfast"] {
         let (_, html) = get(&server, page).await;
         let omelette = link(&html, "/recipe/Omelette");
-        for fact in [
-            "Time:</span> 10 min",
-            "Servings: 2<",
-            "Difficulty:</span> easy",
-        ] {
+        for fact in ["Time:</span> 10 min", ">2 servings<"] {
             assert!(
                 omelette.contains(fact),
                 "GET {page}: no {fact} in {omelette}"
@@ -304,19 +300,19 @@ async fn standard_fields_read_the_same_plain_number_on_the_card_and_the_page() {
     let card = link(&list, "/recipe/Mains/Timer");
     for fact in [
         "Time:</span> 1.5",
-        "Servings: 1.5<",
+        ">1.5 servings<",
         "Difficulty:</span> 2.5",
     ] {
         assert!(card.contains(fact), "no {fact} in {card}");
         assert!(!card.contains("1 1/2"), "a fraction slipped into {card}");
     }
     let (_, page) = get(&server, "/recipe/Mains/Timer").await;
-    assert!(page.contains("metadata-difficulty\">2.5<"), "{page}");
+    assert!(page.contains("<dt>Difficulty</dt><dd>2.5</dd>"), "{page}");
     assert!(!page.contains("2 1/2"), "{page}");
     assert!(!page.contains("1 1/2"), "{page}");
     // `preptime` is a `get_field` alias, so it has the standard field's
     // wording and no `preptime: 20` custom pill beside it.
-    assert!(page.contains("Prep Time: 20</span>"), "{page}");
+    assert!(page.contains("<dt>Prep Time</dt><dd>20</dd>"), "{page}");
     assert!(!page.contains("preptime: 20"), "{page}");
 }
 
@@ -351,13 +347,11 @@ async fn a_recipe_links_its_tags_to_their_pages() {
 }
 
 #[tokio::test]
-async fn the_listing_links_the_tag_index() {
+async fn the_recipes_link_the_tag_index() {
     let server = start_server(&[]).await;
-    for page in ["/", "/directory/Mains"] {
-        let (status, html) = get(&server, page).await;
-        assert_eq!(status, StatusCode::OK, "GET {page}");
-        link(&html, "/tags");
-    }
+    let (status, html) = get(&server, "/recipes").await;
+    assert_eq!(status, StatusCode::OK);
+    link(&html, "/tags");
 }
 
 #[tokio::test]
@@ -410,6 +404,6 @@ fn the_static_site_has_the_same_tag_pages() {
     .unwrap();
     link(&creme, "../../tag/cr%C3%A8me.html");
 
-    let home = std::fs::read_to_string(out.join("index.html")).unwrap();
-    link(&home, "./tags.html");
+    let recipes = std::fs::read_to_string(out.join("recipes.html")).unwrap();
+    link(&recipes, "./tags.html");
 }

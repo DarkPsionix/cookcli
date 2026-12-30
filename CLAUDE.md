@@ -327,8 +327,10 @@ The web UI uses server-side rendering with Askama templates:
   merge or rebase
 
 ### Key Templates
-- `base.html` - Common layout with navigation and search
-- `recipes.html` - Recipe listing with directory navigation
+- `base.html` - Common layout with navigation and search; the site's name comes from `--site-name` (`crate::web::site::name()`)
+- `home.html` - Front page: recipe of the day, latest recipes, ways into the collection
+- `recipes.html` - Every recipe as a card, filtered by category and words (`static/js/catalogue.js`)
+- `browse.html` - One category (`/directory/…`) or cuisine (`/cuisine/…`) beside the list of them
 - `recipe.html` - Individual recipe display with scaling
 - `family_page.html` - The page of one metadata family of a recipe (the nutrition dashboard)
 - `menu.html` - Menu and meal plan display
@@ -350,19 +352,23 @@ Component classes live in `static/css/components.css` and resolve every colour t
 - `.card` / `.card-head` - Bordered surface with hairline and 6px radius
 - `.btn`, `.btn-primary`, `.btn-danger`, `.btn-sm` - 40px controls (32px compact); one accent-filled primary per view
 - `.icon-btn` - 36px icon-only control
-- `.nav-card`, `.nav-pill`, `.menu-item` - Navigation card, pills, and small-screen menu rows
-- `.split`, `.split-aside`, `.split-rest` - Page with a green column (recipe ingredients, folders); a band on small screens
-- `.recipe-index`, `.recipe-card`, `.recipe-card-title` - Recipes as the lines of an index
+- `.site-header`, `.brand`, `.nav-pill`, `.nav-tool`, `.menu-item` - Header, its links, round buttons and menu rows
+- `.eyebrow`, `.page-head`, `.section-head` - Small line above a title, and title blocks
+- `.pill`, `.chip` - Round links and filters
+- `.split`, `.split-aside`, `.split-rest`, `.tool-column` (`.page-top` for the whole width) - Page with a side column
+- `.aside-card` - Card of the side column (ingredients, cookware)
+- `.browse`, `.browse-nav`, `.browse-link` - Numbered list of categories or cuisines
+- `.recipe-index`, `.recipe-card`, `.recipe-card-title`, `.plate` / `.tint-1`…`.tint-6` - Recipes as cards; a tint per category stands for a missing picture
 - `.ingredient-badge`, `.cookware-badge`, `.timer-badge` - Inline recipe entities (tint, dotted underline, chip)
 - `.metadata-pill` - Recipe facts as plain text; `.tag` - neutral bordered pill
 - `.step-box`, `.step-number`, `.step-main`, `.step-refs` - Recipe steps, each with its own ingredients
 - `.ingredient-row`, `.row`, `.row-value`, `.row-note` - List rows
 - `.pantry-row`, `.pantry-editor`, `.pantry-expiry`, `.pantry-actions`, `.item-status-dot` - Pantry item rows, their edit panel, expiry tags and stock state
 - `.stepper`, `.select`, `.search-input` - Form controls
-- `.folder-nav`, `.folder-group`, `.folder-link` - Links, tabs and filters in the green column
-- `.page-band` - Green band across a menu or meal plan holding its controls
+- `.folder-nav`, `.folder-group`, `.folder-link` - Links, tabs and filters in the side column
+- `.page-band` - Card across a menu or meal plan holding its controls
 - `.pref-section`, `.choice` / `.is-chosen` - Preferences sections and settings
-- `.editor-toolbar`, `.editor-toolbar-group`, `.insert-btn`, `.editor-toolbar-glyph` - Cooklang insert buttons in the green column beside the editor (`static/js/src/toolbar.js`)
+- `.editor-toolbar`, `.editor-toolbar-group`, `.insert-btn`, `.editor-toolbar-glyph` - Cooklang insert buttons in the column beside the editor (`static/js/src/toolbar.js`)
 
 ## Testing Approach
 

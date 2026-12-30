@@ -109,6 +109,13 @@ pub struct WebBuildArgs {
     #[arg(long)]
     pub repo_url: Option<String>,
 
+    /// Name shown in the header, the footer and the page titles
+    ///
+    /// Defaults to the COOK_SITE_NAME environment variable when set,
+    /// otherwise "Cook".
+    #[arg(long, value_name = "NAME")]
+    pub site_name: Option<String>,
+
     /// Also write gzip-compressed copies (.gz) of generated text assets
     ///
     /// Writes a `<file>.gz` next to every HTML, CSS, JS, JSON, XML, SVG and
@@ -201,7 +208,9 @@ fn run_web(ctx: &Context, args: WebBuildArgs) -> Result<()> {
         ..FeatureFlags::default()
     };
 
-    renderer::render_index(&source, &output, base_url, repo_url, &lang, features)?;
+    crate::web::site::set_name(args.site_name.as_deref());
+    let mut listed_pages =
+        renderer::render_listings(&source, &output, base_url, repo_url, &lang, features)?;
 
     let mut tree = cooklang_find::build_tree(&source)
         .map_err(|e| anyhow::anyhow!("Failed to build recipe tree: {e}"))?;
@@ -226,6 +235,9 @@ fn run_web(ctx: &Context, args: WebBuildArgs) -> Result<()> {
     let tag_slugs =
         renderer::render_tags(&source, &output, &tree, base_url, repo_url, &lang, features)?;
     let tag_count = tag_slugs.len();
+    // The pages the recipe tree does not list, for the sitemap.
+    listed_pages.push("tags.html".to_string());
+    listed_pages.extend(tag_slugs.iter().map(|slug| format!("tag/{slug}.html")));
 
     let aisle = ctx.aisle().path().map(camino::Utf8Path::to_path_buf);
     let recipe_count = walk_recipes(
@@ -257,7 +269,7 @@ fn run_web(ctx: &Context, args: WebBuildArgs) -> Result<()> {
 
     // The URL was already validated near the top of run_web.
     let sitemap_written = if let Some(base) = sitemap_base {
-        sitemap::write_sitemap(&output, base, &tree, &tag_slugs)?;
+        sitemap::write_sitemap(&output, base, &tree, &listed_pages)?;
         true
     } else {
         false

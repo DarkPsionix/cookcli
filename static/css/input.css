@@ -17,12 +17,12 @@
 
 /* ============================================================
    DESIGN TOKENS
-   Twenty-one semantic colour names plus radii and shadows, defined once per
-   theme. Every colour in the UI resolves through one of these. Do not
-   introduce raw hex values or Tailwind palette utilities in templates.
-   This fork replaces the upstream colours with a spinach green, beetroot and
-   pea green palette; the token names are upstream's, plus --field* and
-   --highlight*.
+   Semantic colour names plus radii and shadows, defined once per theme. Every
+   colour in the UI resolves through one of these. Do not introduce raw hex
+   values or Tailwind palette utilities in templates.
+   This fork replaces the upstream colours with those of a recipe notebook:
+   cream paper, brown ink and terracotta. The token names are upstream's, plus
+   --raised, --warm* and --tint-*.
    --accent-strong is the fill for controls that carry --accent-ink (white in
    light, near-black in dark), so that pair has to clear AA (4.5:1).
    --accent itself stays on icons, borders, focus rings and status dots.
@@ -30,36 +30,41 @@
 :root {
     color-scheme: light;
 
-    --bg:            #fbfdf9;
-    --surface:       #ffffff;
-    --surface-sunk:  #ebf2e3;
-    --border:        #cfdac7;
-    --border-strong: #a9b9a2;
-    --text:          #15211a;
-    --text-muted:    #46564b;
-    --text-faint:    #566659;
-    --accent:        #a3195b;   /* beetroot */
-    --accent-strong: #a3195b;   /* fills that carry --accent-ink */
-    --accent-text:   #94154f;
-    --accent-soft:   #f7e1eb;
+    --bg:            #f4efe3;
+    --surface:       #fbf8f0;
+    --raised:        #ffffff;   /* controls and pills, on the page or a card */
+    --surface-sunk:  #ece4d2;
+    --border:        #ddd1ba;
+    --border-strong: #b9a88a;
+    --text:          #2a2118;
+    --text-muted:    #5a4d3c;
+    --text-faint:    #6e6049;
+    --accent:        #b5532e;   /* terracotta */
+    --accent-strong: #b5532e;   /* fills that carry --accent-ink */
+    --accent-text:   #9c4322;
+    --accent-soft:   #f0dccd;
     --accent-ink:    #ffffff;
-    --ok:            #2c6340;
-    --ok-soft:       #deeedd;
-    --danger:        #b8281b;
-    --danger-soft:   #f9e2de;
+    --ok:            #46602a;
+    --ok-soft:       #e3e9d2;
+    --danger:        #a8261c;
+    --danger-soft:   #f6ddd5;
     --danger-ink:    #ffffff;
     /* Links take the accent; each also carries an underline, so the
        affordance never rests on hue alone. */
-    --info:          #94154f;
-    --disabled:      #c9d2c3;
-    --inactive:      #6a7a6c;
-    /* The deep green field (ingredients, folders) and the one highlight on it. */
-    --field:          #1f4630;
-    --field-ink:      #ffffff;
-    --field-line:     #5f7f6c;
-    --field-hover:    #2f5b42;
-    --highlight:      #cfe39a;
-    --highlight-ink:  #15211a;
+    --info:          #9c4322;
+    --disabled:      #d3c8b2;
+    --inactive:      #85765d;
+    /* The band that leads to the cuisines. */
+    --warm:          #ecdccb;
+    --warm-line:     #dfc8b2;
+    /* What stands for a missing picture: one tint per category, and the ink of
+       the name written on it. */
+    --tint-1: #d9bba6; --tint-1-ink: #7d4125;
+    --tint-2: #e7d0a0; --tint-2-ink: #71490c;
+    --tint-3: #c7cda9; --tint-3-ink: #4c5629;
+    --tint-4: #debdb7; --tint-4-ink: #83443c;
+    --tint-5: #bdc9a4; --tint-5-ink: #455822;
+    --tint-6: #c9c6bd; --tint-6-ink: #514c40;
     /* The one cool hue: a nutrient with no threshold to judge it by. */
     --cool:          #0b6b63;   /* "no threshold": turquoise, 5.6:1 on --cool-soft */
     --cool-soft:     #d9f0ee;
@@ -80,17 +85,18 @@
     --fam-min:       #a0612a;
     --fam-vit:       #b0408a;
 
-    --font-ui:   "Commissioner", system-ui, sans-serif;
-    --font-read: "Literata", Georgia, "Times New Roman", serif;
+    --font-ui:      "Lora", "Literata", Georgia, "Times New Roman", serif;
+    --font-read:    var(--font-ui);
+    --font-display: "Bricolage Grotesque", "Literata", system-ui, sans-serif;
 
-    --radius-control: 10px;
-    --radius-card:    10px;
+    --radius-control: 3px;
+    --radius-card:    4px;
 
     /* Two elevations. In-flow surfaces get --shadow-card, which is barely a
        shadow at all — the border does the work. --shadow-overlay is only for
        things floating above the page: dropdowns, dialogs, search results. */
-    --shadow-card:    0 1px 0 rgba(27, 31, 36, .04);
-    --shadow-overlay: 0 8px 24px rgba(27, 31, 36, .12);
+    --shadow-card:    0 1px 0 rgba(42, 33, 24, .03);
+    --shadow-overlay: 0 10px 30px rgba(42, 33, 24, .16);
 }
 
 /* .cooking-overlay is listed here deliberately: cook mode is always dark
@@ -100,34 +106,36 @@
 .cooking-overlay {
     color-scheme: dark;
 
-    --bg:            #111b15;
-    --surface:       #18241c;
-    --surface-sunk:  #203027;
-    --border:        #33473a;
-    --border-strong: #4b6353;
-    --text:          #edf4ec;
-    --text-muted:    #b0c1b2;
-    --text-faint:    #9bae9f;
-    --accent:        #f08ab8;
-    --accent-strong: #f08ab8;
-    --accent-text:   #f49cc3;
-    --accent-soft:   #40202f;
-    --accent-ink:    #2b0a1a;
-    --ok:            #8fcf9f;
-    --ok-soft:       #1c3625;
-    --danger:        #ff8a7a;
-    --danger-soft:   #3d1f1b;
+    --bg:            #1d1712;
+    --surface:       #261f18;
+    --raised:        #2e261e;
+    --surface-sunk:  #312820;
+    --border:        #43382c;
+    --border-strong: #6b5b48;
+    --text:          #f3eadb;
+    --text-muted:    #c9bba5;
+    --text-faint:    #ab9c86;
+    --accent:        #e08a63;
+    --accent-strong: #e08a63;
+    --accent-text:   #eda07d;
+    --accent-soft:   #45291c;
+    --accent-ink:    #2a1208;
+    --ok:            #b3c98a;
+    --ok-soft:       #2b3420;
+    --danger:        #ff9482;
+    --danger-soft:   #45201a;
     --danger-ink:    #2a0803;
-    --info:          #f49cc3;
-    --disabled:      #45564a;
-    --inactive:      #87998b;
-    /* The deep green field (ingredients, folders) and the one highlight on it. */
-    --field:          #1f4630;
-    --field-ink:      #ffffff;
-    --field-line:     #5f7f6c;
-    --field-hover:    #2f5b42;
-    --highlight:      #cfe39a;
-    --highlight-ink:  #15211a;
+    --info:          #eda07d;
+    --disabled:      #574a3b;
+    --inactive:      #9a8b75;
+    --warm:          #33251b;
+    --warm-line:     #503a2a;
+    --tint-1: #4a3226; --tint-1-ink: #e6b79c;
+    --tint-2: #453718; --tint-2-ink: #e8c982;
+    --tint-3: #363b24; --tint-3-ink: #c5cf9b;
+    --tint-4: #472f2b; --tint-4-ink: #e8b5ac;
+    --tint-5: #2f3a22; --tint-5-ink: #b9cc94;
+    --tint-6: #3a362f; --tint-6-ink: #cdc6b8;
     --cool:          #4fd1c5;
     --cool-soft:     #0f2a29;
     --macro-fat:     #7aa2ff;
@@ -172,8 +180,7 @@
     --color-info:        var(--info);
     --color-disabled:    var(--disabled);
     --color-inactive:    var(--inactive);
-    --color-field:       var(--field);
-    --color-field-ink:   var(--field-ink);
+    --color-raised:      var(--raised);
     --font-sans:         var(--font-ui);
     --font-serif:        var(--font-read);
 }
@@ -181,12 +188,12 @@
 /* ============================================================
    TYPE SCALE
    Seven steps, each with a role and a line-height chosen for that role.
-   `display` grows with the window; split pages set theirs larger. Tailwind's xs/sm/base/lg/2xl/3xl names are
+   `display` grows with the window. Tailwind's xs/sm/base/lg/2xl/3xl names are
    aliased onto the steps so a stray `text-sm` cannot drift off the scale.
    ============================================================ */
 @theme {
-    --text-display: clamp(2rem, 3.4vw, 2.625rem);
-    --text-display--line-height: 1.06;
+    --text-display: clamp(2.125rem, 5vw, 3.25rem);
+    --text-display--line-height: 1.05;
     --text-display--letter-spacing: -.02em;
 
     --text-title: 21px;
@@ -194,7 +201,7 @@
     --text-title--letter-spacing: -.005em;
 
     --text-read: 17px;
-    --text-read--line-height: 1.6;
+    --text-read--line-height: 1.65;
 
     --text-body: 16px;
     --text-body--line-height: 1.5;
@@ -249,25 +256,22 @@ body {
         --text:          #111111;
         --text-muted:    #444444;
         --text-faint:    #666666;
-        --accent:        #94154f;
-        --accent-strong: #94154f;
-        --accent-text:   #94154f;
-        --accent-soft:   #f7e1eb;
+        --accent:        #8f3f22;
+        --accent-strong: #8f3f22;
+        --accent-text:   #8f3f22;
+        --accent-soft:   #f0dccd;
         --accent-ink:    #ffffff;
         --ok:            #23624a;
         --ok-soft:       #eaf3ee;
         --danger:        #96201a;
         --danger-soft:   #f8eae9;
         --danger-ink:    #ffffff;
-        --info:          #94154f;
+        --info:          #8f3f22;
         --disabled:      #cccccc;
         --inactive:      #767676;
-        --field:         #ffffff;
-        --field-ink:     #111111;
-        --field-line:    #cccccc;
-        --field-hover:   #ffffff;
-        --highlight:     #ffffff;
-        --highlight-ink: #111111;
+        --raised:        #ffffff;
+        --warm:          #ffffff;
+        --warm-line:     #dddad5;
 
         --shadow-card:    none;
         --shadow-overlay: none;
@@ -286,9 +290,6 @@ body {
     .ingredient-row {
         break-inside: avoid;
     }
-
-    /* --highlight is the paper itself here. */
-    .split-aside h3 { color: var(--field-ink) !important; }
 
     /* No tint behind a timer on paper, so no room for it either. */
     .timer-badge { padding: 0 !important; border: 0 !important; }

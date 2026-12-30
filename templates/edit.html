@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("action-edit") }}: {{ recipe_name }} - Cook{% endblock %}
+{% block title %}{{ tr.t("action-edit") }}: {{ recipe_name }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split editor-page{% endblock %}
 
@@ -15,7 +15,7 @@
                 </svg>
                 {{ tr.t("action-back") }}
             </a>
-            <h1 id="edit-heading" class="text-display font-bold text-text">{{ recipe_name }}</h1>
+            <h1 id="edit-heading" class="">{{ recipe_name }}</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
             <span id="save-status" class="text-sm text-muted empty:hidden"></span>

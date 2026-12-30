@@ -189,3 +189,12 @@ aria-increase-scale = Eskala handitu
 aria-decrease-servings = Anoak gutxitu
 aria-increase-servings = Anoak gehitu
 aria-close = Itxi
+
+# Header and footer
+nav-home = Hasiera
+nav-categories = Kategoriak
+nav-cuisines = Herrialdeak eta eskualdeak
+nav-tagline = Errezeta-koadernoa
+nav-search = Bilatu
+nav-main = Nabigazio nagusia
+footer-credit = Etxeko errezetak · Cooklang eta CookCLI bidez

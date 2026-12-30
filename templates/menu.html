@@ -75,15 +75,15 @@
 </div>
 {% endmacro %}
 
-{% block title %}{{ name }} - Cook{% endblock %}
+{% block title %}{{ name }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}{% if plan.is_some() %}viewport-wide{% endif %}{% endblock %}
 
 {% block content %}
 <div id="menu-content">
-    <nav class="mb-4 print:hidden">
-        <ol class="flex flex-wrap items-center space-x-2 text-sm text-muted">
-            <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
+    <nav class="mb-4 breadcrumb print:hidden">
+        <ol>
+            <li><a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
             {% for crumb in breadcrumbs %}
             <li class="flex items-center{% if loop.last %} min-w-0 max-w-full{% endif %}">
                 <span class="mx-2 text-faint">/</span>
@@ -101,7 +101,7 @@
         <!-- Title bar with scale and shopping list button -->
         <div class="mb-3 print:mb-1">
             <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-display font-bold text-text print:text-2xl">{{ name }}</h1>
+                <h1 class="print:text-2xl">{{ name }}</h1>
                 <span class="tag print:hidden">{% if plan.is_some() %}{{ tr.t("recipe-type-plan") }}{% else %}{{ tr.t("recipe-type-menu") }}{% endif %}</span>
             </div>
         </div>

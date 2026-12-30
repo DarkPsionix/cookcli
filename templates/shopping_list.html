@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("nav-shopping-list") }} - Cook{% endblock %}
+{% block title %}{{ tr.t("nav-shopping-list") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split{% endblock %}
 
@@ -47,7 +47,7 @@
              than in the JS-rendered list so the buttons stay put while the list
              below them re-renders. -->
         <div id="shopping-list-header" class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h1 class="text-display font-bold text-text">{{ tr.t("shopping-title") }}</h1>
+            <h1>{{ tr.t("shopping-title") }}</h1>
             <div id="shopping-list-actions" class="print:hidden hidden flex-wrap items-center gap-2">
                 <!-- Split button: the left half copies, the right half opens the
                      checkboxes that decide what the copied text contains. -->

@@ -441,3 +441,39 @@ cli-recipe-prep-time = χρόνος προετοιμασίας
 cli-recipe-cook-time = χρόνος μαγειρέματος
 cli-recipe-total-time = συνολικός χρόνος
 cli-recipe-servings = μερίδες
+
+# Front page, catalogue, categories and cuisines
+home-featured = Προτεινόμενη
+home-view-recipe = Δείτε τη συνταγή
+home-notebook = Το τετράδιο
+home-latest = Πρόσφατες συνταγές
+home-see-all = Δείτε όλο το τετράδιο
+home-browse = Περιήγηση
+home-by-category = Ανά κατηγορία
+home-travel = Ταξιδέψτε
+home-by-cuisine = Ανά χώρα και περιοχή
+browse-cuisines = Χώρες
+browse-regions = Περιοχές
+categories-empty = Δεν υπάρχουν ακόμη φάκελοι στη συλλογή. Ένας φάκελος συνταγών γίνεται κατηγορία.
+cuisines-empty = Καμία συνταγή δεν αναφέρει ακόμη την κουζίνα της. Προσθέστε cuisine: στα μεταδεδομένα μιας συνταγής.
+catalogue-all = Όλες
+catalogue-filter = Φιλτράρισμα ανά κατηγορία
+catalogue-search = Μια συνταγή, ένα υλικό…
+catalogue-none-hint = Δοκιμάστε άλλη λέξη ή άλλη κατηγορία.
+recipe-progress = %1 / %2 βήματα
+recipe-step-done = Το βήμα έγινε
+home-count =
+    { $count ->
+        [one] { $count } συνταγή στο τετράδιο, γραμμένη σε Cooklang.
+       *[other] { $count } συνταγές στο τετράδιο, γραμμένες σε Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } κατηγορία
+       *[other] { $count } κατηγορίες
+    }
+cuisines-count =
+    { $count ->
+        [one] { $count } κουζίνα του κόσμου
+       *[other] { $count } κουζίνες του κόσμου
+    }

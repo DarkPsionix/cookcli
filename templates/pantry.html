@@ -4,7 +4,7 @@
 
 {% block content %}
 <div id="pantry-page">
-    <div class="tool-column">
+    <div class="tool-column page-top">
     <div id="pantry-error-banner" role="alert" class="{% if load_error.is_none() %}hidden {% endif %}mb-4 card p-4 border-danger bg-danger-soft">
         <div class="flex items-start gap-3">
             <div class="shrink-0 text-danger">
@@ -22,7 +22,7 @@
     </div>
 
     <div class="mb-6">
-        <h1 class="text-display font-bold text-text">{{ tr.t("pantry-title") }}</h1>
+        <h1>{{ tr.t("pantry-title") }}</h1>
         <p class="mt-2 text-muted max-w-3xl">{{ tr.t("pantry-intro") }}</p>
     </div>
 
@@ -184,7 +184,7 @@
     </div>
     </section>
 
-    <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="tool-column hidden">
+    <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="tool-column page-top hidden">
         <p class="text-muted mb-4">{{ tr.t("pantry-text-intro") }}</p>
         <textarea id="pantry-text" spellcheck="false" aria-label="pantry.conf"
                   class="w-full min-h-[24rem] p-3 font-mono text-sm border border-line rounded-[var(--radius-control)] bg-surface text-text"

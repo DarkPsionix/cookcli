@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("tags-title") }} - Cook{% endblock %}
+{% block title %}{{ tr.t("tags-title") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split{% endblock %}
 
 {% block content %}
 <div>
-    <nav class="mb-4">
-        <ol class="flex items-center space-x-2 text-sm text-muted">
-            <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
+    <nav class="mb-4 breadcrumb print:hidden">
+        <ol>
+            <li><a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
         </ol>
     </nav>
 
     <div class="mb-8">
-        <h1 class="text-display font-bold text-text">{{ tr.t("tags-title") }}</h1>
+        <h1>{{ tr.t("tags-title") }}</h1>
         {% if count > 0 %}
         <p class="text-sm text-muted mt-1">{{ tr.tn("tags-count", count) }}</p>
         {% endif %}
@@ -22,7 +22,7 @@
     <aside class="split-aside">
         <div class="split-aside-inner folder-nav">
             <nav class="folder-group" aria-label="{{ tr.t("nav-recipes") }}">
-                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="folder-link">{{ tr.t("recipes-title") }}</a>
+                <a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="folder-link">{{ tr.t("recipes-title") }}</a>
                 <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" class="folder-link" aria-current="page">{{ tr.t("tags-title") }}{% if count > 0 %} <span class="folder-count">{{ count }}</span>{% endif %}</a>
             </nav>
             {% if !letters.is_empty() %}

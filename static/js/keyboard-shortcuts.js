@@ -213,9 +213,12 @@
             const recipesOnly = window.__RECIPES_ONLY__ === true;
             switch (key) {
                 case 'h':
+                    event.preventDefault();
+                    window.location.href = pfx + (staticMode ? '/index.html' : '/');
+                    return;
                 case 'r':
                     event.preventDefault();
-                    window.location.href = pfx + '/';
+                    window.location.href = pfx + (staticMode ? '/recipes.html' : '/recipes');
                     return;
                 case 's':
                     if (staticMode || recipesOnly) break;
@@ -242,6 +245,7 @@
                 event.preventDefault();
                 const searchInput = document.getElementById('search-input');
                 if (searchInput) {
+                    if (window.CookHeader) window.CookHeader.openSearch();
                     searchInput.focus();
                     searchInput.select();
                 }

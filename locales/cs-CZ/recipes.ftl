@@ -442,3 +442,27 @@ cli-recipe-prep-time = doba přípravy
 cli-recipe-cook-time = doba vaření
 cli-recipe-total-time = celková doba
 cli-recipe-servings = porce
+
+# Front page, catalogue, categories and cuisines
+home-featured = Vybraný recept
+home-view-recipe = Zobrazit recept
+home-notebook = Sešit
+home-latest = Nejnovější recepty
+home-see-all = Zobrazit celý sešit
+home-browse = Procházet
+home-by-category = Podle kategorie
+home-travel = Cestovat
+home-by-cuisine = Podle země a regionu
+browse-cuisines = Země
+browse-regions = Regiony
+categories-empty = V této sbírce zatím nejsou žádné složky. Složka s recepty se stane kategorií.
+cuisines-empty = Žádný recept zatím neuvádí svou kuchyni. Přidejte cuisine: do metadat receptu.
+catalogue-all = Vše
+catalogue-filter = Filtrovat podle kategorie
+catalogue-search = Recept, ingredience…
+catalogue-none-hint = Zkuste jiné slovo nebo jinou kategorii.
+recipe-progress = %1 / %2 kroků
+recipe-step-done = Krok hotov
+home-count = Receptů v sešitu: { $count }, psáno v Cooklangu.
+categories-count = Kategorie: { $count }
+cuisines-count = Kuchyně světa: { $count }

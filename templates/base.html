@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Cook{% endblock %}</title>
+    <title>{% block title %}{{ crate::web::site::name() }}{% endblock %}</title>
     <link rel="icon" type="image/x-icon" href="{{ prefix }}/static/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ prefix }}/static/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ prefix }}/static/favicon-16x16.png">
@@ -16,8 +16,8 @@
     {% endif %}
     {#- A browser refuses to preload a font over file://, so not on a static site. -#}
     {% if !static_mode %}
-    <link rel="preload" href="{{ prefix }}/static/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ prefix }}/static/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ prefix }}/static/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ prefix }}/static/fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
     {% endif %}
     <link href="{{ prefix }}/static/css/output.css" rel="stylesheet">
     <script>
@@ -71,7 +71,7 @@
             }
 
             /* Hide navigation and non-essential elements */
-            nav, #search-container, #search-input, #search-results, .print\:hidden, .breadcrumb {
+            nav, .print\:hidden, .breadcrumb {
                 display: none !important;
             }
 
@@ -242,137 +242,50 @@
     </style>
 </head>
 <body class="bg-bg text-text">
-    <div class="viewport {% block viewport_class %}{% endblock %}">
-        <nav class="nav-card relative">
-            <div class="py-4 relative">
-                <div class="flex items-center justify-between flex-wrap gap-y-3">
-                    <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="brand order-1 hidden md:flex items-center">Cook
-                    </a>
+    <header class="site-header print:hidden">
+        <div class="site-bar">
+            <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="brand">
+                <span class="brand-tagline">{{ tr.t("nav-tagline") }}</span>
+                <span class="brand-name">{{ crate::web::site::name() }}</span>
+            </a>
 
-                    <div class="relative z-50 order-2 flex-1 min-w-0 md:min-w-48 mr-2 md:ml-2 md:mr-4" id="search-container">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-faint" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                        </div>
-                        {% if !static_mode %}
-                        {# Enter opens every result as cards; a static site has no server to ask. #}
-                        <form action="{{ prefix }}/search" method="get" role="search">
-                        {% endif %}
-                        <input type="text"
-                               id="search-input"
-                               {% if !static_mode %}name="q" autocomplete="off"{% endif %}
-                               placeholder="{{ tr.t("search-placeholder") }}"
-                               aria-label="{{ tr.t("recipe-picker-search") }}"
-                               class="search-input">
-                        {% if !static_mode %}
-                        </form>
-                        {% endif %}
-                        <div id="search-results"
-                             class="absolute top-full mt-2 w-full card shadow-[var(--shadow-overlay)] hidden max-h-96 overflow-y-auto"
-                             style="z-index: 9999;">
-                        </div>
-                    </div>
+            <nav class="site-nav" aria-label="{{ tr.t("nav-main") }}">
+                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="nav-pill {% if active == "home" %}active{% endif %}"{% if active == "home" %} aria-current="page"{% endif %}>{{ tr.t("nav-home") }}</a>
+                <a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="nav-pill {% if active == "recipes" %}active{% endif %}"{% if active == "recipes" %} aria-current="page"{% endif %}>{{ tr.t("nav-recipes") }}</a>
+                <a href="{{ prefix }}/categories{% if static_mode %}.html{% endif %}" class="nav-pill {% if active == "categories" %}active{% endif %}"{% if active == "categories" %} aria-current="page"{% endif %}>{{ tr.t("nav-categories") }}</a>
+                <a href="{{ prefix }}/cuisines{% if static_mode %}.html{% endif %}" class="nav-pill {% if active == "cuisines" %}active{% endif %}"{% if active == "cuisines" %} aria-current="page"{% endif %}>{{ tr.t("nav-cuisines") }}</a>
+            </nav>
 
-                    <div class="order-3 flex items-center gap-1 lg:gap-2">
-                        {% if features.show_shopping_list || features.show_pantry %}
-                        <div class="hidden md:flex items-center gap-1 mr-2 lg:mr-4">
-                            <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}"
-                               class="nav-pill {% if active == "recipes" %}active{% endif %}">
-                                {{ tr.t("nav-recipes") }}
-                            </a>
-                            {% if features.show_shopping_list && !static_mode %}
-                            <a href="{{ prefix }}/shopping-list"
-                               class="nav-pill {% if active == "shopping" %}active{% endif %}">
-                                {{ tr.t("nav-shopping-list") }}
-                            </a>
-                            {% endif %}
-                            {% if features.show_pantry && !static_mode %}
-                            <a href="{{ prefix }}/pantry"
-                               class="nav-pill {% if active == "pantry" %}active{% endif %}">
-                                {{ tr.t("nav-pantry") }}
-                            </a>
-                            {% endif %}
+            <div class="site-tools">
+                <button type="button" id="search-toggle" class="nav-tool" aria-expanded="false" aria-controls="search-container" aria-label="{{ tr.t("nav-search") }}" title="{{ tr.t("nav-search") }} (/)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 21l-4.5-4.5M18 11a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></button>
+                {% if features.show_shopping_list && !static_mode %}
+                <a href="{{ prefix }}/shopping-list" class="nav-tool max-lg:hidden {% if active == "shopping" %}active{% endif %}"{% if active == "shopping" %} aria-current="page"{% endif %} title="{{ tr.t("nav-shopping-list") }}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg><span class="sr-only">{{ tr.t("nav-shopping-list") }}</span></a>
+                {% endif %}
+                {% if features.show_pantry && !static_mode %}
+                <a href="{{ prefix }}/pantry" class="nav-tool max-lg:hidden {% if active == "pantry" %}active{% endif %}"{% if active == "pantry" %} aria-current="page"{% endif %} title="{{ tr.t("nav-pantry") }}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 3h8v3H8zM8 6c-1.5 1-2 2-2 3.5V19a2 2 0 002 2h8a2 2 0 002-2V9.5C18 8 17.5 7 16 6M6 12h12M6 17h12"></path></svg><span class="sr-only">{{ tr.t("nav-pantry") }}</span></a>
+                {% endif %}
+                <div class="relative" id="more-menu-container">
+                    <button type="button" id="more-toggle" class="nav-tool" aria-expanded="false" aria-controls="more-dropdown" aria-label="{{ tr.t("aria-more-options") }}" title="{{ tr.t("aria-more-options") }}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+                    <div id="more-dropdown" class="hidden absolute end-0 mt-2 w-64 max-h-[80vh] overflow-y-auto card shadow-[var(--shadow-overlay)] z-50 py-1">
+                        <div class="lg:hidden border-b border-line pb-1 mb-1">
+                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="menu-item {% if active == "home" %}active{% endif %}"{% if active == "home" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-home") }}</span></a>
+                <a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="menu-item {% if active == "recipes" %}active{% endif %}"{% if active == "recipes" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-recipes") }}</span></a>
+                <a href="{{ prefix }}/categories{% if static_mode %}.html{% endif %}" class="menu-item {% if active == "categories" %}active{% endif %}"{% if active == "categories" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-categories") }}</span></a>
+                <a href="{{ prefix }}/cuisines{% if static_mode %}.html{% endif %}" class="menu-item {% if active == "cuisines" %}active{% endif %}"{% if active == "cuisines" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-cuisines") }}</span></a>
+                {% if features.show_shopping_list && !static_mode %}
+                <a href="{{ prefix }}/shopping-list" class="menu-item {% if active == "shopping" %}active{% endif %}"{% if active == "shopping" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-shopping-list") }}</span></a>
+                {% endif %}
+                {% if features.show_pantry && !static_mode %}
+                <a href="{{ prefix }}/pantry" class="menu-item {% if active == "pantry" %}active{% endif %}"{% if active == "pantry" %} aria-current="page"{% endif %}><span>{{ tr.t("nav-pantry") }}</span></a>
+                {% endif %}
                         </div>
-                        {% endif %}
-                        <!-- Inline buttons on md+ screens -->
                         {% if !static_mode %}
-                        <a href="{{ prefix }}/preferences" class="icon-btn hidden md:inline-flex {% if active == "preferences" %}bg-accent-soft text-accent-text{% endif %}" aria-label="{{ tr.t("aria-preferences") }}" title="{{ tr.t("aria-preferences") }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <a href="{{ prefix }}/preferences" class="menu-item {% if active == "preferences" %}active{% endif %}"{% if active == "preferences" %} aria-current="page"{% endif %}><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.827 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.827 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.827-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.827-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                 <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
-                            </svg>
-                        </a>
+                            </svg><span>{{ tr.t("nav-preferences") }}</span></a>
                         {% endif %}
-                        <button onclick="showShortcutsHelp()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="{{ tr.t("aria-keyboard-shortcuts") }}" title="{{ tr.t("aria-keyboard-shortcuts") }} (?)">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </button>
-                        <button onclick="toggleTheme()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="{{ tr.t("aria-toggle-theme") }}">
-                            <svg class="hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
-                            </svg>
-                            <svg class="block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                            </svg>
-                        </button>
                         {% if !static_mode && viewer.auth_enabled() %}
-                        {% if viewer.is_signed_in() %}
-                        <form action="{{ prefix }}/logout" method="POST" class="hidden md:flex items-center gap-2 ml-2 print:hidden">
-                            <span class="text-sm text-muted" title="{{ tr.t("signed-in-as") }} {{ viewer.username() }}">{{ viewer.username() }}</span>
-                            <button type="submit" class="btn btn-sm">{{ tr.t("sign-out") }}</button>
-                        </form>
-                        {% else %}
-                        <a href="{{ prefix }}/login" data-login-link class="btn btn-sm hidden md:inline-flex ml-2 print:hidden">{{ tr.t("sign-in") }}</a>
-                        {% endif %}
-                        {% endif %}
-                        <!-- Overflow menu for small screens -->
-                        <div class="relative md:hidden ml-auto" id="more-menu-container">
-                            <button onclick="document.getElementById('more-dropdown').classList.toggle('hidden')" class="icon-btn" aria-label="{{ tr.t("aria-more-options") }}">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-                                </svg>
-                            </button>
-                            <div id="more-dropdown" class="hidden absolute right-0 mt-2 w-56 card shadow-[var(--shadow-overlay)] z-50 py-1">
-                                {% if features.show_shopping_list || features.show_pantry %}
-                                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="menu-item {% if active == "recipes" %}active{% endif %}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 3.5h12a2 2 0 0 1 2 2V21H7a3 3 0 0 1-3-3V5a1.5 1.5 0 0 1 1.5-1.5Z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 18a3 3 0 0 1 3-3h12M9 8h5M9 11h5"/>
-                                    </svg>
-                                    <span>{{ tr.t("nav-recipes") }}</span>
-                                </a>
-                                {% if features.show_shopping_list && !static_mode %}
-                                <a href="{{ prefix }}/shopping-list" class="menu-item {% if active == "shopping" %}active{% endif %}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                    </svg>
-                                    <span>{{ tr.t("nav-shopping-list") }}</span>
-                                </a>
-                                {% endif %}
-                                {% if features.show_pantry && !static_mode %}
-                                <a href="{{ prefix }}/pantry" class="menu-item {% if active == "pantry" %}active{% endif %}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16v13H4zM3 4h18v3H3zM8 11h8"></path>
-                                    </svg>
-                                    <span>{{ tr.t("nav-pantry") }}</span>
-                                </a>
-                                {% endif %}
-                                <div class="border-t border-line my-1"></div>
-                                {% endif %}
-                                {% if !static_mode %}
-                                <a href="{{ prefix }}/preferences" class="menu-item">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.827 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.827 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.827-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.827-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                                        <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
-                                    </svg>
-                                    <span>Preferences</span>
-                                </a>
-                                {% endif %}
-                                {% if !static_mode && viewer.auth_enabled() %}
                                 {% if viewer.is_signed_in() %}
                                 <form action="{{ prefix }}/logout" method="POST">
                                     <button type="submit" class="menu-item w-full" title="{{ tr.t("signed-in-as") }} {{ viewer.username() }}">
@@ -391,22 +304,41 @@
                                 </a>
                                 {% endif %}
                                 {% endif %}
-                                <button onclick="showShortcutsHelp(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                        <button type="button" onclick="showShortcutsHelp()" class="menu-item">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>Keyboard Shortcuts</span>
+                                    <span>{{ tr.t("aria-keyboard-shortcuts") }}</span>
                                 </button>
-                                <button onclick="toggleTheme(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                        <button type="button" onclick="toggleTheme()" class="menu-item">
                                     <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
                                     <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                                    <span>Toggle Theme</span>
+                                    <span>{{ tr.t("aria-toggle-theme") }}</span>
                                 </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
-        </nav>
+        </div>
 
+        <div id="search-container" class="search-panel" role="search" hidden>
+            <div class="search-panel-inner">
+                {% if !static_mode %}
+                {# Enter opens every result as cards; a static site has no server to ask. #}
+                <form action="{{ prefix }}/search" method="get">
+                {% endif %}
+                <input type="text"
+                       id="search-input"
+                       {% if !static_mode %}name="q" autocomplete="off"{% endif %}
+                       placeholder="{{ tr.t("search-placeholder") }}"
+                       aria-label="{{ tr.t("recipe-picker-search") }}"
+                       class="search-input">
+                {% if !static_mode %}
+                </form>
+                {% endif %}
+                <div id="search-results" class="absolute top-full inset-x-0 mt-2 card shadow-[var(--shadow-overlay)] hidden max-h-96 overflow-y-auto"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="viewport {% block viewport_class %}{% endblock %}">
         <main>
             {% block content %}{% endblock %}
         </main>
@@ -424,18 +356,27 @@
         </div>
         {% endif %}
 
-        {% if static_mode %}
-        <footer class="mt-12 mb-6 text-center text-sm text-faint print:hidden">
-            Built with
-            <a href="https://cooklang.org/cli/" class="text-accent-text hover:underline" target="_blank" rel="noopener">CookCLI</a>
-            {% if let Some(url) = repo_url %}
-            &middot;
-            <a href="{{ url }}" class="text-accent-text hover:underline" target="_blank" rel="noopener">View source</a>
-            {% endif %}
-        </footer>
-        {% endif %}
     </div>
 
+    <footer class="site-footer print:hidden">
+        <div class="site-footer-inner">
+            <span class="site-footer-name">{{ crate::web::site::name() }}</span>
+            {% if static_mode %}
+            <span>
+                Built with
+                <a href="https://cooklang.org/cli/" class="hover:underline" target="_blank" rel="noopener">CookCLI</a>
+                {% if let Some(url) = repo_url %}
+                &middot;
+                <a href="{{ url }}" class="hover:underline" target="_blank" rel="noopener">View source</a>
+                {% endif %}
+            </span>
+            {% else %}
+            <span>{{ tr.t("footer-credit") }}</span>
+            {% endif %}
+        </div>
+    </footer>
+
+    <script src="{{ prefix }}/static/js/header.js"></script>
     <script>
         // Theme toggle function
         function toggleTheme() {
@@ -540,12 +481,6 @@
             if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
                 searchResults.classList.add('hidden');
                 selectedIndex = -1;
-            }
-            // Close more-dropdown when clicking outside
-            const moreContainer = document.getElementById('more-menu-container');
-            const moreDropdown = document.getElementById('more-dropdown');
-            if (moreContainer && moreDropdown && !moreContainer.contains(e.target)) {
-                moreDropdown.classList.add('hidden');
             }
         });
     </script>

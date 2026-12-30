@@ -441,3 +441,39 @@ cli-recipe-prep-time = tiempo de preparación
 cli-recipe-cook-time = tiempo de cocción
 cli-recipe-total-time = tiempo total
 cli-recipe-servings = porciones
+
+# Front page, catalogue, categories and cuisines
+home-featured = Destacada
+home-view-recipe = Ver la receta
+home-notebook = El cuaderno
+home-latest = Últimas recetas
+home-see-all = Ver todo el cuaderno
+home-browse = Explorar
+home-by-category = Por categoría
+home-travel = Viajar
+home-by-cuisine = Por país y región
+browse-cuisines = Países
+browse-regions = Regiones
+categories-empty = Esta colección aún no tiene carpetas. Una carpeta de recetas se convierte en categoría.
+cuisines-empty = Ninguna receta indica aún su cocina. Añada cuisine: a los metadatos de una receta.
+catalogue-all = Todas
+catalogue-filter = Filtrar por categoría
+catalogue-search = Una receta, un ingrediente…
+catalogue-none-hint = Pruebe con otra palabra u otra categoría.
+recipe-progress = %1 / %2 pasos
+recipe-step-done = Paso hecho
+home-count =
+    { $count ->
+        [one] { $count } receta en el cuaderno, escrita en Cooklang.
+       *[other] { $count } recetas en el cuaderno, escritas en Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } categoría
+       *[other] { $count } categorías
+    }
+cuisines-count =
+    { $count ->
+        [one] { $count } cocina del mundo
+       *[other] { $count } cocinas del mundo
+    }

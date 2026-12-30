@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}#{{ name }} - Cook{% endblock %}
+{% block title %}#{{ name }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split{% endblock %}
 
 {% block content %}
 <div>
-    <nav class="mb-4">
-        <ol class="flex items-center space-x-2 text-sm text-muted">
-            <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
+    <nav class="mb-4 breadcrumb print:hidden">
+        <ol>
+            <li><a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
             <li class="flex items-center">
                 <span class="mx-2 text-faint">/</span>
                 <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ tr.t("tags-title") }}</a>
@@ -30,7 +30,7 @@
                 listing; the count goes under them. -#}
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
-                    <h1 class="text-display font-bold text-text break-words min-w-0">#{{ name }}</h1>
+                    <h1 class="break-words min-w-0">#{{ name }}</h1>
                     {% if count > 1 %}
                     {#- Picks among the cards still shown, so it waits for the page's script. -#}
                     <button id="pick-recipe" type="button" class="icon-btn shrink-0 hidden" aria-label="{{ tr.t("random-recipe") }}" title="{{ tr.t("random-recipe") }}">
@@ -58,7 +58,7 @@
     <aside class="split-aside{% if count <= 1 || related.is_empty() %} max-lg:hidden{% endif %}">
         <div class="split-aside-inner folder-nav">
             <nav class="folder-group max-lg:hidden" aria-label="{{ tr.t("nav-recipes") }}">
-                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="folder-link">{{ tr.t("recipes-title") }}</a>
+                <a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="folder-link">{{ tr.t("recipes-title") }}</a>
                 <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" class="folder-link">{{ tr.t("tags-title") }}</a>
                 <a href="{{ prefix }}/tag/{{ slug|urlencode }}{% if static_mode %}.html{% endif %}" class="folder-link" aria-current="page"><span class="folder-name">#{{ name }}</span></a>
             </nav>

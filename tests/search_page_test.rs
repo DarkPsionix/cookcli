@@ -178,7 +178,7 @@ async fn an_empty_query_goes_back_to_the_recipes() {
     for path in ["/search", "/search?q=", "/search?q=%20%20"] {
         let resp = client().get(server.url(path)).send().await.unwrap();
         assert_eq!(resp.status(), StatusCode::SEE_OTHER, "GET {path}");
-        assert_eq!(resp.headers()["location"], "/", "GET {path}");
+        assert_eq!(resp.headers()["location"], "/recipes", "GET {path}");
     }
 }
 
@@ -241,7 +241,7 @@ async fn the_search_box_submits_to_the_page() {
     let server = start_server(&[]).await;
     let (_, html) = get(&server, "/").await;
     assert!(
-        html.contains(r#"<form action="/search" method="get" role="search">"#),
+        html.contains(r#"<form action="/search" method="get">"#),
         "{html}"
     );
     assert!(html.contains(r#"name="q""#), "{html}");
@@ -275,5 +275,5 @@ async fn links_and_redirects_keep_the_url_prefix() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::SEE_OTHER);
-    assert_eq!(resp.headers()["location"], "/cook/");
+    assert_eq!(resp.headers()["location"], "/cook/recipes");
 }

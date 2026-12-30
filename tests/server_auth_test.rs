@@ -363,7 +363,11 @@ async fn without_users_the_server_stays_open() {
         ["guest created recipe \"Open.cook\""]
     );
 
-    let home = get_page(&server, "/", None).await.text().await.unwrap();
+    let home = get_page(&server, "/recipes", None)
+        .await
+        .text()
+        .await
+        .unwrap();
     assert!(home.contains("href=\"/new\""), "New Recipe button missing");
     assert!(!home.contains("Sign in"), "no sign-in link without users");
     assert!(
@@ -573,7 +577,7 @@ async fn signing_in_allows_changes_until_signing_out() {
             .status(),
         StatusCode::OK
     );
-    let home = get_page(&server, "/", Some(&cookie))
+    let home = get_page(&server, "/recipes", Some(&cookie))
         .await
         .text()
         .await
@@ -903,7 +907,7 @@ async fn each_role_can_do_only_what_it_allows() {
             "{user} add to list"
         );
         assert!(page.contains(&format!("window.__CAN_EDIT_LISTS__ = {lists}")));
-        let home = get_page(&server, "/", Some(&cookie))
+        let home = get_page(&server, "/recipes", Some(&cookie))
             .await
             .text()
             .await

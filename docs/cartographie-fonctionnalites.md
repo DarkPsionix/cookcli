@@ -78,7 +78,9 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 
 | Page | Route | Fonctionnalités | Template |
 |---|---|---|---|
-| Bibliothèque | `/`, `/directory/…` | Navigation par dossiers, fil d'Ariane, cartes recettes, image de dossier (`folder.jpg`), tri, bannière « menu du jour » | `recipes.html`, `recipe_card.html` |
+| Accueil | `/` | Recette du jour, dernières recettes, catégories, cuisines, bannière « menu du jour » | `home.html` |
+| Catalogue | `/recipes` | Toutes les recettes en cartes, filtre par catégorie et par mots, tri | `recipes.html`, `recipe_card.html` |
+| Catégories et pays | `/categories`, `/directory/…`, `/cuisines`, `/cuisine/…` | Navigation par dossiers ou par cuisine, image de dossier (`folder.jpg`), tri | `browse.html`, `recipe_card.html` |
 | Étiquettes | `/tags`, `/tag/…` | Toutes les étiquettes de la collection ; recettes et menus portant une étiquette, affinage par d'autres étiquettes (`?and=`) | `tags.html`, `tag.html` |
 | Recette au hasard | `/random`, `/random/…` | Ouvre une recette aléatoire (globale ou d'un dossier) | — |
 | Recette | `/recipe/…` | Ingrédients, étapes en boîtes, badges ingrédient/ustensile/minuteur, métadonnées, image, mise à l'échelle (URL), ajout à la liste de courses, impression, **mode cuisine**, minuteurs, pastilles pour les métadonnées personnalisées (allergènes, fichier…) | `recipe.html`, `panels/` |
@@ -111,7 +113,7 @@ Option globale : `-v/-vv/-vvv` (verbosité).
 ### 2.3 Expérience front-end transverse
 
 - **Mode cuisine** plein écran, étape par étape, notes comprises (`cooking-mode.js`) et **minuteurs** (`timers.js`)
-- **Raccourcis clavier** : `/` recherche, `g h/s/p/x` navigation, `t` thème, `?` aide ; sur une recette `c` cuisine, `e` édition, `a` courses, `p` impression, `+/-` et `[ ]` échelle
+- **Raccourcis clavier** : `/` recherche, `g h/r/s/p/x` navigation, `t` thème, `?` aide ; sur une recette `c` cuisine, `e` édition, `a` courses, `p` impression, `+/-` et `[ ]` échelle
 - **Garde-fou « modifications non enregistrées »** (`unsaved.js`)
 - **Avis de connexion** quand une écriture est refusée (`sign-in-notice.js`)
 - **Thème clair/sombre**, design responsive mobile

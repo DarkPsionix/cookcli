@@ -189,3 +189,12 @@ aria-increase-scale = Öka skala
 aria-decrease-servings = Minska portioner
 aria-increase-servings = Öka portioner
 aria-close = Stäng
+
+# Header and footer
+nav-home = Hem
+nav-categories = Kategorier
+nav-cuisines = Länder och regioner
+nav-tagline = Receptboken
+nav-search = Sök
+nav-main = Huvudnavigering
+footer-credit = Hemlagade recept · med Cooklang och CookCLI

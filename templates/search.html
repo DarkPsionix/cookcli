@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}{{ query }} - {{ tr.t("search-title") }} - Cook{% endblock %}
+{% block title %}{{ query }} - {{ tr.t("search-title") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block content %}
 <div>
-    <div class="mb-8">
-        <h1 class="text-display font-bold text-text">{{ tr.t("search-title") }}</h1>
+    <div class="page-head">
+        <div>
+        <h1>{{ tr.t("search-title") }}</h1>
         <p id="search-summary" class="mt-2 text-muted">
             <span class="font-medium text-text">{{ query }}</span>
             <span aria-hidden="true">·</span>
             {{ tr.tn("recipes-count", count) }}
         </p>
+        </div>
     </div>
 
     <div id="search-page-results" class="recipe-index">
@@ -19,9 +21,7 @@
         {% endfor %}
 
         {% if items.is_empty() %}
-        <div class="text-faint text-center py-8">
-            {{ tr.t("search-no-results") }}
-        </div>
+        <p class="listing-empty">{{ tr.t("search-no-results") }}</p>
         {% endif %}
     </div>
 </div>
@@ -32,7 +32,9 @@
     // Keep the query in the box, so it can be refined from here.
     (function () {
         const input = document.getElementById('search-input');
-        if (input) input.value = {{ query|json|safe }};
+        if (!input) return;
+        input.value = {{ query|json|safe }};
+        window.CookHeader?.openSearch(false);
     })();
 </script>
 {% endblock %}

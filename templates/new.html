@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{% if is_plan %}{{ tr.t("new-plan") }}{% else if is_menu %}{{ tr.t("new-menu") }}{% else %}{{ tr.t("new-recipe") }}{% endif %} - Cook{% endblock %}
+{% block title %}{% if is_plan %}{{ tr.t("new-plan") }}{% else if is_menu %}{{ tr.t("new-menu") }}{% else %}{{ tr.t("new-recipe") }}{% endif %} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block content %}
 <div class="max-w-xl">
-    <h1 class="text-display font-bold text-text mb-8">{% if is_plan %}{{ tr.t("new-plan") }}{% else if is_menu %}{{ tr.t("new-menu") }}{% else %}{{ tr.t("new-recipe") }}{% endif %}</h1>
+    <h1 class="mb-8">{% if is_plan %}{{ tr.t("new-plan") }}{% else if is_menu %}{{ tr.t("new-menu") }}{% else %}{{ tr.t("new-recipe") }}{% endif %}</h1>
 
     {% if let Some(err) = error %}
     <div class="mb-6 card p-4 border-danger bg-danger-soft">

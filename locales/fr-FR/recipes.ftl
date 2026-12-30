@@ -11,7 +11,7 @@ recipes-count =
 
 # Recipe Display
 recipe-ingredients = Ingrédients
-recipe-steps = Instructions
+recipe-steps = Préparation
 recipe-notes = Notes
 recipe-cookware = Ustensiles
 recipe-optional = (optionnel)
@@ -441,3 +441,39 @@ cli-recipe-prep-time = temps de préparation
 cli-recipe-cook-time = temps de cuisson
 cli-recipe-total-time = temps total
 cli-recipe-servings = portions
+
+# Front page, catalogue, categories and cuisines
+home-featured = À la une
+home-view-recipe = Voir la recette
+home-notebook = Le carnet
+home-latest = Dernières recettes
+home-see-all = Voir tout le carnet
+home-browse = Parcourir
+home-by-category = Par catégorie
+home-travel = Voyager
+home-by-cuisine = Par pays & région
+browse-cuisines = Pays
+browse-regions = Régions
+categories-empty = Pas encore de dossier dans cette collection. Un dossier de recettes devient une catégorie.
+cuisines-empty = Aucune recette n'indique encore sa cuisine. Ajoutez cuisine: aux métadonnées d'une recette.
+catalogue-all = Tout
+catalogue-filter = Filtrer par catégorie
+catalogue-search = Une recette, un ingrédient…
+catalogue-none-hint = Essayez un autre terme ou une autre catégorie.
+recipe-progress = %1 / %2 étapes
+recipe-step-done = Étape faite
+home-count =
+    { $count ->
+        [one] { $count } recette au carnet, écrite en Cooklang.
+       *[other] { $count } recettes au carnet, écrites en Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } catégorie
+       *[other] { $count } catégories
+    }
+cuisines-count =
+    { $count ->
+        [one] { $count } cuisine du monde
+       *[other] { $count } cuisines du monde
+    }

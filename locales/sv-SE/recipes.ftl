@@ -441,3 +441,35 @@ cli-recipe-prep-time = förberedelsetid
 cli-recipe-cook-time = tillagningstid
 cli-recipe-total-time = total tid
 cli-recipe-servings = portioner
+
+# Front page, catalogue, categories and cuisines
+home-featured = I fokus
+home-view-recipe = Visa receptet
+home-notebook = Receptboken
+home-latest = Senaste recepten
+home-see-all = Visa alla recept
+home-browse = Bläddra
+home-by-category = Efter kategori
+home-travel = Res
+home-by-cuisine = Efter land och region
+browse-cuisines = Länder
+browse-regions = Regioner
+categories-empty = Inga mappar i samlingen ännu. En mapp med recept blir en kategori.
+cuisines-empty = Inget recept anger sitt kök ännu. Lägg till cuisine: i ett recepts metadata.
+catalogue-all = Alla
+catalogue-filter = Filtrera efter kategori
+catalogue-search = Ett recept, en ingrediens …
+catalogue-none-hint = Prova ett annat ord eller en annan kategori.
+recipe-progress = %1 / %2 steg
+recipe-step-done = Steget klart
+home-count =
+    { $count ->
+        [one] { $count } recept, skrivet i Cooklang.
+       *[other] { $count } recept, skrivna i Cooklang.
+    }
+categories-count =
+    { $count ->
+        [one] { $count } kategori
+       *[other] { $count } kategorier
+    }
+cuisines-count = { $count } kök från världen

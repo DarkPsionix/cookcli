@@ -436,3 +436,27 @@ cli-recipe-prep-time = 准备时间
 cli-recipe-cook-time = 烹饪时间
 cli-recipe-total-time = 总时间
 cli-recipe-servings = 份数
+
+# Front page, catalogue, categories and cuisines
+home-featured = 今日推荐
+home-view-recipe = 查看食谱
+home-notebook = 食谱本
+home-latest = 最新食谱
+home-see-all = 查看全部食谱
+home-browse = 浏览
+home-by-category = 按分类
+home-travel = 环游
+home-by-cuisine = 按国家与地区
+browse-cuisines = 国家
+browse-regions = 地区
+categories-empty = 此收藏中还没有文件夹。存放食谱的文件夹会成为分类。
+cuisines-empty = 还没有食谱注明菜系。请在食谱的元数据中添加 cuisine:。
+catalogue-all = 全部
+catalogue-filter = 按分类筛选
+catalogue-search = 食谱、食材…
+catalogue-none-hint = 请尝试其他词语或分类。
+recipe-progress = %1 / %2 步
+recipe-step-done = 步骤完成
+home-count = 共 { $count } 份食谱，以 Cooklang 编写。
+categories-count = { $count } 个分类
+cuisines-count = { $count } 种世界菜系

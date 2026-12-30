@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("aisles-title") }} - Cook{% endblock %}
+{% block title %}{{ tr.t("aisles-title") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split{% endblock %}
 
 {% block content %}
 <div id="aisles-page">
-    <div class="tool-column">
+    <div class="tool-column page-top">
     <div id="aisles-error-banner" class="hidden mb-4 card p-4 border-danger bg-danger-soft" role="alert">
         <div class="flex items-start gap-3">
             <div class="shrink-0 text-danger">
@@ -25,7 +25,7 @@
 
     <div class="mb-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-display font-bold text-text">{{ tr.t("aisles-title") }}</h1>
+            <h1>{{ tr.t("aisles-title") }}</h1>
             <a href="{{ prefix }}/shopping-list" class="btn btn-sm">{{ tr.t("aisles-back-to-list") }}</a>
         </div>
         <p class="mt-2 text-muted max-w-3xl">{{ tr.t("aisles-intro") }}</p>

@@ -179,7 +179,7 @@ async fn the_pick_opens_as_a_recipe_page() {
 async fn listing_links_the_button_to_the_current_folder() {
     let server = start_server().await;
     for (page, link) in [
-        ("/", r#"href="/random""#),
+        ("/recipes", r#"href="/random""#),
         ("/directory/Mains", r#"href="/random/Mains""#),
         ("/directory/Mains/Pasta", r#"href="/random/Mains/Pasta""#),
     ] {

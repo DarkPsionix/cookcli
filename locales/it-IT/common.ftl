@@ -189,3 +189,12 @@ aria-increase-scale = Aumenta scala
 aria-decrease-servings = Riduci porzioni
 aria-increase-servings = Aumenta porzioni
 aria-close = Chiudi
+
+# Header and footer
+nav-home = Home
+nav-categories = Categorie
+nav-cuisines = Paesi e regioni
+nav-tagline = Il quaderno di ricette
+nav-search = Cerca
+nav-main = Navigazione principale
+footer-credit = Ricette di casa · con Cooklang e CookCLI

@@ -248,7 +248,7 @@ test.describe('Feature toggles in preferences', () => {
     await expect(shoppingBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Nav no longer shows Shopping List
-    await expect(page.locator('nav a.nav-pill', { hasText: /Shopping/i })).not.toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Shopping/i })).not.toBeVisible();
   });
 
   test('toggling a feature back on restores the nav link', async ({ context, page }) => {
@@ -262,7 +262,7 @@ test.describe('Feature toggles in preferences', () => {
     await page.getByRole('button', { name: /Shopping/i }).click();
     await page.waitForLoadState('networkidle');
 
-    await expect(page.locator('nav a.nav-pill', { hasText: /Shopping/i })).toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Shopping/i })).toBeVisible();
   });
 });
 

@@ -1,72 +1,43 @@
-{#- One recipe or menu, a line of the index, shared by the recipe index, the search page and
-    the tag pages. Needs `item` (a RecipeItem), `prefix`, `static_mode` and
-    `tr` in scope. -#}
-<a href="{{ prefix }}/{% if static_mode %}{% if item.is_menu %}menu{% else %}recipe{% endif %}{% else %}recipe{% endif %}/{{ item.path }}{% if static_mode %}.html{% endif %}"
+{#- One recipe or menu as a card, shared by the front page, the catalogue, the category and cuisine
+    pages, the search page and the tag pages. Needs `item` (a RecipeItem), `active`, `prefix`,
+    `static_mode` and `tr` in scope. The line above the name says what the page does not: the
+    category, or on a category page the cuisine and the difficulty. -#}
+<a href="{{ prefix }}/{% if static_mode && item.is_menu %}menu{% else %}recipe{% endif %}/{{ item.path }}{% if static_mode %}.html{% endif %}"
    data-type="recipe"
    data-name="{{ item.name }}"
+   data-path="{{ item.path }}"
+   data-category="{{ item.category.as_deref().unwrap_or_default() }}"
    {% if let Some(ts) = item.modified_at %}data-modified="{{ ts }}"{% endif %}
    {% if let Some(ts) = item.created_at %}data-created="{{ ts }}"{% endif %}
    {% if !item.tags.is_empty() %}data-tags="{% for tag in item.tags %}{{ tag|tag_slug }}{% if !loop.last %}|{% endif %}{% endfor %}"{% endif %}
    class="recipe-card">
-    <div class="recipe-card-main">
-        {% if let Some(folder) = item.folder %}
-        <p class="text-xs text-faint mb-1">{{ folder }}/</p>
-        {% endif %}
-        <div class="flex flex-wrap items-center gap-2">
-            <h2 class="recipe-card-title">{{ item.name }}</h2>
-            {% if item.is_menu %}
-            <span class="tag">{{ tr.t("recipe-type-menu") }}</span>
+    <span class="plate tint-{{ item.tint() }}" data-title="{{ item.name }}">{% if let Some(img) = item.image_path %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}</span>
+    <span class="recipe-card-main">
+        <span class="recipe-card-kicker">
+            {% if item.is_menu %}<span>{{ tr.t("recipe-type-menu") }}</span>{% endif %}
+            {% if active == "categories" %}
+            {% if let Some(cuisine) = item.cuisine %}<span>{{ cuisine.label() }}</span>{% endif %}
+            {% if let Some(difficulty) = item.difficulty %}<span><span class="sr-only">{{ tr.t("label-difficulty") }}:</span> {{ difficulty }}</span>{% endif %}
+            {% else if let Some(folder) = item.folder %}
+            <span>{{ folder }}/</span>
+            {% else if let Some(category) = item.category %}
+            <span>{{ category }}</span>
             {% endif %}
-        </div>
-        {% match item.description %}
-        {% when Some with (description) %}
-        <p class="text-muted text-sm">{{ description }}</p>
-        {% when None %}
-        {% endmatch %}
-        {% if !item.tags.is_empty() || (item.nutrition_ring.is_none() && item.nutrition_kcal.is_some()) %}
-        {#- Every tag is in the markup, so a tag page can bring the ones it is
-            narrowed down by to the front; past the third, they are hidden. -#}
-        <div class="recipe-card-tags">
-            {% for tag in item.tags %}
-            <span class="tag" data-tag="{{ tag|tag_slug }}">{{ tag }}</span>
-            {% endfor %}
-            {% if item.tags.len() > 3 %}
-            <span class="text-xs text-faint">+{{ item.tags.len() - 3 }}</span>
+        </span>
+        <h2 class="recipe-card-title">{{ item.name }}</h2>
+        <span class="recipe-card-facts">
+            {% if active != "categories" %}
+            {% if let Some(cuisine) = item.cuisine %}<span>{% if active == "cuisines" %}{{ cuisine.place() }}{% else %}{{ cuisine.label() }}{% endif %}</span>{% endif %}
             {% endif %}
-            {% match item.nutrition_ring %}
-            {% when None %}
-            {% match item.nutrition_kcal %}
-            {% when Some with (kcal) %}
-            <span class="tag inline-flex items-center gap-1">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a2 2 0 0 0 4 0c1 1 2 2.5 2 4.5A6 6 0 0 1 4 13.5C4 9 8 7 8 3c1.5 1 2 2.5 1.5 4C10 5 11 3.5 12 2Z"/></svg>
-                {{ kcal }}
-            </span>
-            {% when None %}
-            {% endmatch %}
-            {% when Some with (n) %}
-            {% endmatch %}
-        </div>
-        {% endif %}
-    </div>
-    <div class="recipe-card-side">
-        {% if item.has_facts() %}
-        <p class="recipe-card-facts">
-            {% if let Some(difficulty) = item.difficulty %}
-            <span><span class="sr-only">{{ tr.t("label-difficulty") }}:</span> {{ difficulty }}</span>
-            {% endif %}
-            {% if let Some(servings) = item.servings %}
-            <span>{{ tr.t("label-servings") }}: {{ servings }}</span>
-            {% endif %}
-            {% if let Some(time) = item.time %}
-            <span class="recipe-card-time"><span class="sr-only">{{ tr.t("label-time") }}:</span> {{ time }}</span>
-            {% endif %}
-        </p>
-        {% endif %}
+            {% if let Some(time) = item.time %}<span class="recipe-card-time"><span class="sr-only">{{ tr.t("label-time") }}:</span> {{ time }}</span>{% endif %}
+            {% if let Some(servings) = item.servings_label(tr) %}<span>{{ servings }}</span>{% endif %}
+            {% if item.nutrition_ring.is_none() %}{% if let Some(kcal) = item.nutrition_kcal %}<span>{{ kcal }}</span>{% endif %}{% endif %}
+        </span>
         {#- The chip of the recipe page, in little and without a link (the card is one): the energy of a
             serving and the worst rating. -#}
         {% match item.nutrition_ring %}
         {% when Some with (n) %}
-        <p class="m-0">
+        <span class="recipe-card-nutrition">
             <span class="family-chip family-chip-card{% if !n.level.is_empty() %} family-chip-{{ n.level }}{% endif %}" title="{{ n.kcal }} kcal {{ n.per_serving }}">
                 <span class="family-chip-main">
                     {% if !n.arcs.is_empty() %}
@@ -83,11 +54,20 @@
                 {% when None %}
                 {% endmatch %}
             </span>
-        </p>
+        </span>
         {% when None %}
         {% endmatch %}
-    </div>
-    {% if let Some(img) = item.image_path %}
-    <img src="{{ img }}" alt="" loading="lazy" class="recipe-card-picture">
-    {% endif %}
+        {% if !item.tags.is_empty() %}
+        {#- Shown on the tag pages only. Every tag is in the markup, so such a page can bring the ones
+            it is narrowed down by to the front; past the third, they are hidden. -#}
+        <span class="recipe-card-tags">
+            {% for tag in item.tags %}
+            <span class="tag" data-tag="{{ tag|tag_slug }}">{{ tag }}</span>
+            {% endfor %}
+            {% if item.tags.len() > 3 %}
+            <span class="text-xs text-faint">+{{ item.tags.len() - 3 }}</span>
+            {% endif %}
+        </span>
+        {% endif %}
+    </span>
 </a>

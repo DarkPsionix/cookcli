@@ -189,3 +189,12 @@ aria-increase-scale = Augmenter l'échelle
 aria-decrease-servings = Réduire les portions
 aria-increase-servings = Augmenter les portions
 aria-close = Fermer
+
+# Header and footer
+nav-home = Accueil
+nav-categories = Catégories
+nav-cuisines = Pays & régions
+nav-tagline = Le carnet de recettes
+nav-search = Rechercher
+nav-main = Navigation principale
+footer-credit = Recettes maison · propulsé par Cooklang & CookCLI

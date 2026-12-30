@@ -20,7 +20,10 @@ par `/cook`. Les routes des pages sont déclarées dans `src/server/ui.rs`
 flowchart LR
     subgraph Nav["Barre de navigation (base.html)"]
         direction TB
+        N0[Accueil]
         N1[Recettes]
+        N7[Catégories]
+        N8["Pays & régions"]
         N2[Liste de courses]
         N3[Garde-manger]
         N4[Préférences]
@@ -28,8 +31,10 @@ flowchart LR
         N6[Connexion / déconnexion]
     end
 
-    HOME["/<br/>Bibliothèque"]
-    DIR["/directory/…<br/>Sous-dossier"]
+    HOME["/<br/>Accueil"]
+    CAT["/recipes<br/>Catalogue"]
+    DIR["/categories · /directory/…<br/>Catégories et dossiers"]
+    CUI["/cuisines · /cuisine/…<br/>Pays et régions"]
     TAGS["/tags<br/>Étiquettes"]
     TAG["/tag/…<br/>Une étiquette"]
     NUTRI["/detail/nutrition/…<br/>Nutrition"]
@@ -48,19 +53,23 @@ flowchart LR
     LOGIN["/login<br/>Connexion"]
     FEEDS["/atom.xml · /rss.xml · /feed.json<br/>Flux"]
 
-    N1 --> HOME
+    N0 --> HOME
+    N1 --> CAT
+    N7 --> DIR
+    N8 --> CUI
     N2 --> SHOP
     N3 --> PANTRY
     N4 --> PREFS
     N5 --> SEARCH
     N6 --> LOGIN
 
+    HOME --> CAT --> REC
     HOME --> DIR --> REC
-    HOME --> REC
+    HOME --> CUI --> REC
     HOME --> MENU
-    HOME --> RND --> REC
-    HOME --> NEW
-    HOME --> TAGS --> TAG --> REC
+    CAT --> RND --> REC
+    CAT --> NEW
+    CAT --> TAGS --> TAG --> REC
     SEARCH --> REC
     REC --> COOK
     REC --> NUTRI
@@ -82,7 +91,10 @@ flowchart LR
 
 | Page | Route | Template | Droits pour lire | Droits pour modifier |
 |---|---|---|---|---|
-| [Bibliothèque](#1-bibliothèque) | `GET /`, `GET /directory/{*path}` | `recipes.html` | tous | — |
+| [Accueil](#1-accueil-catalogue-catégories-et-pays) | `GET /` | `home.html` | tous | — |
+| [Catalogue](#1-accueil-catalogue-catégories-et-pays) | `GET /recipes` | `recipes.html` | tous | — |
+| [Catégories et dossiers](#1-accueil-catalogue-catégories-et-pays) | `GET /categories`, `GET /directory/{*path}` | `browse.html` | tous | — |
+| [Pays et régions](#1-accueil-catalogue-catégories-et-pays) | `GET /cuisines`, `GET /cuisine/{slug}` | `browse.html` | tous | — |
 | [Recette au hasard](#2-recette-au-hasard) | `GET /random`, `GET /random/{*path}` | — (redirection) | tous | — |
 | [Recette](#3-recette) | `GET /recipe/{*path}.cook` | `recipe.html` | tous | `shopper` (courses), `editor` (photos d'étape) |
 | [Nutrition](#16-nutrition) | `GET /detail/nutrition/{*path}` | `family_page.html` | tous | — |
@@ -102,7 +114,7 @@ flowchart LR
 
 « Droits » suppose qu'un fichier `users.toml` existe. Sans lui, tout le monde
 peut tout faire. ¹ Avec `--recipes-only`, un visiteur non connecté n'a accès
-qu'à la bibliothèque, aux recettes et à leur nutrition, aux étiquettes, à la
+qu'aux listes de recettes, aux recettes et à leur nutrition, aux étiquettes, à la
 recherche, aux préférences (réduites aux choix de la langue et de la norme
 nutritionnelle) et aux flux ; les autres pages lui demandent de se
 connecter.
@@ -113,22 +125,24 @@ connecter.
 
 Toutes les pages héritent de `templates/base.html`.
 
-- **Barre de navigation** : Recettes, Liste de courses, Garde-manger,
-  Préférences. Les entrées affichées dépendent des fonctionnalités activées
-  dans les préférences (`features_middleware`) et du rôle de l'utilisateur.
-  Sur petit écran, un menu « plus d'options » les regroupe.
-- **Recherche instantanée** dans l'en-tête : la saisie interroge
+- **En-tête** : le nom du site (`--site-name` ou `COOK_SITE_NAME`, « Cook » par
+  défaut), Accueil, Recettes, Catégories, Pays & régions, puis des boutons
+  ronds : recherche, liste de courses, garde-manger et menu (préférences, aide,
+  thème, connexion). Les courses et le garde-manger dépendent des
+  fonctionnalités activées dans les préférences (`features_middleware`). Sur
+  petit écran, le menu regroupe toute la navigation (`static/js/header.js`).
+- **Recherche instantanée** : la loupe ouvre un champ sous l'en-tête ; la saisie interroge
   `GET /api/search` et affiche une liste déroulante, avec un lien « voir tous
   les résultats » vers `/search?q=` (`static/js/search.js`).
-- **Thème clair / sombre** : bouton dans l'en-tête, ou touche `t`.
-- **Connexion** : quand la connexion est active, l'en-tête affiche « Connecté
+- **Thème clair / sombre** : dans le menu, ou touche `t`.
+- **Connexion** : quand la connexion est active, le menu affiche « Connecté
   en tant que … » et un bouton de déconnexion, ou un lien de connexion.
 - **Raccourcis clavier** (`static/js/keyboard-shortcuts.js`, aide avec `?`) :
 
   | Touche | Effet |
   |---|---|
-  | `/` | Aller au champ de recherche |
-  | `g h` / `g s` / `g p` / `g x` | Recettes / courses / garde-manger / préférences |
+  | `/` | Ouvrir la recherche |
+  | `g h` / `g r` / `g s` / `g p` / `g x` | Accueil / recettes / courses / garde-manger / préférences |
   | `t` | Basculer le thème |
   | `Échap` | Fermer une fenêtre ou une liste |
 
@@ -142,34 +156,41 @@ Toutes les pages héritent de `templates/base.html`.
 
 ---
 
-## 1. Bibliothèque
+## 1. Accueil, catalogue, catégories et pays
 
 | | |
 |---|---|
-| **Routes** | `GET /` (racine), `GET /directory/{*path}` (sous-dossier) |
-| **Handler** | `recipes_page`, `recipes_directory` → `recipes_handler` (`src/server/ui.rs`) |
-| **Template** | `templates/recipes.html`, cartes `templates/recipe_card.html` |
+| **Handler** | `listing` (`src/server/ui.rs`) → `src/web/browse.rs` |
+| **Templates** | `home.html`, `recipes.html`, `browse.html`, cartes `recipe_card.html` |
 
-**Rôle** : parcourir la collection de recettes dossier par dossier.
+**Accueil** (`/`) : la recette du jour, les trois dernières recettes, les
+catégories, les cuisines les plus présentes et, quand un plan de repas contient
+la date du jour, la bannière **« Menu du jour »**.
 
-**Contenu**
-- Fil d'Ariane du dossier courant.
-- Cartes des sous-dossiers, des recettes (`.cook`) et des menus (`.menu`),
-  avec image de titre quand elle existe, et le nombre de recettes. La carte
-  d'un dossier montre son `folder.jpg` (ou `.jpeg`, `.png`, `.webp`).
-- Sur la carte d'une recette : durée, portions et difficulté quand ses
-  métadonnées les donnent, et l'énergie par portion quand elle a une
-  `nutrition:`.
-- Bannière **« Menu du jour »** quand un plan de repas contient la date du
-  jour, avec un lien vers ce plan.
-- Message dédié quand le dossier est vide.
+**Catalogue** (`/recipes`) : toutes les recettes et tous les menus en cartes. Les
+pastilles filtrent par catégorie, le champ par mots (nom, étiquettes, pays, et
+sur le serveur les ingrédients). Le filtre reste dans l'adresse
+(`?q=…&category=…`, `static/js/catalogue.js`).
+
+**Catégories** (`/categories`, `/directory/{*path}`) : une catégorie est un
+dossier au premier niveau de la collection. La liste numérotée est à gauche,
+les recettes et les sous-dossiers du dossier choisi à droite. Un sous-dossier
+montre son `folder.jpg` (ou `.jpeg`, `.png`, `.webp`).
+
+**Pays et régions** (`/cuisines`, `/cuisine/{slug}`) : la même page, d'après la
+métadonnée `cuisine`. `Italie (Naples)`, `Italie · Naples` et `Italie / Naples`
+donnent le pays « Italie » et la région « Naples ».
+
+**Cartes** : l'image, ou le nom de la recette sur la teinte de sa catégorie ; la
+catégorie, le pays, la durée (à défaut, préparation + cuisson), les portions et
+l'énergie par portion quand la recette a une `nutrition:`.
 
 **Actions**
 - Trier par nom, date de création ou date de modification, et inverser
   l'ordre (`static/js/recipe-sort.js`).
-- **Recette au hasard** dans le dossier courant (→ `/random/…`) : le bouton en
-  forme de dé, à côté du titre.
-- **Étiquettes** (→ `/tags`).
+- **Recette au hasard** dans la liste courante (→ `/random/…`) : le bouton en
+  forme de dé.
+- **Étiquettes** (→ `/tags`), depuis le catalogue.
 - **Nouveau** : menu qui propose une recette, un menu ou un planning de repas
   (→ `/new`), visible seulement pour un `editor`.
 
@@ -206,8 +227,10 @@ n'a pas de page.
   clés (`allergens`, `file`…) devient une pastille, dont la bulle montre le
   détail. La pastille **Nutrition** ouvre `/detail/nutrition/…`.
 - **Ingrédients** (avec les optionnels marqués), **ustensiles**.
-- **Étapes** numérotées, regroupées par section, avec les ingrédients, les
-  ustensiles et les minuteurs mis en évidence ; photo d'étape le cas échéant.
+- **Étapes** numérotées, regroupées par section : un clic sur le numéro ou le
+  texte coche l'étape, et une barre suit l'avancement, tant que l'onglet reste ouvert
+  (`static/js/step-ticks.js`). Les ingrédients, les ustensiles et les minuteurs
+  sont mis en évidence ; photo d'étape le cas échéant.
 - Les références à d'autres recettes sont des liens vers leur page.
 - Indication « écrite pour N portions » quand la recette est mise à
   l'échelle, avec un rappel que les temps de cuisson peuvent varier.
@@ -579,7 +602,7 @@ filtre.
 dossier.
 - **Affiner** : ajouter d'autres étiquettes ; elles restent dans l'adresse, qui
   peut donc être partagée.
-- **Trier** comme dans la bibliothèque, ou ouvrir une recette **au hasard**
+- **Trier** comme dans le catalogue, ou ouvrir une recette **au hasard**
   parmi celles affichées.
 
 `Dîner` et `dîner` sont une seule étiquette. Une étiquette que rien ne porte
@@ -591,8 +614,8 @@ répond 404.
 
 | Composant | Fichier | Utilisé par |
 |---|---|---|
-| Carte de recette | `templates/recipe_card.html` | Bibliothèque, recherche, étiquettes |
-| Commandes de tri | `templates/sort_controls.html`, `static/js/recipe-sort.js` | Bibliothèque, étiquettes |
+| Carte de recette | `templates/recipe_card.html` | Accueil, catalogue, catégories, pays, recherche, étiquettes |
+| Commandes de tri | `templates/sort_controls.html`, `static/js/recipe-sort.js` | Catalogue, catégories, pays, étiquettes |
 | Pastilles de métadonnées | `templates/panels/`, `static/js/list-chip.js` | Recette, menu, nutrition |
 | Sélecteur de recette (fenêtre de recherche) | `templates/recipe_picker.html`, `static/js/src/picker.js` | Éditeur (référence de recette), plan de repas (ajout) |
 | Mode cuisine | `static/js/cooking-mode.js`, `static/css/cooking-mode.css` | Recette |

@@ -198,6 +198,13 @@ pub struct ServerArgs {
     /// setting COOK_RECIPES_ONLY to 1, true or yes.
     #[arg(long)]
     recipes_only: bool,
+
+    /// Name shown in the header, the footer and the page titles
+    ///
+    /// Defaults to the COOK_SITE_NAME environment variable when set,
+    /// otherwise "Cook".
+    #[arg(long, value_name = "NAME")]
+    site_name: Option<String>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -499,6 +506,7 @@ fn build_state(
     args: ServerArgs,
     cors: Arc<cors::CorsConfig>,
 ) -> Result<Arc<AppState>> {
+    crate::web::site::set_name(args.site_name.as_deref());
     let recipes_only = recipes_only(&args);
     let base_path = ctx.base_path().to_path_buf();
 

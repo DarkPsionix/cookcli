@@ -189,3 +189,12 @@ aria-increase-scale = Skalierung erhöhen
 aria-decrease-servings = Portionen verringern
 aria-increase-servings = Portionen erhöhen
 aria-close = Schließen
+
+# Header and footer
+nav-home = Start
+nav-categories = Kategorien
+nav-cuisines = Länder & Regionen
+nav-tagline = Das Rezeptbuch
+nav-search = Suchen
+nav-main = Hauptnavigation
+footer-credit = Hausrezepte · mit Cooklang & CookCLI

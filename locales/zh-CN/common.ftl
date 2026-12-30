@@ -189,3 +189,12 @@ aria-increase-scale = 增大倍数
 aria-decrease-servings = 减少份数
 aria-increase-servings = 增加份数
 aria-close = 关闭
+
+# Header and footer
+nav-home = 首页
+nav-categories = 分类
+nav-cuisines = 国家与地区
+nav-tagline = 食谱本
+nav-search = 搜索
+nav-main = 主导航
+footer-credit = 家常食谱 · 由 Cooklang 和 CookCLI 驱动

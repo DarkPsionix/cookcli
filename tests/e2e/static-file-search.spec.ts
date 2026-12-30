@@ -36,6 +36,7 @@ test.describe('Static site search over file://', () => {
     page.on('requestfailed', (r) => failures.push(r.url()));
 
     await page.goto(indexUrl);
+    await page.locator('#search-toggle').click();
     await page.getByPlaceholder('Search recipes...').fill('Risotto');
 
     // Risotto also matches two menus that list it as an ingredient; the
@@ -51,6 +52,7 @@ test.describe('Static site search over file://', () => {
 
   test('result link opens the recipe page', async ({ page }) => {
     await page.goto(indexUrl);
+    await page.locator('#search-toggle').click();
     await page.getByPlaceholder('Search recipes...').fill('Risotto');
     await page.locator('#search-results a').first().click();
 
@@ -60,6 +62,7 @@ test.describe('Static site search over file://', () => {
 
   test('reports no matches for an absent term', async ({ page }) => {
     await page.goto(indexUrl);
+    await page.locator('#search-toggle').click();
     const input = page.getByPlaceholder('Search recipes...');
 
     // An index that failed to load renders the same empty state, so the

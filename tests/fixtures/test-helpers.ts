@@ -12,10 +12,20 @@ export class TestHelpers {
   }
 
   /**
+   * Show the header's search field, which is behind a button
+   */
+  async openSearch() {
+    const searchInput = this.page.getByPlaceholder('Search recipes...');
+    if (!(await searchInput.isVisible())) await this.page.locator('#search-toggle').click();
+    await expect(searchInput).toBeVisible();
+    return searchInput;
+  }
+
+  /**
    * Search for a recipe
    */
   async searchRecipe(query: string) {
-    const searchInput = this.page.getByPlaceholder('Search recipes...');
+    const searchInput = await this.openSearch();
     await searchInput.fill(query);
     await searchInput.press('Enter');
     await this.page.waitForLoadState('networkidle');

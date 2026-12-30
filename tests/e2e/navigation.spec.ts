@@ -11,7 +11,8 @@ test.describe('Navigation', () => {
 
   test('should display home page with recipe list', async ({ page }) => {
     await expect(page).toHaveTitle(/Cook/);
-    await expect(page.locator('h1')).toContainText(/Recipe/);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Latest recipes' })).toBeVisible();
 
     // Check if recipe cards are displayed
     const recipeCards = helpers.getRecipeCards();
@@ -136,6 +137,7 @@ test.describe('Navigation', () => {
     // 'Sicilian-style Scottadito Lamb Chops', so 'lamb-chops' in the URL proves
     // the filename is used, not the title.
 
+    await page.goto('/recipes');
     const simpleRecipeCard = page.locator('a[href="/recipe/lamb-chops"]');
     await expect(simpleRecipeCard).toBeVisible();
 
@@ -166,8 +168,8 @@ test.describe('Feature flag nav visibility', () => {
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator('nav a.nav-pill', { hasText: /Recipes/i })).toBeVisible();
-    await expect(page.locator('nav a.nav-pill', { hasText: /Shopping/i })).toBeVisible();
-    await expect(page.locator('nav a.nav-pill', { hasText: /Pantry/i })).toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Shopping/i })).toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Pantry/i })).toBeVisible();
   });
 
   test('hides Shopping List nav link when cookie is 0', async ({ context, page }) => {
@@ -177,9 +179,9 @@ test.describe('Feature flag nav visibility', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await expect(page.locator('nav a.nav-pill', { hasText: /Shopping/i })).not.toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Shopping/i })).not.toBeVisible();
     await expect(page.locator('nav a.nav-pill', { hasText: /Recipes/i })).toBeVisible();
-    await expect(page.locator('nav a.nav-pill', { hasText: /Pantry/i })).toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Pantry/i })).toBeVisible();
   });
 
   test('hides Pantry nav link when cookie is 0', async ({ context, page }) => {
@@ -189,12 +191,12 @@ test.describe('Feature flag nav visibility', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await expect(page.locator('nav a.nav-pill', { hasText: /Pantry/i })).not.toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Pantry/i })).not.toBeVisible();
     await expect(page.locator('nav a.nav-pill', { hasText: /Recipes/i })).toBeVisible();
-    await expect(page.locator('nav a.nav-pill', { hasText: /Shopping/i })).toBeVisible();
+    await expect(page.locator('a.nav-tool', { hasText: /Shopping/i })).toBeVisible();
   });
 
-  test('shows no nav pills when both features are disabled', async ({ context, page }) => {
+  test('keeps only the recipe links when both features are disabled', async ({ context, page }) => {
     await context.addCookies([
       { name: 'show_shopping_list', value: '0', url: 'http://localhost:9080' },
       { name: 'show_pantry', value: '0', url: 'http://localhost:9080' },
@@ -202,14 +204,15 @@ test.describe('Feature flag nav visibility', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await expect(page.locator('nav a.nav-pill')).toHaveCount(0);
+    await expect(page.locator('a.nav-tool')).toHaveCount(0);
+    await expect(page.locator('nav a.nav-pill')).toHaveText(['Home', 'Recipes', 'Categories', /Countries/]);
   });
 
-  test('nav pill is active on its corresponding page', async ({ page }) => {
+  test('the link of the page shown is marked', async ({ page }) => {
     await page.goto('/shopping-list');
     await page.waitForLoadState('domcontentloaded');
 
-    const shoppingPill = page.locator('nav a.nav-pill.active');
+    const shoppingPill = page.locator('.site-header a.nav-tool[aria-current="page"]');
     await expect(shoppingPill).toBeVisible();
     await expect(shoppingPill).toContainText(/Shopping/i);
   });

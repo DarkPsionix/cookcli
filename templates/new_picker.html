@@ -1,0 +1,39 @@
+{#- The "New" menu of a listing. Needs `links` (a NewLinks), `viewer`, `static_mode` and `tr`. -#}
+{% if !static_mode && viewer.can_edit_recipes() %}
+{#- A disclosure of links, so it opens without a script; the page
+    script only closes it on Escape or a click elsewhere. -#}
+<details id="new-picker" class="dropdown">
+    <summary class="btn btn-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        {{ tr.t("action-new") }}
+        <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+    </summary>
+    <div class="dropdown-panel">
+        <a href="{{ links.recipe }}" id="new-recipe" class="menu-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3v5h5M9 13h6M9 17h4"></path>
+            </svg>
+            {{ tr.t("new-recipe") }}
+        </a>
+        <a href="{{ links.menu }}" id="new-menu" class="menu-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="15" rx="2" stroke-width="2"></rect>
+                <path stroke-linecap="round" stroke-width="2" d="M8 3v4m8-4v4M4 10h16"></path>
+            </svg>
+            {{ tr.t("new-menu") }}
+        </a>
+        <a href="{{ links.plan }}" id="new-plan" class="menu-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="15" rx="2" stroke-width="2"></rect>
+                <path stroke-linecap="round" stroke-width="2" d="M8 3v4m8-4v4M4 10h16M9.5 10v10M14.5 10v10M4 15h16"></path>
+            </svg>
+            {{ tr.t("new-plan") }}
+        </a>
+    </div>
+</details>
+{% endif %}

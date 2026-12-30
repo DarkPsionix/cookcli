@@ -63,7 +63,11 @@ fn build_error_status(e: &anyhow::Error) -> StatusCode {
 
 pub fn ui() -> Router<Arc<AppState>> {
     Router::new()
-        .route("/", get(recipes_page))
+        .route("/", get(home_page))
+        .route("/recipes", get(recipes_page))
+        .route("/categories", get(categories_page))
+        .route("/cuisines", get(cuisines_page))
+        .route("/cuisine/{cuisine}", get(cuisine_page))
         .route("/directory/{*path}", get(recipes_directory))
         .route("/tags", get(tags_page))
         .route("/tag/{tag}", get(tag_page))
@@ -89,15 +93,37 @@ pub fn ui() -> Router<Arc<AppState>> {
         .route("/logout", post(super::auth::handlers::logout))
 }
 
+/// The front page: a recipe of the day, the latest ones and the ways in.
+async fn home_page(
+    State(state): State<Arc<AppState>>,
+    Extension(lang): Extension<LanguageIdentifier>,
+    Extension(features): Extension<FeatureFlags>,
+    Extension(viewer): Extension<Viewer>,
+) -> axum::response::Response {
+    listing(&state, Listing::Home, lang, features, viewer)
+}
+
+/// Every recipe of the collection.
 async fn recipes_page(
     State(state): State<Arc<AppState>>,
     Extension(lang): Extension<LanguageIdentifier>,
     Extension(features): Extension<FeatureFlags>,
     Extension(viewer): Extension<Viewer>,
 ) -> axum::response::Response {
-    recipes_handler(state, None, lang, features, viewer).await
+    listing(&state, Listing::Catalogue, lang, features, viewer)
 }
 
+/// The categories, which are the top folders, open on the first one.
+async fn categories_page(
+    State(state): State<Arc<AppState>>,
+    Extension(lang): Extension<LanguageIdentifier>,
+    Extension(features): Extension<FeatureFlags>,
+    Extension(viewer): Extension<Viewer>,
+) -> axum::response::Response {
+    listing(&state, Listing::Categories, lang, features, viewer)
+}
+
+/// A folder of the collection.
 async fn recipes_directory(
     Path(path): Path<String>,
     State(state): State<Arc<AppState>>,
@@ -105,32 +131,65 @@ async fn recipes_directory(
     Extension(features): Extension<FeatureFlags>,
     Extension(viewer): Extension<Viewer>,
 ) -> axum::response::Response {
-    if !is_request_path(&path) {
-        tracing::error!("Invalid path: {path}");
-        let error = format!("Invalid path: {path}");
-        return error_page(
-            StatusCode::BAD_REQUEST,
-            lang,
-            &state.url_prefix,
-            error,
-            features,
-            viewer,
-        );
-    }
-    recipes_handler(state, Some(path), lang, features, viewer).await
+    listing(&state, Listing::Directory(&path), lang, features, viewer)
 }
 
-async fn recipes_handler(
-    state: Arc<AppState>,
-    path: Option<String>,
+/// The cuisines, open on the one with the most recipes.
+async fn cuisines_page(
+    State(state): State<Arc<AppState>>,
+    Extension(lang): Extension<LanguageIdentifier>,
+    Extension(features): Extension<FeatureFlags>,
+    Extension(viewer): Extension<Viewer>,
+) -> axum::response::Response {
+    listing(&state, Listing::Cuisines, lang, features, viewer)
+}
+
+/// The recipes of one cuisine.
+async fn cuisine_page(
+    Path(path): Path<String>,
+    State(state): State<Arc<AppState>>,
+    Extension(lang): Extension<LanguageIdentifier>,
+    Extension(features): Extension<FeatureFlags>,
+    Extension(viewer): Extension<Viewer>,
+) -> axum::response::Response {
+    listing(&state, Listing::Cuisine(&path), lang, features, viewer)
+}
+
+/// The pages that list recipes.
+enum Listing<'a> {
+    Home,
+    Catalogue,
+    Categories,
+    Directory(&'a str),
+    Cuisines,
+    Cuisine(&'a str),
+}
+
+fn listing(
+    state: &AppState,
+    page: Listing<'_>,
     lang: LanguageIdentifier,
     features: FeatureFlags,
     viewer: Viewer,
 ) -> axum::response::Response {
-    let input = crate::web::builders::RecipesBuildInput {
+    use crate::web::browse;
+
+    if let Listing::Directory(path) = page {
+        if !is_request_path(path) {
+            tracing::error!("Invalid path: {path}");
+            return error_page(
+                StatusCode::BAD_REQUEST,
+                lang,
+                &state.url_prefix,
+                format!("Invalid path: {path}"),
+                features,
+                viewer,
+            );
+        }
+    }
+    let input = browse::ListingInput {
         base_path: &state.base_path,
         url_prefix: &state.url_prefix,
-        sub_path: path.as_deref(),
         lang: lang.clone(),
         static_mode: false,
         repo_url: None,
@@ -138,20 +197,37 @@ async fn recipes_handler(
         viewer: viewer.clone(),
         exclude: None,
     };
-    match crate::web::builders::build_recipes_template(input) {
-        Ok(template) => template.into_response(),
-        Err(e) => {
-            tracing::error!("Failed to build recipes template: {:?}", e);
-            error_page(
-                build_error_status(&e),
-                lang,
-                &state.url_prefix,
-                &e,
-                features,
-                viewer,
-            )
+    let page = match page {
+        Listing::Home => browse::build_home(input).map(IntoResponse::into_response),
+        Listing::Catalogue => browse::build_catalogue(input).map(IntoResponse::into_response),
+        Listing::Categories => {
+            browse::build_directory(input, None).map(IntoResponse::into_response)
         }
-    }
+        Listing::Directory(path) => {
+            browse::build_directory(input, Some(path)).map(IntoResponse::into_response)
+        }
+        Listing::Cuisines => browse::build_cuisine(input, None).map(IntoResponse::into_response),
+        Listing::Cuisine(slug) => browse::build_cuisine(input, Some(slug)).map(|page| {
+            // Every cuisine that exists has a recipe.
+            let status = if page.items.is_empty() {
+                StatusCode::NOT_FOUND
+            } else {
+                StatusCode::OK
+            };
+            (status, page).into_response()
+        }),
+    };
+    page.unwrap_or_else(|e| {
+        tracing::error!("Failed to build a recipe listing: {:?}", e);
+        error_page(
+            build_error_status(&e),
+            lang,
+            &state.url_prefix,
+            &e,
+            features,
+            viewer,
+        )
+    })
 }
 
 fn tags_build_input(
@@ -349,7 +425,7 @@ async fn search_page(
     let query = query.q.unwrap_or_default().trim().to_string();
     // Nothing to look for: Enter in an emptied box goes back to the recipes.
     if query.is_empty() {
-        return axum::response::Redirect::to(&format!("{prefix}/")).into_response();
+        return axum::response::Redirect::to(&format!("{prefix}/recipes")).into_response();
     }
 
     let hits = match super::search::search(&state.base_path, &query).await {
@@ -412,12 +488,15 @@ fn search_card(
     let nutrition_ring = entry.as_ref().and_then(|entry| {
         crate::web::family_renderers::build_list_nutrition(entry.metadata(), lang, standard)
     });
+    let category = crate::web::builders::category_of(&path);
     RecipeItem {
         name,
         path,
         is_directory: false,
         count: None,
-        description: None,
+        description: facts.description,
+        category,
+        cuisine: facts.cuisine,
         tags: entry.map(|entry| entry.tags()).unwrap_or_default(),
         nutrition_kcal,
         nutrition_ring,

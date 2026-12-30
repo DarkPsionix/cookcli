@@ -80,7 +80,7 @@ fn file_lastmod(path: &Utf8Path) -> Option<NaiveDate> {
 /// file (the underlying tree iteration order is non-deterministic).
 fn build_sitemap_entries(
     tree: &RecipeTree,
-    tag_slugs: &[String],
+    listed_pages: &[String],
     output: &Utf8Path,
 ) -> Vec<SitemapUrl> {
     let mut out = vec![SitemapUrl {
@@ -88,13 +88,11 @@ fn build_sitemap_entries(
         lastmod: None,
     }];
     collect(tree, String::new(), output, &mut out);
-    // The tag pages, which the tree does not list.
-    let tag_pages = std::iter::once("tags.html".to_string())
-        .chain(tag_slugs.iter().map(|slug| format!("tag/{slug}.html")));
-    for relpath in tag_pages {
-        if output.join(&relpath).exists() {
+    // The catalogue, cuisine and tag pages, which the tree does not list.
+    for relpath in listed_pages {
+        if output.join(relpath).exists() {
             out.push(SitemapUrl {
-                relpath,
+                relpath: relpath.clone(),
                 lastmod: None,
             });
         }
@@ -173,9 +171,9 @@ pub fn write_sitemap(
     output: &Utf8Path,
     base: &str,
     tree: &RecipeTree,
-    tag_slugs: &[String],
+    listed_pages: &[String],
 ) -> Result<()> {
-    let entries = build_sitemap_entries(tree, tag_slugs, output);
+    let entries = build_sitemap_entries(tree, listed_pages, output);
     let xml = render_sitemap_xml(base, &entries);
     crate::build::writer::write_bytes(output, Utf8Path::new("sitemap.xml"), xml.as_bytes())
 }

@@ -58,6 +58,10 @@ const WRITES: &[(&str, Capability)] = &[
 /// and the preferences page, cut down to the language picker. Anything else,
 /// a route added later included, is out of their reach.
 const RECIPE_READS: &[&str] = &[
+    "/recipes",
+    "/categories",
+    "/cuisines",
+    "/cuisine",
     "/directory",
     "/random",
     "/recipe",
@@ -453,7 +457,8 @@ mod tests {
             "/api/recipe_image/Soup.cook",
             "/api/anything-added-later",
             // Look-alikes of allowed paths.
-            "/recipes",
+            "/recipesx",
+            "/cuisinesx",
             "/preferences-backup",
             "/api/searchx",
             "/loginx",

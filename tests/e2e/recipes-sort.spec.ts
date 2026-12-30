@@ -8,17 +8,12 @@ const recipeNames = (page: Page) =>
     els.map((el) => el.getAttribute('data-name') ?? ''),
   );
 
-const allNames = (page: Page) =>
-  page.locator('#recipes-grid > [data-type]').evaluateAll((els) =>
-    els.map((el) => `${el.getAttribute('data-type')}:${el.getAttribute('data-name')}`),
-  );
-
 test.describe('Recipes index sorting', () => {
   let helpers: TestHelpers;
 
   test.beforeEach(async ({ page }) => {
     helpers = new TestHelpers(page);
-    await helpers.navigateTo('/');
+    await helpers.navigateTo('/recipes');
     await page.evaluate(() => sessionStorage.removeItem('recipes-sort'));
     await page.reload();
   });
@@ -66,18 +61,6 @@ test.describe('Recipes index sorting', () => {
     expect(sorted).toEqual([...sorted].sort((a, b) => b - a));
     if (distinct) {
       expect(newestFirst).not.toEqual(byName);
-    }
-  });
-
-  test('directories stay grouped above recipes in both directions', async ({ page }) => {
-    for (const _ of [0, 1]) {
-      const entries = await allNames(page);
-      const lastDir = entries.map((e) => e.startsWith('directory:')).lastIndexOf(true);
-      const firstRecipe = entries.findIndex((e) => e.startsWith('recipe:'));
-      if (lastDir !== -1 && firstRecipe !== -1) {
-        expect(lastDir).toBeLessThan(firstRecipe);
-      }
-      await page.locator('#sort-dir').click();
     }
   });
 

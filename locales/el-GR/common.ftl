@@ -189,3 +189,12 @@ aria-increase-scale = Αύξηση αναλογίας
 aria-decrease-servings = Μείωση μερίδων
 aria-increase-servings = Αύξηση μερίδων
 aria-close = Κλείσιμο
+
+# Header and footer
+nav-home = Αρχική
+nav-categories = Κατηγορίες
+nav-cuisines = Χώρες και περιοχές
+nav-tagline = Το τετράδιο συνταγών
+nav-search = Αναζήτηση
+nav-main = Κύρια πλοήγηση
+footer-credit = Σπιτικές συνταγές · με Cooklang και CookCLI

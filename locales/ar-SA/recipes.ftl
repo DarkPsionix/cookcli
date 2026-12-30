@@ -451,3 +451,27 @@ cli-recipe-prep-time = وقت التحضير
 cli-recipe-cook-time = وقت الطهي
 cli-recipe-total-time = الوقت الإجمالي
 cli-recipe-servings = الحصص
+
+# Front page, catalogue, categories and cuisines
+home-featured = وصفة اليوم
+home-view-recipe = عرض الوصفة
+home-notebook = الدفتر
+home-latest = أحدث الوصفات
+home-see-all = عرض الدفتر كاملًا
+home-browse = تصفح
+home-by-category = حسب الفئة
+home-travel = سافر
+home-by-cuisine = حسب البلد والمنطقة
+browse-cuisines = البلدان
+browse-regions = المناطق
+categories-empty = لا توجد مجلدات في هذه المجموعة بعد. يصبح مجلد الوصفات فئة.
+cuisines-empty = لا تذكر أي وصفة مطبخها بعد. أضف cuisine: إلى بيانات الوصفة.
+catalogue-all = الكل
+catalogue-filter = التصفية حسب الفئة
+catalogue-search = وصفة أو مكوّن…
+catalogue-none-hint = جرّب كلمة أو فئة أخرى.
+recipe-progress = %1 / %2 خطوات
+recipe-step-done = تمت الخطوة
+home-count = عدد الوصفات في الدفتر: { $count }، مكتوبة بلغة Cooklang.
+categories-count = الفئات: { $count }
+cuisines-count = مطابخ العالم: { $count }

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ crate::web::site::name() }}{% endblock %}
+
+{% block content %}
+<div class="home">
+    {% if let Some(item) = featured %}
+    <section class="hero">
+        <div class="hero-text">
+            <p class="hero-kicker"><span class="eyebrow">{{ tr.t("home-featured") }}</span>{% if let Some(category) = item.category %}<span>{{ category }}</span>{% endif %}{% if let Some(cuisine) = item.cuisine %}<span>{{ cuisine.label() }}</span>{% endif %}</p>
+            <h1>{{ item.name }}</h1>
+            {% if let Some(description) = item.description %}<p class="hero-intro">{{ description }}</p>{% endif %}
+            {% if item.has_facts() %}
+            <dl class="facts">
+                {% if let Some(servings) = item.servings %}<div><dt>{{ tr.t("label-servings") }}</dt><dd>{{ servings }}</dd></div>{% endif %}
+                {% if let Some(time) = item.time %}<div><dt>{{ tr.t("label-time") }}</dt><dd>{{ time }}</dd></div>{% endif %}
+                {% if let Some(difficulty) = item.difficulty %}<div><dt>{{ tr.t("label-difficulty") }}</dt><dd>{{ difficulty }}</dd></div>{% endif %}
+            </dl>
+            {% endif %}
+            <a href="{{ prefix }}/{% if static_mode && item.is_menu %}menu{% else %}recipe{% endif %}/{{ item.path }}{% if static_mode %}.html{% endif %}" class="btn btn-primary btn-lead">{{ tr.t("home-view-recipe") }} <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        </div>
+        <a href="{{ prefix }}/{% if static_mode && item.is_menu %}menu{% else %}recipe{% endif %}/{{ item.path }}{% if static_mode %}.html{% endif %}" class="hero-picture plate tint-{{ item.tint() }}" data-title="{{ item.name }}" tabindex="-1" aria-hidden="true">{% if let Some(img) = item.image_path %}<img src="{{ img }}" alt="">{% endif %}</a>
+    </section>
+    {% else %}
+    <section class="home-empty">
+        <h1>{{ crate::web::site::name() }}</h1>
+        <p>{{ tr.t("recipes-empty") }}</p>
+        {% if !static_mode && viewer.can_edit_recipes() %}<a href="{{ new_links.recipe }}" class="btn btn-primary">{{ tr.t("new-recipe") }}</a>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if let Some(menu) = todays_menu %}
+    <section class="today">
+        <div>
+            <p class="eyebrow">{{ menu.date_display }}</p>
+            <h2>{{ tr.t("todays-menu-title") }}</h2>
+            <p>{{ tr.t("todays-menu-from") }}: {{ menu.menu_name }}</p>
+        </div>
+        <a href="{{ prefix }}/{% if static_mode %}menu{% else %}recipe{% endif %}/{{ menu.menu_path }}{% if static_mode %}.html{% endif %}" class="btn">{{ tr.t("todays-menu-view") }} <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+    </section>
+    {% endif %}
+
+    {% if !latest.is_empty() %}
+    <section>
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">{{ tr.t("home-notebook") }}</p>
+                <h2>{{ tr.t("home-latest") }}</h2>
+            </div>
+            <a href="{{ prefix }}/recipes{% if static_mode %}.html{% endif %}" class="more-link">{{ tr.t("home-see-all") }} <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        </div>
+        <div class="recipe-index">
+            {% for item in latest %}
+            {% include "recipe_card.html" %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if !categories.is_empty() %}
+    <section class="panel-way">
+        <div class="panel-way-text">
+            <p class="eyebrow">{{ tr.t("home-browse") }}</p>
+            <h2>{{ tr.t("home-by-category") }}</h2>
+            <p>{{ tr.tn("home-count", count) }}</p>
+        </div>
+        <div class="pills">
+            {% for entry in categories %}
+            <a href="{{ entry.href }}" class="pill"><span class="pill-dot tint-{{ entry.tint() }}"></span>{{ entry.name }} <span class="pill-count" aria-hidden="true">{{ entry.count }}</span><span class="sr-only">{{ tr.tn("recipes-count", entry.count) }}</span></a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if !cuisines.is_empty() %}
+    <section class="panel-way panel-way-warm">
+        <div class="panel-way-text">
+            <p class="eyebrow">{{ tr.t("home-travel") }}</p>
+            <h2>{{ tr.t("home-by-cuisine") }}</h2>
+            <p>{{ tr.tn("cuisines-count", cuisine_count) }}</p>
+        </div>
+        <div class="pills">
+            {% for entry in cuisines %}
+            <a href="{{ entry.href }}" class="pill">{{ entry.name }} <span class="pill-count" aria-hidden="true">{{ entry.count }}</span><span class="sr-only">{{ tr.tn("recipes-count", entry.count) }}</span></a>
+            {% endfor %}
+            {% if self.more_cuisines() > 0 %}
+            <a href="{{ prefix }}/cuisines{% if static_mode %}.html{% endif %}" class="pill" aria-label="{{ tr.t("nav-cuisines") }}">+{{ self.more_cuisines() }}</a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

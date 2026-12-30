@@ -29,12 +29,14 @@
 
 use rust_embed::RustEmbed;
 
+pub mod browse;
 pub mod builders;
 pub(crate) mod family_renderers;
 pub(crate) mod i18n;
 pub mod language;
 pub mod menus;
 pub mod plan;
+pub mod site;
 pub mod tags;
 pub mod templates;
 pub mod viewer;

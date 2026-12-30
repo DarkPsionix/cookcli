@@ -3,6 +3,7 @@ use fluent_templates::Loader;
 use serde::{Deserialize, Serialize};
 use unic_langid::LanguageIdentifier;
 
+use crate::web::browse::Cuisine;
 use crate::web::language::FeatureFlags;
 use crate::web::viewer::Viewer;
 
@@ -398,18 +399,81 @@ pub struct TodaysMenu {
     pub date_display: String,
 }
 
+/// A way into the collection: a category (a top folder) or a cuisine, with its recipes counted.
+pub struct BrowseEntry {
+    pub name: String,
+    pub href: String,
+    pub count: usize,
+    /// What it holds, in a few words: cuisines for a category, regions and categories for a
+    /// cuisine.
+    pub sub: String,
+    /// Whether it is the one the page shows.
+    pub current: bool,
+}
+
+impl BrowseEntry {
+    /// The tint its recipes without a picture have: see [`tint_of`].
+    pub fn tint(&self) -> u32 {
+        tint_of(&self.name)
+    }
+}
+
+/// One of the six tints of `--tint-*`, always the same for a category.
+pub fn tint_of(name: &str) -> u32 {
+    // FNV-1a from a seed that gives the usual names (starters, mains, desserts...) different tints.
+    let hash = name.bytes().fold(50722_u32, |hash, byte| {
+        (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
+    });
+    (hash ^ (hash >> 16)) % 6 + 1
+}
+
+/// The links that write a new file in the folder a listing shows.
+pub struct NewLinks {
+    pub recipe: String,
+    pub menu: String,
+    pub plan: String,
+}
+
+/// The front page.
+#[derive(Template)]
+#[template(path = "home.html")]
+pub struct HomeTemplate {
+    pub active: String,
+    pub featured: Option<RecipeItem>,
+    pub latest: Vec<RecipeItem>,
+    pub count: usize,
+    pub categories: Vec<BrowseEntry>,
+    /// The cuisines with the most recipes.
+    pub cuisines: Vec<BrowseEntry>,
+    pub cuisine_count: usize,
+    pub todays_menu: Option<TodaysMenu>,
+    pub new_links: NewLinks,
+    pub tr: Tr,
+    pub prefix: String,
+    pub static_mode: bool,
+    pub repo_url: Option<String>,
+    pub features: FeatureFlags,
+    /// Who the page is for; decides whether editing controls are shown.
+    pub viewer: Viewer,
+}
+
+impl HomeTemplate {
+    /// How many cuisines are only on their own page.
+    pub fn more_cuisines(&self) -> usize {
+        self.cuisine_count.saturating_sub(self.cuisines.len())
+    }
+}
+
+/// `/recipes`: the whole collection, to filter by category and by words.
 #[derive(Template)]
 #[template(path = "recipes.html")]
 pub struct RecipesTemplate {
     pub active: String,
-    pub current_name: String,
-    pub breadcrumbs: Vec<Breadcrumb>,
     pub items: Vec<RecipeItem>,
-    pub todays_menu: Option<TodaysMenu>,
-    pub new_recipe_url: String,
-    pub new_menu_url: String,
-    pub new_plan_url: String,
-    /// `/random` link for the current folder; `None` hides the button.
+    pub count: usize,
+    pub categories: Vec<BrowseEntry>,
+    pub new_links: Option<NewLinks>,
+    /// `/random` link; `None` hides the button.
     pub random_recipe_url: Option<String>,
     pub tr: Tr,
     pub prefix: String,
@@ -421,11 +485,49 @@ pub struct RecipesTemplate {
 }
 
 impl RecipesTemplate {
-    /// Nothing but folders here: the page lists them, or it would be blank
-    /// beside the green column.
-    pub fn only_folders(&self) -> bool {
-        !self.items.is_empty() && self.items.iter().all(|item| item.is_directory)
+    /// See [`count_labels`].
+    pub fn count_labels(&self) -> String {
+        count_labels(&self.tr, self.count)
     }
+}
+
+/// One category or cuisine, beside the list of them all.
+#[derive(Template)]
+#[template(path = "browse.html")]
+pub struct BrowseTemplate {
+    /// `categories` or `cuisines`: also the entry of the navigation.
+    pub active: String,
+    /// What is listed: "Categories", "Countries & regions".
+    pub title: String,
+    pub eyebrow: String,
+    pub entries: Vec<BrowseEntry>,
+    /// The folder or the cuisine shown; empty when there is none.
+    pub current_name: String,
+    /// The cuisines of the folder, or the regions of the cuisine.
+    pub detail: String,
+    pub breadcrumbs: Vec<Breadcrumb>,
+    /// The folders inside the folder shown.
+    pub folders: Vec<RecipeItem>,
+    pub items: Vec<RecipeItem>,
+    /// Every recipe of it, those of its folders included.
+    pub count: usize,
+    /// `None` on a cuisine: a new file goes in a folder.
+    pub new_links: Option<NewLinks>,
+    pub random_recipe_url: Option<String>,
+    pub tr: Tr,
+    pub prefix: String,
+    pub static_mode: bool,
+    pub repo_url: Option<String>,
+    pub features: FeatureFlags,
+    /// Who the page is for; decides whether editing controls are shown.
+    pub viewer: Viewer,
+}
+
+/// The count line for 0 to `count` recipes, as a JSON array, so that a page can say how many are
+/// left once filtered, in the plural rules of its language.
+fn count_labels(tr: &Tr, count: usize) -> String {
+    let labels: Vec<String> = (0..=count).map(|n| tr.tn("recipes-count", &n)).collect();
+    serde_json::to_string(&labels).unwrap_or_else(|_| "[]".to_string())
 }
 
 /// The `/search` page: every hit of the search box's query, best first, as
@@ -523,14 +625,9 @@ pub struct TagTemplate {
 }
 
 impl TagTemplate {
-    /// The count line for 0 to `count` recipes, as a JSON array, so the page
-    /// can say how many recipes are left once narrowed down, in the plural
-    /// rules of its language.
+    /// See [`count_labels`].
     pub fn count_labels(&self) -> String {
-        let labels: Vec<String> = (0..=self.count)
-            .map(|n| self.tr.tn("recipes-count", &n))
-            .collect();
-        serde_json::to_string(&labels).unwrap_or_else(|_| "[]".to_string())
+        count_labels(&self.tr, self.count)
     }
 }
 
@@ -605,6 +702,33 @@ impl FamilyPageTemplate {
 }
 
 impl RecipeTemplate {
+    /// The folder at the top of the collection the recipe is in.
+    pub fn category(&self) -> Option<&str> {
+        (self.breadcrumbs.len() > 1).then(|| self.breadcrumbs[0].as_str())
+    }
+
+    /// The `course` the recipe gives itself, unless its category says the same.
+    pub fn course(&self) -> Option<&str> {
+        let course = self.recipe.metadata.as_ref()?.course.as_deref()?;
+        let same = |category: &str| category.to_lowercase() == course.to_lowercase();
+        (!self.category().is_some_and(same)).then_some(course)
+    }
+
+    /// The recipe's cuisine, for the link to its page.
+    pub fn cuisine(&self) -> Option<Cuisine> {
+        let metadata = self.recipe.metadata.as_ref()?;
+        Cuisine::parse(metadata.cuisine.as_deref()?)
+    }
+
+    /// How many steps there are to do.
+    pub fn step_count(&self) -> usize {
+        self.sections
+            .iter()
+            .flat_map(|section| &section.items)
+            .filter(|item| matches!(item, RecipeSectionItem::Step(_)))
+            .count()
+    }
+
     /// Where the page of a family of this recipe is, at the size this page shows.
     pub fn family_href(&self, link: &FamilyLink) -> String {
         let path = crate::util::encode_url_path(&self.recipe_path);
@@ -1194,6 +1318,9 @@ pub struct RecipeItem {
     pub is_directory: bool,
     pub count: Option<usize>,
     pub description: Option<String>,
+    /// The top folder it is in; `None` at the root of the collection.
+    pub category: Option<String>,
+    pub cuisine: Option<Cuisine>,
     pub tags: Vec<String>,
     /// Calorie entry from a `nutrition:` metadata list (e.g. `"258 kcal"`),
     /// shown as a compact badge next to the tags.
@@ -1220,6 +1347,21 @@ impl RecipeItem {
     /// Whether the card has a time, servings or difficulty line.
     pub fn has_facts(&self) -> bool {
         self.time.is_some() || self.servings.is_some() || self.difficulty.is_some()
+    }
+
+    /// The tint that stands for a missing picture: the one of its category.
+    pub fn tint(&self) -> u32 {
+        tint_of(self.category.as_deref().unwrap_or(&self.name))
+    }
+
+    /// `servings` as a phrase: "4 servings", but "2 loaves" as written.
+    pub fn servings_label(&self, tr: &Tr) -> Option<String> {
+        let servings = self.servings.as_deref()?;
+        Some(if servings.ends_with(|c: char| c.is_ascii_digit()) {
+            format!("{servings} {}", tr.t("recipe-servings-label"))
+        } else {
+            servings.to_string()
+        })
     }
 }
 
@@ -1876,7 +2018,9 @@ macro_rules! impl_into_response {
 #[cfg(feature = "server")]
 impl_into_response!(
     ErrorTemplate,
+    HomeTemplate,
     RecipesTemplate,
+    BrowseTemplate,
     SearchTemplate,
     TagsTemplate,
     TagTemplate,

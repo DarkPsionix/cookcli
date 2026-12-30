@@ -189,3 +189,12 @@ aria-increase-scale = زيادة المقدار
 aria-decrease-servings = تقليل الحصص
 aria-increase-servings = زيادة الحصص
 aria-close = إغلاق
+
+# Header and footer
+nav-home = الرئيسية
+nav-categories = الفئات
+nav-cuisines = البلدان والمناطق
+nav-tagline = دفتر الوصفات
+nav-search = بحث
+nav-main = التنقل الرئيسي
+footer-credit = وصفات منزلية · بواسطة Cooklang وCookCLI

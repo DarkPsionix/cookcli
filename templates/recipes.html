@@ -1,34 +1,34 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("nav-recipes") }} - Cook{% endblock %}
-
-{% block viewport_class %}split{% endblock %}
+{% block title %}{{ tr.t("nav-recipes") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block content %}
 <div>
-    {% if !breadcrumbs.is_empty() %}
-    <nav class="mb-4 breadcrumb">
-        <ol class="flex items-center space-x-2 text-sm text-muted">
-            <li><a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="hover:text-text">{{ tr.t("nav-recipes") }}</a></li>
-            {% for crumb in breadcrumbs %}
-            <li class="flex items-center">
-                <span class="mx-2 text-faint">/</span>
-                <a href="{{ prefix }}/directory/{{ crumb.path }}{% if static_mode %}.html{% endif %}" class="hover:text-text">{{ crumb.name }}</a>
-            </li>
-            {% endfor %}
-        </ol>
-    </nav>
-    {% endif %}
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">{{ tr.t("home-notebook") }} · <span id="catalogue-count" aria-live="polite" data-labels="{{ self.count_labels() }}">{{ tr.tn("recipes-count", count) }}</span></p>
+            <h1>{{ tr.t("recipes-title") }}</h1>
+        </div>
+        {#- Filtering needs the page's script: hidden until it runs. -#}
+        <div id="catalogue-field" class="field-search" hidden>
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.5-4.5M18 11a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="search" id="catalogue-search" autocomplete="off" placeholder="{{ tr.t("catalogue-search") }}" aria-label="{{ tr.t("catalogue-search") }}">
+        </div>
+    </div>
 
-    {#- One row: the title with its random pick, then sorting, Tags and the
-        New menu. Sorting stays hidden until recipe-sort.js finds two recipes. -#}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
-        <div class="flex items-center gap-2 min-w-0">
-            <h1 class="text-display font-bold text-text break-words min-w-0">
-                {{ current_name }}
-            </h1>
+    <div class="catalogue-bar">
+        {% if !categories.is_empty() %}
+        <div id="catalogue-chips" class="chips" role="group" aria-label="{{ tr.t("catalogue-filter") }}" hidden>
+            <button type="button" class="chip" data-category="" aria-pressed="true">{{ tr.t("catalogue-all") }}</button>
+            {% for category in categories %}
+            <button type="button" class="chip" data-category="{{ category.name }}" aria-pressed="false">{{ category.name }}</button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="listing-tools">
+            {% include "sort_controls.html" %}
             {% if let Some(random_url) = random_recipe_url %}
-            <a href="{{ random_url }}" id="random-recipe" class="icon-btn shrink-0" aria-label="{{ tr.t("random-recipe") }}" title="{{ tr.t("random-recipe") }}">
+            <a href="{{ random_url }}" id="random-recipe" class="btn btn-square" aria-label="{{ tr.t("random-recipe") }}" title="{{ tr.t("random-recipe") }}">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="4" y="4" width="16" height="16" rx="3" stroke-width="2"></rect>
                     <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"></circle>
@@ -39,126 +39,22 @@
                 </svg>
             </a>
             {% endif %}
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            {% include "sort_controls.html" %}
-            <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" id="all-tags" class="btn" aria-label="{{ tr.t("tags-title") }}">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12V4a1 1 0 011-1h8l9 9-9 9-9-9z"></path>
-                    <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                </svg>
-                {#- Only the icon on a phone, so the row fits on one line. -#}
-                <span class="hidden sm:inline" aria-hidden="true">{{ tr.t("tags-title") }}</span>
-            </a>
-            {% if !static_mode && viewer.can_edit_recipes() %}
-            {#- A disclosure of links, so it opens without a script; the page
-                script only closes it on Escape or a click elsewhere. -#}
-            <details id="new-picker" class="dropdown">
-                <summary class="btn btn-primary">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    {{ tr.t("action-new") }}
-                    <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </summary>
-                <div class="dropdown-panel">
-                    <a href="{{ new_recipe_url }}" id="new-recipe" class="menu-item">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3v5h5M9 13h6M9 17h4"></path>
-                        </svg>
-                        {{ tr.t("new-recipe") }}
-                    </a>
-                    <a href="{{ new_menu_url }}" id="new-menu" class="menu-item">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="4" y="5" width="16" height="15" rx="2" stroke-width="2"></rect>
-                            <path stroke-linecap="round" stroke-width="2" d="M8 3v4m8-4v4M4 10h16"></path>
-                        </svg>
-                        {{ tr.t("new-menu") }}
-                    </a>
-                    <a href="{{ new_plan_url }}" id="new-plan" class="menu-item">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="4" y="5" width="16" height="15" rx="2" stroke-width="2"></rect>
-                            <path stroke-linecap="round" stroke-width="2" d="M8 3v4m8-4v4M4 10h16M9.5 10v10M14.5 10v10M4 15h16"></path>
-                        </svg>
-                        {{ tr.t("new-plan") }}
-                    </a>
-                </div>
-            </details>
-            {% endif %}
+            <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" id="all-tags" class="btn">{{ tr.t("tags-title") }}</a>
+            {% if let Some(links) = new_links %}{% include "new_picker.html" %}{% endif %}
         </div>
     </div>
 
-    {% match todays_menu %}
-    {% when Some with (menu) %}
-    <div class="mb-8 card p-6 bg-sunk">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex-1">
-                <div class="flex items-center gap-3 mb-2">
-                    <h2 class="text-title font-bold text-text">{{ tr.t("todays-menu-title") }}</h2>
-                    <span class="text-sm text-faint">{{ menu.date_display }}</span>
-                </div>
-                <p class="text-sm text-muted">{{ tr.t("todays-menu-from") }}: {{ menu.menu_name }}</p>
-            </div>
-            <a href="{{ prefix }}/{% if static_mode %}menu{% else %}recipe{% endif %}/{{ menu.menu_path }}{% if static_mode %}.html{% endif %}" class="btn self-start sm:self-center">
-                {{ tr.t("todays-menu-view") }}
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                </svg>
-            </a>
-        </div>
-    </div>
-    {% when None %}
-    {% endmatch %}
-
-    {#- Where one is in the collection: the way up, then the folders of this one. -#}
-    <aside class="split-aside">
-        <nav class="split-aside-inner folder-nav" aria-label="{{ tr.t("recipes-folders") }}">
-            <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="folder-link"{% if breadcrumbs.is_empty() %} aria-current="page"{% endif %}>{{ tr.t("recipes-title") }}</a>
-            {% for crumb in breadcrumbs %}
-            <a href="{{ prefix }}/directory/{{ crumb.path }}{% if static_mode %}.html{% endif %}" class="folder-link"{% if loop.last %} aria-current="page"{% endif %}>{{ crumb.name }}</a>
-            {% endfor %}
-            {% for item in items %}
-            {% if item.is_directory %}
-            <a href="{{ prefix }}/directory/{{ item.path }}{% if static_mode %}.html{% endif %}" data-type="directory" data-name="{{ item.name }}" class="folder-link folder-child">
-                {#- `folder.jpg` in the folder, as a recipe shows its title picture. -#}
-                {% if let Some(img) = item.image_path %}
-                <img src="{{ img }}" alt="" loading="lazy">
-                {% endif %}
-                <span class="folder-name">{{ item.name }}</span>
-                {% if let Some(count) = item.count %}
-                <span class="folder-count"><span aria-hidden="true">{{ count }}</span><span class="sr-only">{{ tr.tn("recipes-count", count) }}</span></span>
-                {% endif %}
-            </a>
-            {% endif %}
-            {% endfor %}
-        </nav>
-    </aside>
-
-    <div id="recipes-grid" class="recipe-index split-rest">
+    <div id="recipes-grid" class="recipe-index">
         {% for item in items %}
-        {% if !item.is_directory %}
         {% include "recipe_card.html" %}
-        {% else if self.only_folders() %}
-        <a href="{{ prefix }}/directory/{{ item.path }}{% if static_mode %}.html{% endif %}" class="recipe-card folder-line">
-            <div class="recipe-card-main"><h2 class="recipe-card-title">{{ item.name }}</h2></div>
-            {% if let Some(count) = item.count %}
-            <div class="recipe-card-side"><p class="recipe-card-facts">{{ tr.tn("recipes-count", count) }}</p></div>
-            {% endif %}
-            {% if let Some(img) = item.image_path %}
-            <img src="{{ img }}" alt="" loading="lazy" class="recipe-card-picture">
-            {% endif %}
-        </a>
-        {% endif %}
         {% endfor %}
-
-        {% if items.is_empty() %}
-        <div class="text-faint text-center py-8">
-            {{ tr.t("recipes-empty") }}
-        </div>
-        {% endif %}
+    </div>
+    {% if items.is_empty() %}
+    <p class="listing-empty">{{ tr.t("recipes-empty") }}</p>
+    {% endif %}
+    <div id="catalogue-none" class="listing-empty" hidden>
+        <p class="listing-empty-title">{{ tr.t("search-no-results") }}</p>
+        <p>{{ tr.t("catalogue-none-hint") }}</p>
     </div>
 </div>
 {% endblock %}
@@ -166,4 +62,5 @@
 {% block scripts %}
 <script src="{{ prefix }}/static/js/recipe-sort.js"></script>
 <script src="{{ prefix }}/static/js/dropdown.js"></script>
+<script src="{{ prefix }}/static/js/catalogue.js"></script>
 {% endblock %}

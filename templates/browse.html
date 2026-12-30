@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{% if !current_name.is_empty() %}{{ current_name }} - {% endif %}{{ title }} - {{ crate::web::site::name() }}{% endblock %}
+
+{% block content %}
+{#- One category or one cuisine, beside the list of them all. -#}
+<div>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">{{ tr.t("home-notebook") }} · {{ eyebrow }}</p>
+            <p class="page-title">{{ title }}</p>
+        </div>
+    </div>
+
+    <div class="browse">
+        {% if !entries.is_empty() %}
+        <nav class="browse-nav" aria-label="{{ title }}">
+            <ol>
+                {% for entry in entries %}
+                <li>
+                    <a href="{{ entry.href }}" class="browse-link"{% if entry.current %} aria-current="page"{% endif %}>
+                        <span class="browse-number" aria-hidden="true">{{ "{:02}"|format(loop.index) }}</span>
+                        <span class="browse-text"><span class="browse-name">{{ entry.name }}</span>{% if !entry.sub.is_empty() %}<span class="browse-sub">{{ entry.sub }}</span>{% endif %}</span>
+                        <span class="browse-count"><span aria-hidden="true">{{ entry.count }}</span><span class="sr-only">{{ tr.tn("recipes-count", entry.count) }}</span></span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ol>
+        </nav>
+        {% endif %}
+
+        <section class="browse-main">
+            {% if current_name.is_empty() %}
+            <h1 class="sr-only">{{ title }}</h1>
+            <p class="listing-empty">{% if active == "cuisines" %}{{ tr.t("cuisines-empty") }}{% else %}{{ tr.t("categories-empty") }}{% endif %}</p>
+            {% else %}
+            {% if breadcrumbs.len() > 1 %}
+            <nav class="breadcrumb">
+                <ol>
+                    {% for crumb in breadcrumbs %}
+                    <li>{% if loop.last %}<span class="crumb-current">{{ crumb.name }}</span>{% else %}<a href="{{ prefix }}/directory/{{ crumb.path }}{% if static_mode %}.html{% endif %}">{{ crumb.name }}</a>{% endif %}</li>
+                    {% endfor %}
+                </ol>
+            </nav>
+            {% endif %}
+            <div class="browse-head">
+                <div class="min-w-0">
+                    <h1>{{ current_name }}</h1>
+                    {% if !detail.is_empty() %}<p class="browse-detail">{{ detail }}</p>{% endif %}
+                </div>
+                <p class="browse-total">{{ tr.tn("recipes-count", count) }}</p>
+            </div>
+            <div class="listing-tools">
+                {% include "sort_controls.html" %}
+                {% if let Some(random_url) = random_recipe_url %}
+                <a href="{{ random_url }}" id="random-recipe" class="btn btn-square" aria-label="{{ tr.t("random-recipe") }}" title="{{ tr.t("random-recipe") }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="3" stroke-width="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                        <circle cx="15.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                        <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"></circle>
+                        <circle cx="8.5" cy="15.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                        <circle cx="15.5" cy="15.5" r="1.25" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                </a>
+                {% endif %}
+                {% if let Some(links) = new_links %}{% include "new_picker.html" %}{% endif %}
+            </div>
+
+            {% if !folders.is_empty() %}
+            <nav class="pills" aria-label="{{ tr.t("recipes-folders") }}">
+                {% for folder in folders %}
+                <a href="{{ prefix }}/directory/{{ folder.path }}{% if static_mode %}.html{% endif %}" class="pill" data-type="directory" data-name="{{ folder.name }}">
+                    {#- `folder.jpg` in the folder, as a recipe shows its title picture. -#}
+                    {% if let Some(img) = folder.image_path %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}
+                    {{ folder.name }}
+                    {% if let Some(n) = folder.count %}<span class="pill-count" aria-hidden="true">{{ n }}</span><span class="sr-only">{{ tr.tn("recipes-count", n) }}</span>{% endif %}
+                </a>
+                {% endfor %}
+            </nav>
+            {% endif %}
+
+            <div id="recipes-grid" class="recipe-index">
+                {% for item in items %}
+                {% include "recipe_card.html" %}
+                {% endfor %}
+            </div>
+            {% if items.is_empty() && folders.is_empty() %}
+            <p class="listing-empty">{{ tr.t("recipes-empty") }}</p>
+            {% endif %}
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ prefix }}/static/js/recipe-sort.js"></script>
+<script src="{{ prefix }}/static/js/dropdown.js"></script>
+{% endblock %}

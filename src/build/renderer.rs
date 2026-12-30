@@ -1,8 +1,8 @@
 use crate::build::links::relative_prefix;
 use crate::build::writer::write_html;
+use crate::web::browse::{self, ListingInput};
 use crate::web::builders::{
-    build_family_page, build_recipe_template, build_recipes_template, RecipeBuildInput,
-    RecipeBuildOutput, RecipesBuildInput,
+    build_family_page, build_recipe_template, RecipeBuildInput, RecipeBuildOutput,
 };
 use crate::web::language::FeatureFlags;
 use crate::web::tags::{build_tag_template, build_tags_template, group_by_tag, TagsBuildInput};
@@ -11,30 +11,50 @@ use askama::Template;
 use camino::{Utf8Path, Utf8PathBuf};
 use unic_langid::LanguageIdentifier;
 
-/// Render the root index page (recipes listing).
-pub fn render_index(
+/// Render the pages that list the whole collection: `index.html`, `recipes.html`,
+/// `categories.html`, `cuisines.html` and one `cuisine/<slug>.html` per cuisine. Returns the
+/// paths of all but the index.
+pub fn render_listings(
     source: &Utf8Path,
     output: &Utf8Path,
     base_url: Option<&str>,
     repo_url: Option<&str>,
     lang: &LanguageIdentifier,
     features: FeatureFlags,
-) -> Result<()> {
-    let relpath = Utf8PathBuf::from("index.html");
-    let prefix = compute_prefix(base_url, &relpath);
-    let template = build_recipes_template(RecipesBuildInput {
-        base_path: source,
-        url_prefix: &prefix,
-        sub_path: None,
-        lang: lang.clone(),
-        static_mode: true,
-        repo_url: repo_url.map(String::from),
-        features,
-        viewer: Default::default(),
-        exclude: Some(output),
-    })?;
-    let html = template.render()?;
-    write_html(output, &relpath, &html)
+) -> Result<Vec<String>> {
+    let input = |prefix| listing_input(source, output, prefix, repo_url, lang, features);
+    // They all sit at the root, so one prefix serves the four.
+    let prefix = compute_prefix(base_url, Utf8Path::new("index.html"));
+    let mut written = Vec::new();
+    for (page, html) in [
+        ("index.html", browse::build_home(input(&prefix))?.render()?),
+        (
+            "recipes.html",
+            browse::build_catalogue(input(&prefix))?.render()?,
+        ),
+        (
+            "categories.html",
+            browse::build_directory(input(&prefix), None)?.render()?,
+        ),
+        (
+            "cuisines.html",
+            browse::build_cuisine(input(&prefix), None)?.render()?,
+        ),
+    ] {
+        write_html(output, Utf8Path::new(page), &html)?;
+        written.push(page.to_string());
+    }
+    written.remove(0);
+
+    // A slug holds no `/`, so every cuisine page sits one folder down.
+    let prefix = compute_prefix(base_url, Utf8Path::new("cuisine/index.html"));
+    for slug in browse::cuisine_slugs(&input(&prefix))? {
+        let page = format!("cuisine/{slug}.html");
+        let html = browse::build_cuisine(input(&prefix), Some(&slug))?.render()?;
+        write_html(output, Utf8Path::new(&page), &html)?;
+        written.push(page);
+    }
+    Ok(written)
 }
 
 /// Render one directory listing page.
@@ -50,19 +70,29 @@ pub fn render_directory(
 ) -> Result<()> {
     let relpath = Utf8PathBuf::from(format!("directory/{sub_path}.html"));
     let prefix = compute_prefix(base_url, &relpath);
-    let template = build_recipes_template(RecipesBuildInput {
+    let input = listing_input(source, output, &prefix, repo_url, lang, features);
+    let html = browse::build_directory(input, Some(sub_path))?.render()?;
+    write_html(output, &relpath, &html)
+}
+
+fn listing_input<'a>(
+    source: &'a Utf8Path,
+    output: &'a Utf8Path,
+    url_prefix: &'a str,
+    repo_url: Option<&str>,
+    lang: &LanguageIdentifier,
+    features: FeatureFlags,
+) -> ListingInput<'a> {
+    ListingInput {
         base_path: source,
-        url_prefix: &prefix,
-        sub_path: Some(sub_path),
+        url_prefix,
         lang: lang.clone(),
         static_mode: true,
         repo_url: repo_url.map(String::from),
         features,
         viewer: Default::default(),
         exclude: Some(output),
-    })?;
-    let html = template.render()?;
-    write_html(output, &relpath, &html)
+    }
 }
 
 /// Render `tags.html` and one `tag/<slug>.html` per tag of `tree`, which is

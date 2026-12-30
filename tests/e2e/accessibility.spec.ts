@@ -53,6 +53,17 @@ test.describe('Accessibility', () => {
     expect(results.violations).toEqual([]);
   });
 
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the listings have no accessibility violations in ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const path of ['/', '/recipes', '/categories', '/cuisines', '/search?q=rice', '/recipe/Risotto']) {
+        await helpers.navigateTo(path);
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        expect(results.violations, path).toEqual([]);
+      }
+    });
+  }
+
   test('should have no accessibility violations on preferences', async ({ page }) => {
     // Fixed - Changed .text-orange-600 to .text-orange-700 on .bg-gray-50 backgrounds
     // Orange-700 (#c2410c) provides 4.5:1+ contrast ratio on gray-50 backgrounds

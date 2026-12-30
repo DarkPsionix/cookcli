@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}{{ tr.t("nav-preferences") }} - Cook{% endblock %}
+{% block title %}{{ tr.t("nav-preferences") }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block viewport_class %}split{% endblock %}
 
 {% block content %}
 <div>
-    <h1 class="text-display font-bold text-text mb-6">{{ tr.t("pref-title") }}</h1>
+    <h1 class="mb-6">{{ tr.t("pref-title") }}</h1>
 
     <aside class="split-aside max-lg:hidden">
         <nav class="split-aside-inner folder-nav" aria-label="{{ tr.t("pref-title") }}">
@@ -175,14 +175,14 @@
                     <span class="font-medium">{{ tr.t("pref-aisle-path") }}:</span>
                     <span class="text-muted ml-2 wrap-anywhere">{{ aisle_path }}</span>
                     {% if !viewer.recipes_only() %}
-                    <a href="{{ prefix }}/aisles" class="ml-2 text-accent-text hover:underline">{{ tr.t("aisles-manage") }} →</a>
+                    <a href="{{ prefix }}/aisles" class="ml-2 text-accent-text underline underline-offset-4">{{ tr.t("aisles-manage") }} →</a>
                     {% endif %}
                 </div>
                 <div>
                     <span class="font-medium">{{ tr.t("pref-pantry-path") }}:</span>
                     <span class="text-muted ml-2 wrap-anywhere">{{ pantry_path }}</span>
                     {% if !viewer.recipes_only() %}
-                    <a href="{{ prefix }}/pantry" class="ml-2 text-accent-text hover:underline">{{ tr.t("pantry-manage") }} →</a>
+                    <a href="{{ prefix }}/pantry" class="ml-2 text-accent-text underline underline-offset-4">{{ tr.t("pantry-manage") }} →</a>
                     {% endif %}
                 </div>
             </div>
@@ -218,7 +218,7 @@
                 {% if !static_mode %}
                 <div>
                     <a href="{{ prefix }}/api-docs"
-                       class="text-accent-text hover:underline font-medium">
+                       class="text-accent-text underline underline-offset-4 font-medium">
                         Server API
                     </a>
                     <span class="text-muted ml-2">- HTTP endpoints for building integrations</span>
@@ -226,28 +226,28 @@
                 {% endif %}
                 <div>
                     <a href="https://cooklang.org/cli/" target="_blank" rel="noopener noreferrer"
-                       class="text-accent-text hover:underline font-medium">
+                       class="text-accent-text underline underline-offset-4 font-medium">
                         CLI Documentation
                     </a>
                     <span class="text-muted ml-2">- Learn about all CLI commands and features</span>
                 </div>
                 <div>
                     <a href="https://cooklang.org/docs/spec/" target="_blank" rel="noopener noreferrer"
-                       class="text-accent-text hover:underline font-medium">
+                       class="text-accent-text underline underline-offset-4 font-medium">
                         Cooklang Specification
                     </a>
                     <span class="text-muted ml-2">- Recipe markup language syntax guide</span>
                 </div>
                 <div>
                     <a href="https://cooklang.org/docs/getting-started/" target="_blank" rel="noopener noreferrer"
-                       class="text-accent-text hover:underline font-medium">
+                       class="text-accent-text underline underline-offset-4 font-medium">
                         Getting Started
                     </a>
                     <span class="text-muted ml-2">- Introduction to Cooklang basics</span>
                 </div>
                 <div>
                     <a href="https://github.com/cooklang/CookCLI" target="_blank" rel="noopener noreferrer"
-                       class="text-accent-text hover:underline font-medium">
+                       class="text-accent-text underline underline-offset-4 font-medium">
                         GitHub Repository
                     </a>
                     <span class="text-muted ml-2">- Source code and issue tracker</span>

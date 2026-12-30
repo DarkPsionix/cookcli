@@ -61,7 +61,7 @@ test.describe('Performance', () => {
   test('should search without significant lag', async ({ page }) => {
     await helpers.navigateTo('/');
 
-    const searchInput = page.getByPlaceholder('Search recipes...');
+    const searchInput = await helpers.openSearch();
     await searchInput.fill('test');
 
     const startTime = Date.now();
@@ -131,7 +131,7 @@ test.describe('Performance', () => {
   });
 
   test('should have optimized images', async ({ page }) => {
-    await helpers.navigateTo('/');
+    await helpers.navigateTo('/recipes');
 
     // Check all images
     const images = page.locator('img');

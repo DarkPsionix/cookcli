@@ -28,6 +28,7 @@ cook build web [OPTIONS] [OUTPUT_DIR]
 | `--sitemap <URL>` | Full base URL of the deployed site (e.g. `https://recipes.example.com`). When set, writes a `sitemap.xml` at the output root listing every page with absolute URLs. |
 | `--feed[=<URL>]` | Writes `atom.xml`, `rss.xml` and `feed.json` web feeds at the output root with one item per recipe and menu. `--feed` alone reuses the `--sitemap` URL; `--feed=<URL>` (with `=`) sets the site URL explicitly. See [Web feeds](#web-feeds). |
 | `--repo-url <URL>` | URL of the recipe repository. When set, the footer's "Built with CookCLI" line gains a "View source" link pointing here. |
+| `--site-name <NAME>` | Name of the site, in the header, the footer and the tab titles. Defaults to `COOK_SITE_NAME`, then `Cook`. |
 | `--compress` | Also write gzip-compressed copies (`.gz`) of generated text assets for hosts that serve precompressed files (e.g. GitLab Pages). Images are skipped. |
 
 ## Examples
@@ -101,8 +102,10 @@ Note that only the UI chrome (navigation, headings, labels) is translated — yo
 
 | Output | Contents |
 |--------|----------|
-| `index.html` | Root recipe listing |
-| `directory/<path>.html` | One listing page per subdirectory |
+| `index.html` | Front page: recipe of the day, latest recipes, categories and cuisines |
+| `recipes.html` | Every recipe and menu, with filters |
+| `categories.html`, `directory/<path>.html` | The categories (top-level folders), and one page per folder |
+| `cuisines.html`, `cuisine/<cuisine>.html` | The cuisines, and one page per value of the `cuisine` metadata |
 | `tags.html` | Every tag of the collection, with how many recipes carry it |
 | `tag/<tag>.html` | One page per tag, listing every recipe and menu that carries it, whatever its folder |
 | `recipe/<path>.html` | One page per `.cook` recipe (URL uses the file stem, not the title metadata) |

@@ -25,7 +25,7 @@ test.describe('Tag pages', () => {
   });
 
   test('the listing links the index of every tag', async ({ page }) => {
-    await helpers.navigateTo('/');
+    await helpers.navigateTo('/recipes');
     await page.locator('#all-tags').click();
 
     await expect(page).toHaveURL(/\/tags$/);

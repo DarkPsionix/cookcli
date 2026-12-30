@@ -389,6 +389,10 @@ nutrition-help-vitamin-k-source = NHS, Vitamin K (2020)
 
 # Cooking mode note card
 recipe-cooking-note = Anteckning
+recipe-cooking-done = Smaklig måltid!
+recipe-cooking-close = Stäng matlagningsläget
+recipe-cooking-previous = Föregående
+recipe-cooking-next = Nästa
 
 # Tag pages
 tags-title = Taggar

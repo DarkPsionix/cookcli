@@ -93,6 +93,10 @@ random-recipe = Náhodný recept
 
 # Cooking mode note card
 recipe-cooking-note = Poznámka
+recipe-cooking-done = Dobrou chuť!
+recipe-cooking-close = Zavřít režim vaření
+recipe-cooking-previous = Předchozí
+recipe-cooking-next = Další
 
 # Tag pages
 tags-title = Štítky

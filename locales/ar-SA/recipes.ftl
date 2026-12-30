@@ -99,6 +99,10 @@ random-recipe = وصفة عشوائية
 
 # Cooking mode note card
 recipe-cooking-note = ملاحظة
+recipe-cooking-done = بالهناء والشفاء!
+recipe-cooking-close = إغلاق وضع الطهي
+recipe-cooking-previous = السابق
+recipe-cooking-next = التالي
 
 # Tag pages
 tags-title = الوسوم

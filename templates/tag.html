@@ -2,6 +2,8 @@
 
 {% block title %}#{{ name }} - Cook{% endblock %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <div>
     <nav class="mb-4">
@@ -53,10 +55,17 @@
         </div>
     </div>
 
+    <aside class="split-aside{% if count <= 1 || related.is_empty() %} max-lg:hidden{% endif %}">
+        <div class="split-aside-inner folder-nav">
+            <nav class="folder-group max-lg:hidden" aria-label="{{ tr.t("nav-recipes") }}">
+                <a href="{{ prefix }}/{% if static_mode %}index.html{% endif %}" class="folder-link">{{ tr.t("recipes-title") }}</a>
+                <a href="{{ prefix }}/tags{% if static_mode %}.html{% endif %}" class="folder-link">{{ tr.t("tags-title") }}</a>
+                <a href="{{ prefix }}/tag/{{ slug|urlencode }}{% if static_mode %}.html{% endif %}" class="folder-link" aria-current="page"><span class="folder-name">#{{ name }}</span></a>
+            </nav>
     {% if count > 1 && !related.is_empty() %}
     {#- Narrowing down needs the page's script: hidden until it runs. -#}
-    <div id="tag-refine" class="hidden flex-wrap items-center gap-2 mb-6" role="group" aria-label="{{ tr.t("tag-refine") }}">
-        <span class="text-sm text-muted mr-1">{{ tr.t("tag-refine") }}</span>
+    <div id="tag-refine" class="hidden folder-group" role="group" aria-label="{{ tr.t("tag-refine") }}">
+        <h2 class="folder-heading">{{ tr.t("tag-refine") }}</h2>
         {% for tag in related %}
         <button type="button" class="facet-chip" data-tag="{{ tag.slug }}" aria-pressed="false">
             <span>#{{ tag.name }}</span>
@@ -64,11 +73,13 @@
         </button>
         {% endfor %}
         <button type="button" id="refine-more" class="facet-chip hidden" title="{{ tr.t("tag-refine-all") }}" aria-label="{{ tr.t("tag-refine-all") }}"></button>
-        <button type="button" id="refine-clear" class="btn btn-sm hidden">{{ tr.t("action-clear") }}</button>
+        <button type="button" id="refine-clear" class="basket-action self-start hidden">{{ tr.t("action-clear") }}</button>
     </div>
     {% endif %}
+        </div>
+    </aside>
 
-    <div id="recipes-grid" class="recipe-index" data-tag="{{ slug }}">
+    <div id="recipes-grid" class="recipe-index split-rest" data-tag="{{ slug }}">
         {% for item in items %}
         {% include "recipe_card.html" %}
         {% endfor %}

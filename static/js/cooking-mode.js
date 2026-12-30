@@ -217,12 +217,21 @@
         }
         else if (card.type === 'done') {
             div.classList.add('cooking-card-done');
-            div.innerHTML = '<h2>Bon Appetit!</h2>' +
-                '<button class="cooking-done-close-btn">Close</button>';
+            div.innerHTML = '<h2>' + escapeHTML(state.doneLabel) + '</h2>' +
+                '<button type="button" class="cooking-done-close-btn">' + escapeHTML(state.closeLabel) + '</button>';
             div.querySelector('.cooking-done-close-btn').addEventListener('click', closeCookingMode);
         }
 
         return div;
+    }
+
+    function moveButton(className, label, step) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cooking-move-btn ' + className;
+        button.textContent = label;
+        button.addEventListener('click', function() { navigateTo(state.currentIndex + step); });
+        return button;
     }
 
     function renderOverlay(data, cards) {
@@ -269,7 +278,7 @@
 
         const closeBtn = document.createElement('button');
         closeBtn.className = 'cooking-close-btn';
-        closeBtn.setAttribute('aria-label', 'Close cooking mode');
+        closeBtn.setAttribute('aria-label', state.closeLabel);
         closeBtn.innerHTML = '&times;';
         closeBtn.addEventListener('click', closeCookingMode);
 
@@ -311,9 +320,23 @@
         progress.className = 'cooking-progress';
         progress.innerHTML = '<div class="cooking-progress-bar" id="cooking-progress-bar"></div>';
 
+        // Previous, where one is, next: large enough for a knuckle.
+        const footer = document.createElement('div');
+        footer.className = 'cooking-footer';
+        const position = document.createElement('span');
+        position.className = 'cooking-position';
+        position.id = 'cooking-position';
+        position.setAttribute('aria-hidden', 'true');
+        footer.append(
+            moveButton('cooking-prev-btn', state.previousLabel, -1),
+            position,
+            moveButton('cooking-next-btn', state.nextLabel, 1)
+        );
+
         overlay.appendChild(header);
-        overlay.appendChild(carousel);
         overlay.appendChild(progress);
+        overlay.appendChild(carousel);
+        overlay.appendChild(footer);
 
         // Cache card element references
         state.cardEls = Array.from(container.querySelectorAll('.cooking-card'));
@@ -363,6 +386,18 @@
             progressBar.style.width = pct + '%';
         }
 
+        const position = document.getElementById('cooking-position');
+        if (position) position.textContent = (state.currentIndex + 1) + ' / ' + state.cards.length;
+        // `aria-disabled`, not `disabled`: the button keeps the focus when the
+        // last card is reached.
+        for (const [selector, atEnd] of [
+            ['.cooking-prev-btn', state.currentIndex === 0],
+            ['.cooking-next-btn', state.currentIndex === state.cards.length - 1]
+        ]) {
+            const button = document.querySelector(selector);
+            if (button) button.setAttribute('aria-disabled', String(atEnd));
+        }
+
         // Update section pills
         const currentCard = state.cards[state.currentIndex];
         if (currentCard) {
@@ -392,7 +427,7 @@
         } else if (currentCard.type === 'note') {
             message = state.noteLabel + (currentCard.sectionName ? ': ' + currentCard.sectionName : '');
         } else if (currentCard.type === 'done') {
-            message = 'Recipe complete. Bon Appetit!';
+            message = state.doneLabel;
         }
 
         statusEl.textContent = message;
@@ -606,6 +641,10 @@
         state.optionalLabel = data.optionalLabel || '(optional)';
         state.noteOptionalLabel = data.noteOptionalLabel || '({note}, optional)';
         state.noteLabel = data.noteLabel || 'Note';
+        state.doneLabel = data.doneLabel || 'Bon Appetit!';
+        state.closeLabel = data.closeLabel || 'Close cooking mode';
+        state.previousLabel = data.previousLabel || 'Previous';
+        state.nextLabel = data.nextLabel || 'Next';
         state.cards = buildCards(data, stepHTMLs);
         if (state.cards.length === 0) return;
 

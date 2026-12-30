@@ -205,6 +205,24 @@ test.describe('Cooking Mode', () => {
     await expect(page.locator('.cooking-card.current')).toHaveClass(/cooking-card-step/);
   });
 
+  test('should move with the Previous and Next buttons', async ({ page }) => {
+    await page.locator('#start-cooking-btn').click();
+    const previous = page.getByRole('button', { name: 'Previous', exact: true });
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+    const total = await page.locator('.cooking-card').count();
+
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await next.click();
+    await expect(page.locator('#cooking-position')).toHaveText(`2 / ${total}`);
+    await expect(page.locator('.cooking-card.current')).toHaveClass(/cooking-card-step/);
+    await previous.click();
+    await expect(page.locator('#cooking-position')).toHaveText(`1 / ${total}`);
+
+    for (let i = 1; i < total; i++) await next.click();
+    await expect(page.locator('.cooking-card.current')).toHaveClass(/cooking-card-done/);
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+  });
+
   test('should show progress bar', async ({ page }) => {
     await page.locator('#start-cooking-btn').click();
     await expect(page.locator('#cooking-overlay')).toBeVisible();

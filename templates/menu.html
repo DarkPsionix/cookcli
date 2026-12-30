@@ -43,30 +43,29 @@
 {# A section of the menu as a card: its name, then its lines, a line that is
    only `Name:` being a meal heading. #}
 {% macro section_card(section) %}
-<div class="menu-section card overflow-hidden">
+<div class="menu-section">
     {% match section.name %}
     {% when Some with (section_name) %}
-    <div class="menu-section-header bg-sunk border-b border-line px-6 py-3">
-        <h2 class="text-title font-semibold text-text">{{ section_name }}</h2>
+    <div class="menu-section-header">
+        <h2 class="aisle-name">{{ section_name }}</h2>
     </div>
     {% when None %}
     {% endmatch %}
 
-    <div class="menu-section-body p-6 space-y-2">
+    <div class="menu-section-body">
         {% for line in section.lines %}
         {% match crate::web::templates::meal_header(line) %}
         {% when Some with (header) %}
         <!-- Meal type header -->
-        <h3 class="text-title font-semibold text-text mt-2 mb-1">{{ header }}</h3>
+        <h3 class="menu-meal">{{ header }}</h3>
         {% when None %}
         {% match crate::web::templates::menu_note(line) %}
         {% when Some with (note) %}
         <div class="recipe-note">
-            <span>📝</span>
             <p class="m-0" style="white-space: pre-line">{{ note|link_urls|safe }}</p>
         </div>
         {% when None %}
-        <div class="pl-6 flex flex-wrap items-baseline gap-x-2">
+        <div class="menu-line">
             {% for item in line %}{% call menu_item(item, false) %}{% endfor %}
         </div>
         {% endmatch %}
@@ -77,6 +76,8 @@
 {% endmacro %}
 
 {% block title %}{{ name }} - Cook{% endblock %}
+
+{% block viewport_class %}{% if plan.is_some() %}viewport-wide{% endif %}{% endblock %}
 
 {% block content %}
 <div id="menu-content">
@@ -97,75 +98,12 @@
     </nav>
 
     <div class="mb-4">
-        <!-- Menu image if available -->
-        {% match image_path %}
-        {% when Some with (img) %}
-        <div class="mb-4 max-w-4xl mx-auto print:hidden">
-            <div class="overflow-hidden card bg-sunk">
-                <img src="{{ img }}" alt="{{ name }}" class="w-full h-auto max-h-[500px] object-contain mx-auto">
-            </div>
-        </div>
-        {% when None %}
-        {% endmatch %}
-
         <!-- Title bar with scale and shopping list button -->
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 print:mb-1">
-            <div class="flex items-center gap-3">
+        <div class="mb-3 print:mb-1">
+            <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-display font-bold text-text print:text-2xl">{{ name }}</h1>
                 <span class="tag print:hidden">{% if plan.is_some() %}{{ tr.t("recipe-type-plan") }}{% else %}{{ tr.t("recipe-type-menu") }}{% endif %}</span>
             </div>
-            {% if !static_mode %}
-            <div class="flex flex-wrap items-center gap-2 lg:gap-3 print:hidden">
-                <div class="flex items-center">
-                    {% match servings %}
-                    {% when Some with (servings) %}
-                    {# The menu declares servings: count servings, as the recipe
-                       page does. #}
-                    <label for="servings" class="text-sm font-medium text-muted mr-2">{{ tr.t("label-servings") }}:</label>
-                    <div class="stepper">
-                        <button type="button" aria-label="{{ tr.t("aria-decrease-servings") }}" onclick="adjustScale(-0.5)">&minus;</button>
-                        <input type="number"
-                               id="servings"
-                               value="{{ servings.chosen }}"
-                               min="{% if servings.chosen < 0.5 %}{{ servings.chosen }}{% else %}0.5{% endif %}"
-                               step="any"
-                               data-base-servings="{{ servings.base }}"
-                               onchange="goToScale(this.value)">
-                        <button type="button" aria-label="{{ tr.t("aria-increase-servings") }}" onclick="adjustScale(0.5)">+</button>
-                    </div>
-                    {% when None %}
-                    <label for="scale" class="text-sm font-medium text-muted mr-2">{{ tr.t("recipe-scale-label") }}:</label>
-                    <div class="stepper">
-                        <button type="button" aria-label="{{ tr.t("aria-decrease-scale") }}" onclick="adjustScale(-0.5)">&minus;</button>
-                        <input type="number"
-                               id="scale"
-                               value="{{ scale }}"
-                               min="0.5"
-                               max="200"
-                               step="0.5"
-                               onchange="goToScale(this.value)">
-                        <button type="button" aria-label="{{ tr.t("aria-increase-scale") }}" onclick="adjustScale(0.5)">+</button>
-                    </div>
-                    {% endmatch %}
-                </div>
-                {% if viewer.can_edit_recipes() %}
-                <a href="{{ prefix }}/edit/{{ recipe_path }}" class="btn" title="{{ tr.t("action-edit") }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                    </svg>
-                    <span>{{ tr.t("action-edit") }}</span>
-                </a>
-                {% endif %}
-                {% if viewer.can_edit_lists() %}
-                <button onclick="addToShoppingList(event, {{ recipe_path|json }})" class="btn btn-primary" title="{{ tr.t("recipe-add-all-to-shopping") }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                    <span>{{ tr.t("recipe-add-all-to-shopping") }}</span>
-                </button>
-                {% endif %}
-            </div>
-            {% endif %}
         </div>
 
         <!-- Menu info section -->
@@ -183,7 +121,7 @@
             {% endmatch %}
 
             <!-- Metadata row -->
-            <div id="metadata-container" class="flex flex-wrap gap-3">
+            <div id="metadata-container" class="recipe-facts">
                 {% match metadata.servings %}
                 {% when Some with (servings) %}
                 <span class="metadata-pill metadata-servings">{{ servings }} {{ tr.t("recipe-servings-label") }}</span>
@@ -235,7 +173,7 @@
 
             {% when None %}
             {% if scale != 1.0 %}
-            <div id="metadata-container" class="flex flex-wrap gap-3">
+            <div id="metadata-container" class="recipe-facts">
                 <a href="{{ prefix }}/recipe/{{ recipe_path }}"
                    class="metadata-pill metadata-original metadata-original-scale"
                    title="{{ tr.t("recipe-scaled-from-original-hint") }}">{{ tr.tf("recipe-scaled-from-original", scale) }}</a>
@@ -243,6 +181,63 @@
             {% endif %}
             {% endmatch %}
         </div>
+
+        {% if let Some(img) = image_path %}
+        <img src="{{ img }}" alt="{{ name }}" class="recipe-picture mt-5 print:hidden">
+        {% endif %}
+
+        {% if !static_mode %}
+        <div class="page-band print:hidden">
+            <div class="flex items-center">
+                {% match servings %}
+                {% when Some with (servings) %}
+                {# The menu declares servings: count servings, as the recipe
+                   page does. #}
+                <label for="servings" class="font-medium me-3">{{ tr.t("label-servings") }}:</label>
+                <div class="stepper">
+                    <button type="button" aria-label="{{ tr.t("aria-decrease-servings") }}" onclick="adjustScale(-0.5)">&minus;</button>
+                    <input type="number"
+                           id="servings"
+                           value="{{ servings.chosen }}"
+                           min="{% if servings.chosen < 0.5 %}{{ servings.chosen }}{% else %}0.5{% endif %}"
+                           step="any"
+                           data-base-servings="{{ servings.base }}"
+                           onchange="goToScale(this.value)">
+                    <button type="button" aria-label="{{ tr.t("aria-increase-servings") }}" onclick="adjustScale(0.5)">+</button>
+                </div>
+                {% when None %}
+                <label for="scale" class="font-medium me-3">{{ tr.t("recipe-scale-label") }}:</label>
+                <div class="stepper">
+                    <button type="button" aria-label="{{ tr.t("aria-decrease-scale") }}" onclick="adjustScale(-0.5)">&minus;</button>
+                    <input type="number"
+                           id="scale"
+                           value="{{ scale }}"
+                           min="0.5"
+                           max="200"
+                           step="0.5"
+                           onchange="goToScale(this.value)">
+                    <button type="button" aria-label="{{ tr.t("aria-increase-scale") }}" onclick="adjustScale(0.5)">+</button>
+                </div>
+                {% endmatch %}
+            </div>
+            {% if viewer.can_edit_recipes() %}
+            <a href="{{ prefix }}/edit/{{ recipe_path }}" class="btn" title="{{ tr.t("action-edit") }}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span>{{ tr.t("action-edit") }}</span>
+            </a>
+            {% endif %}
+            {% if viewer.can_edit_lists() %}
+            <button onclick="addToShoppingList(event, {{ recipe_path|json }})" class="btn btn-primary" title="{{ tr.t("recipe-add-all-to-shopping") }}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <span>{{ tr.t("recipe-add-all-to-shopping") }}</span>
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 
     {% match plan %}
@@ -251,8 +246,8 @@
     <div id="plan">
         {% if !static_mode && viewer.can_edit_lists() %}
         <!-- Some days to the shopping list: tick the days, then add them. -->
-        <div id="plan-pick" class="flex flex-wrap items-center gap-2 mb-4 print:hidden" role="group" aria-label="{{ tr.t("plan-pick-label") }}">
-            <span class="text-sm font-medium text-muted">{{ tr.t("plan-pick-label") }}:</span>
+        <div id="plan-pick" class="page-band page-band-more mb-8 print:hidden" role="group" aria-label="{{ tr.t("plan-pick-label") }}">
+            <span class="font-medium me-1">{{ tr.t("plan-pick-label") }}:</span>
             <button type="button" class="btn btn-sm" data-plan-pick="all">{{ tr.t("plan-pick-all") }}</button>
             <button type="button" class="btn btn-sm" data-plan-pick="week">{{ tr.t("plan-pick-week") }}</button>
             <button type="button" class="btn btn-sm" data-plan-pick="none">{{ tr.t("plan-pick-none") }}</button>
@@ -265,21 +260,21 @@
             </button>
         </div>
         {% endif %}
-        <div class="hidden xl:grid grid-cols-7 gap-2 mb-2" aria-hidden="true">
+        <div class="hidden xl:grid grid-cols-7 gap-4 mb-2" aria-hidden="true">
             {% for weekday in plan.weekdays %}
-            <div class="px-3 text-sm font-medium text-muted">{{ weekday }}</div>
+            <div class="text-sm font-medium text-muted">{{ weekday }}</div>
             {% endfor %}
         </div>
-        <ol class="grid grid-cols-1 xl:grid-cols-7 gap-2">
+        <ol class="grid grid-cols-1 xl:grid-cols-7 gap-x-4 gap-y-8">
             {% for week in plan.weeks %}
             {% for cell in week %}
             {% match cell %}
             {% when Some with (day) %}
-            <li class="plan-day card p-3" data-date="{{ day.date }}">
-                <h2 class="text-sm font-semibold text-text">{% if !static_mode && viewer.can_edit_lists() %}<label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="plan-day-pick w-4 h-4 accent-[var(--accent)] print:hidden" value="{{ day.date }}"><time datetime="{{ day.date }}">{{ day.label }}</time></label>{% else %}<time datetime="{{ day.date }}">{{ day.label }}</time>{% endif %}</h2>
+            <li class="plan-day" data-date="{{ day.date }}">
+                <h2 class="plan-day-name">{% if !static_mode && viewer.can_edit_lists() %}<label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="plan-day-pick w-4 h-4 accent-[var(--accent)] print:hidden" value="{{ day.date }}"><time datetime="{{ day.date }}">{{ day.label }}</time></label>{% else %}<time datetime="{{ day.date }}">{{ day.label }}</time>{% endif %}</h2>
                 {% for meal in day.meals %}
                 {% let meal_index = loop.index0 %}
-                <div class="plan-meal mt-2"{% if let Some(meal_name) = meal.name %} data-meal="{{ meal_name }}"{% endif %}>
+                <div class="plan-meal mt-3"{% if let Some(meal_name) = meal.name %} data-meal="{{ meal_name }}"{% endif %}>
                     <div class="flex items-center justify-between gap-1">
                     {% if let Some(meal_name) = meal.name %}
                     <h3 class="text-xs font-medium text-muted">{{ meal_name }}{% if let Some(time) = meal.time %} · {{ time }}{% endif %}</h3>
@@ -298,8 +293,7 @@
                     {% match crate::web::templates::menu_note(line) %}
                     {% when Some with (note) %}
                     <div class="recipe-note text-sm">
-                        <span>📝</span>
-                        <p class="m-0" style="white-space: pre-line">{{ note|link_urls|safe }}</p>
+                                    <p class="m-0" style="white-space: pre-line">{{ note|link_urls|safe }}</p>
                     </div>
                     {% when None %}
                     {% match plan.line_text(day.date.as_str(), meal.name.as_deref(), loop.index0) %}
@@ -334,8 +328,8 @@
         </ol>
 
         {% if !plan.outside.is_empty() %}
-        <h2 class="text-title font-semibold text-text mt-8 mb-4">{{ tr.t("plan-outside") }}</h2>
-        <div class="space-y-6">
+        <h2 class="step-section">{{ tr.t("plan-outside") }}</h2>
+        <div class="space-y-10">
             {% for section in plan.outside %}{% call section_card(section) %}{% endfor %}
         </div>
         {% endif %}
@@ -371,7 +365,7 @@
             </div>
         </form>
     </div>
-    <div id="plan-error" class="fixed bottom-4 inset-x-4 md:inset-x-auto md:right-4 md:max-w-md card p-4 border-l-[3px] border-l-danger bg-danger-soft z-50 flex items-center gap-3" hidden>
+    <div id="plan-error" class="fixed bottom-4 inset-x-4 md:inset-x-auto md:right-4 md:max-w-md card p-4 border-danger bg-danger-soft z-50 flex items-center gap-3" hidden>
         <p class="flex-1 text-text" role="alert"></p>
         <button type="button" class="btn btn-sm" data-plan-reload>{{ tr.t("plan-reload") }}</button>
     </div>
@@ -418,7 +412,7 @@
     </script>
     {% when None %}
     <!-- Menu sections -->
-    <div class="space-y-6">
+    <div class="space-y-10">
             {% for section in sections %}{% call section_card(section) %}{% endfor %}
     </div>
     {% endmatch %}

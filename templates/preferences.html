@@ -2,113 +2,130 @@
 
 {% block title %}{{ tr.t("nav-preferences") }} - Cook{% endblock %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <div>
     <h1 class="text-display font-bold text-text mb-6">{{ tr.t("pref-title") }}</h1>
 
-    <div class="space-y-6">
+    <aside class="split-aside max-lg:hidden">
+        <nav class="split-aside-inner folder-nav" aria-label="{{ tr.t("pref-title") }}">
+            <a href="#language" class="folder-link">{{ tr.t("pref-language") }}</a>
+            <a href="#standard" class="folder-link">{{ tr.t("pref-standard") }}</a>
+            {% if !viewer.recipes_only() %}
+            {% if !static_mode %}<a href="#features" class="folder-link">{{ tr.t("pref-features") }}</a>{% endif %}
+            {% if sync_enabled %}<a href="#sync" class="folder-link">CookCloud Sync</a>{% endif %}
+            <a href="#files" class="folder-link">Configuration Files</a>
+            {% if !base_path.is_empty() %}<a href="#directory" class="folder-link">Recipe Directory</a>{% endif %}
+            <a href="#about" class="folder-link">About</a>
+            <a href="#docs" class="folder-link">Documentation & Resources</a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <div class="tool-column">
         <!-- Language Selector -->
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-4 text-text">{{ tr.t("pref-language") }}</h2>
+        <section id="language" class="pref-section">
+            <h2 class="aisle-name">{{ tr.t("pref-language") }}</h2>
             <div class="flex flex-wrap gap-3">
                 <button onclick="setLanguage('en-US')" aria-pressed="{% if tr.lang_string() == "en-US" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "en-US" %}btn-primary{% endif %}">
-                    🇺🇸 English
+                        class="language-btn btn choice {% if tr.lang_string() == "en-US" %}is-chosen{% endif %}">
+                    English
                 </button>
                 <button onclick="setLanguage('de-DE')" aria-pressed="{% if tr.lang_string() == "de-DE" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "de-DE" %}btn-primary{% endif %}">
-                    🇩🇪 Deutsch
+                        class="language-btn btn choice {% if tr.lang_string() == "de-DE" %}is-chosen{% endif %}">
+                    Deutsch
                 </button>
                 <button onclick="setLanguage('nl-NL')" aria-pressed="{% if tr.lang_string() == "nl-NL" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "nl-NL" %}btn-primary{% endif %}">
-                    🇳🇱 Nederlands
+                        class="language-btn btn choice {% if tr.lang_string() == "nl-NL" %}is-chosen{% endif %}">
+                    Nederlands
                 </button>
                 <button onclick="setLanguage('fr-FR')" aria-pressed="{% if tr.lang_string() == "fr-FR" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "fr-FR" %}btn-primary{% endif %}">
-                    🇫🇷 Français
+                        class="language-btn btn choice {% if tr.lang_string() == "fr-FR" %}is-chosen{% endif %}">
+                    Français
                 </button>
                 <button onclick="setLanguage('es-ES')" aria-pressed="{% if tr.lang_string() == "es-ES" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "es-ES" %}btn-primary{% endif %}">
-                    🇪🇸 Español
+                        class="language-btn btn choice {% if tr.lang_string() == "es-ES" %}is-chosen{% endif %}">
+                    Español
                 </button>
                 <button onclick="setLanguage('eu-ES')" aria-pressed="{% if tr.lang_string() == "eu-ES" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "eu-ES" %}btn-primary{% endif %}">
+                        class="language-btn btn choice {% if tr.lang_string() == "eu-ES" %}is-chosen{% endif %}">
                     Euskara
                 </button>
                 <button onclick="setLanguage('sv-SE')" aria-pressed="{% if tr.lang_string() == "sv-SE" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "sv-SE" %}btn-primary{% endif %}">
-                    🇸🇪 Svenska
+                        class="language-btn btn choice {% if tr.lang_string() == "sv-SE" %}is-chosen{% endif %}">
+                    Svenska
                 </button>
                 <button onclick="setLanguage('it-IT')" aria-pressed="{% if tr.lang_string() == "it-IT" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "it-IT" %}btn-primary{% endif %}">
-                    🇮🇹 Italiano
+                        class="language-btn btn choice {% if tr.lang_string() == "it-IT" %}is-chosen{% endif %}">
+                    Italiano
                 </button>
                 <button onclick="setLanguage('ja-JP')" aria-pressed="{% if tr.lang_string() == "ja-JP" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "ja-JP" %}btn-primary{% endif %}">
-                    🇯🇵 日本語
+                        class="language-btn btn choice {% if tr.lang_string() == "ja-JP" %}is-chosen{% endif %}">
+                    日本語
                 </button>
                 <button onclick="setLanguage('el-GR')" aria-pressed="{% if tr.lang_string() == "el-GR" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "el-GR" %}btn-primary{% endif %}">
-                    🇬🇷 Ελληνικά
+                        class="language-btn btn choice {% if tr.lang_string() == "el-GR" %}is-chosen{% endif %}">
+                    Ελληνικά
                 </button>
                 <button onclick="setLanguage('zh-CN')" aria-pressed="{% if tr.lang_string() == "zh-CN" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "zh-CN" %}btn-primary{% endif %}">
-                    🇨🇳 简体中文
+                        class="language-btn btn choice {% if tr.lang_string() == "zh-CN" %}is-chosen{% endif %}">
+                    简体中文
                 </button>
                 <button onclick="setLanguage('cs-CZ')" aria-pressed="{% if tr.lang_string() == "cs-CZ" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "cs-CZ" %}btn-primary{% endif %}">
-                    🇨🇿 Čeština
+                        class="language-btn btn choice {% if tr.lang_string() == "cs-CZ" %}is-chosen{% endif %}">
+                    Čeština
                 </button>
                 <button onclick="setLanguage('ar-SA')" aria-pressed="{% if tr.lang_string() == "ar-SA" %}true{% else %}false{% endif %}"
-                        class="language-btn btn {% if tr.lang_string() == "ar-SA" %}btn-primary{% endif %}">
-                    🇸🇦 العربية
+                        class="language-btn btn choice {% if tr.lang_string() == "ar-SA" %}is-chosen{% endif %}">
+                    العربية
                 </button>
             </div>
             <p class="text-sm text-muted mt-3">Your language preference will be saved in a cookie.</p>
-        </div>
+        </section>
 
         <!-- Nutrition standard: how a recipe's nutrition is laid out, which reference intakes
              the percentages use and how a nutrient is rated. One button per standard file. -->
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-2 text-text">{{ tr.t("pref-standard") }}</h2>
+        <section id="standard" class="pref-section">
+            <h2 class="aisle-name">{{ tr.t("pref-standard") }}</h2>
             <p class="text-sm text-muted mb-4">{{ tr.t("pref-standard-desc") }}</p>
             <div class="flex flex-wrap gap-3">
                 {% for s in standards %}
                 <button onclick="setStandard('{{ s.id }}')" aria-pressed="{% if s.selected %}true{% else %}false{% endif %}"
-                        class="btn {% if s.selected %}btn-primary{% endif %}" title="{{ s.description }}">
+                        class="btn choice {% if s.selected %}is-chosen{% endif %}" title="{{ s.description }}">
                     {{ s.name }}
                 </button>
                 {% endfor %}
             </div>
             {% for s in standards %}{% if s.selected %}<p class="text-sm text-muted mt-3">{{ s.description }}</p>{% endif %}{% endfor %}
-        </div>
+        </section>
 
         {# --recipes-only: a guest only picks a language. #}
         {% if !viewer.recipes_only() %}
         <!-- Features -->
         {% if !static_mode %}
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-2 text-text">{{ tr.t("pref-features") }}</h2>
+        <section id="features" class="pref-section">
+            <h2 class="aisle-name">{{ tr.t("pref-features") }}</h2>
             <p class="text-sm text-muted mb-4">{{ tr.t("pref-features-desc") }}</p>
             <div class="flex flex-wrap gap-3">
                 <button onclick="toggleFeature('show_shopping_list', {{ features.show_shopping_list }})"
                         aria-pressed="{% if features.show_shopping_list %}true{% else %}false{% endif %}"
-                        class="btn {% if features.show_shopping_list %}btn-primary{% endif %}">
-                    🛒 {{ tr.t("nav-shopping-list") }}
+                        class="btn choice {% if features.show_shopping_list %}is-chosen{% endif %}">
+                    {{ tr.t("nav-shopping-list") }}
                 </button>
                 <button onclick="toggleFeature('show_pantry', {{ features.show_pantry }})"
                         aria-pressed="{% if features.show_pantry %}true{% else %}false{% endif %}"
-                        class="btn {% if features.show_pantry %}btn-primary{% endif %}">
-                    🥫 {{ tr.t("nav-pantry") }}
+                        class="btn choice {% if features.show_pantry %}is-chosen{% endif %}">
+                    {{ tr.t("nav-pantry") }}
                 </button>
             </div>
-        </div>
+        </section>
         {% endif %}
 
         <!-- CookCloud Sync -->
         {% if sync_enabled %}
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-3 text-text">CookCloud Sync</h2>
+        <section id="sync" class="pref-section">
+            <h2 class="aisle-name">CookCloud Sync</h2>
             <div id="sync-section">
                 {% if sync_logged_in %}
                 <div class="flex items-center justify-between">
@@ -148,11 +165,11 @@
                 </div>
                 {% endif %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-3 text-text">Configuration Files</h2>
+        <section id="files" class="pref-section">
+            <h2 class="aisle-name">Configuration Files</h2>
             <div class="space-y-2 text-sm">
                 <div>
                     <span class="font-medium">{{ tr.t("pref-aisle-path") }}:</span>
@@ -169,20 +186,20 @@
                     {% endif %}
                 </div>
             </div>
-        </div>
+        </section>
 
         {% if !base_path.is_empty() %}
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-3 text-text">Recipe Directory</h2>
+        <section id="directory" class="pref-section">
+            <h2 class="aisle-name">Recipe Directory</h2>
             <div class="text-sm">
                 <span class="font-medium">{{ tr.t("pref-base-path") }}:</span>
                 <span class="text-muted ml-2 wrap-anywhere">{{ base_path }}</span>
             </div>
-        </div>
+        </section>
         {% endif %}
 
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-3 text-text">About</h2>
+        <section id="about" class="pref-section">
+            <h2 class="aisle-name">About</h2>
             <div class="space-y-2 text-sm">
                 <div>
                     <span class="font-medium">{{ tr.t("pref-version") }}:</span>
@@ -193,16 +210,16 @@
                     <span class="text-muted ml-2">A command-line tool for managing Cooklang recipes</span>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="card p-6">
-            <h2 class="text-title font-semibold mb-3 text-text">Documentation & Resources</h2>
+        <section id="docs" class="pref-section">
+            <h2 class="aisle-name">Documentation & Resources</h2>
             <div class="space-y-2 text-sm">
                 {% if !static_mode %}
                 <div>
                     <a href="{{ prefix }}/api-docs"
                        class="text-accent-text hover:underline font-medium">
-                        🔌 Server API
+                        Server API
                     </a>
                     <span class="text-muted ml-2">- HTTP endpoints for building integrations</span>
                 </div>
@@ -210,33 +227,33 @@
                 <div>
                     <a href="https://cooklang.org/cli/" target="_blank" rel="noopener noreferrer"
                        class="text-accent-text hover:underline font-medium">
-                        📚 CLI Documentation
+                        CLI Documentation
                     </a>
                     <span class="text-muted ml-2">- Learn about all CLI commands and features</span>
                 </div>
                 <div>
                     <a href="https://cooklang.org/docs/spec/" target="_blank" rel="noopener noreferrer"
                        class="text-accent-text hover:underline font-medium">
-                        📖 Cooklang Specification
+                        Cooklang Specification
                     </a>
                     <span class="text-muted ml-2">- Recipe markup language syntax guide</span>
                 </div>
                 <div>
                     <a href="https://cooklang.org/docs/getting-started/" target="_blank" rel="noopener noreferrer"
                        class="text-accent-text hover:underline font-medium">
-                        🚀 Getting Started
+                        Getting Started
                     </a>
                     <span class="text-muted ml-2">- Introduction to Cooklang basics</span>
                 </div>
                 <div>
                     <a href="https://github.com/cooklang/CookCLI" target="_blank" rel="noopener noreferrer"
                        class="text-accent-text hover:underline font-medium">
-                        🔧 GitHub Repository
+                        GitHub Repository
                     </a>
                     <span class="text-muted ml-2">- Source code and issue tracker</span>
                 </div>
             </div>
-        </div>
+        </section>
         {% endif %}
     </div>
 </div>

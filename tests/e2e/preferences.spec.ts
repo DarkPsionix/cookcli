@@ -188,8 +188,8 @@ olive_oil = { amount = "1", unit = "l" }
   });
 
   test('should organize preferences into sections', async ({ page }) => {
-    // The page renders each preference group as a .card with its own heading.
-    expect(await page.locator('main .card h2').count()).toBeGreaterThanOrEqual(5);
+    // The page renders each preference group as a section with its own heading.
+    expect(await page.locator('main section h2').count()).toBeGreaterThanOrEqual(5);
 
     // Check for organized sections
     const sections = page.locator('section, fieldset, .preference-section');
@@ -202,7 +202,7 @@ olive_oil = { amount = "1", unit = "l" }
       // Each section should have a heading
       for (let i = 0; i < sectionCount; i++) {
         const section = sections.nth(i);
-        const heading = section.locator('h2, h3, legend');
+        const heading = section.locator('h2, h3, legend').first();
 
         if (await heading.isVisible()) {
           const headingText = await heading.textContent();

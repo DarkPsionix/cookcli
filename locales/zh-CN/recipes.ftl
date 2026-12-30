@@ -89,6 +89,10 @@ random-recipe = 随机食谱
 
 # Cooking mode note card
 recipe-cooking-note = 备注
+recipe-cooking-done = 请慢用！
+recipe-cooking-close = 关闭烹饪模式
+recipe-cooking-previous = 上一步
+recipe-cooking-next = 下一步
 
 # Tag pages
 tags-title = 标签

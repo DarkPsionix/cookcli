@@ -389,6 +389,10 @@ nutrition-help-vitamin-k-source = NHS, Vitamin K (2020)
 
 # Cooking mode note card
 recipe-cooking-note = Σημείωση
+recipe-cooking-done = Καλή όρεξη!
+recipe-cooking-close = Κλείσιμο λειτουργίας μαγειρέματος
+recipe-cooking-previous = Προηγούμενο
+recipe-cooking-next = Επόμενο
 
 # Tag pages
 tags-title = Ετικέτες

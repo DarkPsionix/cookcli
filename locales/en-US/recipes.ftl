@@ -389,6 +389,10 @@ nutrition-help-vitamin-k-source = NHS, Vitamin K (2020)
 
 # Cooking mode note card
 recipe-cooking-note = Note
+recipe-cooking-done = Bon Appetit!
+recipe-cooking-close = Close cooking mode
+recipe-cooking-previous = Previous
+recipe-cooking-next = Next
 
 # Tag pages
 tags-title = Tags

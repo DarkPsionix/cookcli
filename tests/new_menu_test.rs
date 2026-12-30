@@ -664,11 +664,7 @@ async fn the_planner_lays_a_plan_out_by_day() {
         .unwrap();
 
     assert!(page.contains(r#"id="plan""#), "{page}");
-    assert_eq!(
-        page.matches(r#"class="plan-day card p-3" data-date="#)
-            .count(),
-        3
-    );
+    assert_eq!(page.matches(r#"class="plan-day" data-date="#).count(), 3);
     // The page is in American English, where weeks start on Sunday:
     // Wednesday is the fourth column.
     let plan = &page[page.find(r#"id="plan""#).unwrap()..];
@@ -737,8 +733,7 @@ async fn empty_dated_sections_are_days_of_the_plan() {
         .unwrap();
     // The plan runs to its last heading, even with nothing under it.
     assert_eq!(
-        page.matches(r#"class="plan-day card p-3" data-date="#)
-            .count(),
+        page.matches(r#"class="plan-day" data-date="#).count(),
         3,
         "{page}"
     );

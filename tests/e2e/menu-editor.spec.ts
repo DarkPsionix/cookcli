@@ -94,12 +94,18 @@ test.describe('Menu editor toolbar', () => {
     await expect(toolbar(page).locator('[tabindex="0"]')).toHaveCount(1);
   });
 
-  test('fits on one row at laptop width', async ({ page }) => {
+  test('stands in one column beside the text at laptop width', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    const tops = await toolbar(page).locator('button:visible, input').evaluateAll(
-      controls => controls.map(control => Math.round(control.getBoundingClientRect().top))
+    const lefts = await toolbar(page).locator('button:visible, input').evaluateAll(
+      controls => controls.map(control => Math.round(control.getBoundingClientRect().left))
     );
-    expect(new Set(tops).size).toBe(1);
+    expect(new Set(lefts).size).toBe(1);
+    const tools = (await toolbar(page).boundingBox())!;
+    const text = (await page.locator('#editor-container').boundingBox())!;
+    expect(tools.x + tools.width).toBeLessThanOrEqual(text.x);
+    // Both are in view: the text scrolls in its frame, not the page.
+    expect(tools.y + tools.height).toBeLessThanOrEqual(800);
+    expect(text.y + text.height).toBeLessThanOrEqual(800);
   });
 
   test('Day numbers the new day after the existing ones', async ({ page }) => {

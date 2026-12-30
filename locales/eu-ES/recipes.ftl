@@ -385,6 +385,10 @@ nutrition-help-vitamin-k-source = NHS, Vitamin K (2020)
 
 # Cooking mode note card
 recipe-cooking-note = Oharra
+recipe-cooking-done = On egin!
+recipe-cooking-close = Itxi sukaldaritza modua
+recipe-cooking-previous = Aurrekoa
+recipe-cooking-next = Hurrengoa
 
 # Tag pages
 tags-title = Etiketak

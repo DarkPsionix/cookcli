@@ -381,6 +381,10 @@ nutrition-help-vitamin-k-source = NHS, Vitamin K (2020)
 
 # Cooking mode note card
 recipe-cooking-note = メモ
+recipe-cooking-done = 召し上がれ！
+recipe-cooking-close = 調理モードを閉じる
+recipe-cooking-previous = 前へ
+recipe-cooking-next = 次へ
 
 # Tag pages
 tags-title = タグ

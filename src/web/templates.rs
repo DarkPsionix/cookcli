@@ -715,6 +715,10 @@ impl RecipeTemplate {
             "optionalLabel": self.tr.t("recipe-optional"),
             "noteOptionalLabel": self.tr.tp("recipe-note-optional", "note"),
             "noteLabel": self.tr.t("recipe-cooking-note"),
+            "doneLabel": self.tr.t("recipe-cooking-done"),
+            "closeLabel": self.tr.t("recipe-cooking-close"),
+            "previousLabel": self.tr.t("recipe-cooking-previous"),
+            "nextLabel": self.tr.t("recipe-cooking-next"),
         });
 
         // Escape </script> sequences to prevent premature script tag closing

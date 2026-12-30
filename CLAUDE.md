@@ -359,7 +359,10 @@ Component classes live in `static/css/components.css` and resolve every colour t
 - `.ingredient-row`, `.row`, `.row-value`, `.row-note` - List rows
 - `.pantry-row`, `.pantry-editor`, `.pantry-expiry`, `.pantry-actions`, `.item-status-dot` - Pantry item rows, their edit panel, expiry tags and stock state
 - `.stepper`, `.select`, `.search-input` - Form controls
-- `.editor-toolbar`, `.editor-toolbar-group`, `.editor-toolbar-glyph` - Cooklang insert toolbar above the editor (`static/js/src/toolbar.js`)
+- `.folder-nav`, `.folder-group`, `.folder-link` - Links, tabs and filters in the green column
+- `.page-band` - Green band across a menu or meal plan holding its controls
+- `.pref-section`, `.choice` / `.is-chosen` - Preferences sections and settings
+- `.editor-toolbar`, `.editor-toolbar-group`, `.insert-btn`, `.editor-toolbar-glyph` - Cooklang insert buttons in the green column beside the editor (`static/js/src/toolbar.js`)
 
 ## Testing Approach
 

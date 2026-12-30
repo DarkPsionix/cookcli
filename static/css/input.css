@@ -57,6 +57,7 @@
     --field:          #1f4630;
     --field-ink:      #ffffff;
     --field-line:     #5f7f6c;
+    --field-hover:    #2f5b42;
     --highlight:      #cfe39a;
     --highlight-ink:  #15211a;
     /* The one cool hue: a nutrient with no threshold to judge it by. */
@@ -124,6 +125,7 @@
     --field:          #1f4630;
     --field-ink:      #ffffff;
     --field-line:     #5f7f6c;
+    --field-hover:    #2f5b42;
     --highlight:      #cfe39a;
     --highlight-ink:  #15211a;
     --cool:          #4fd1c5;
@@ -263,6 +265,7 @@ body {
         --field:         #ffffff;
         --field-ink:     #111111;
         --field-line:    #cccccc;
+        --field-hover:   #ffffff;
         --highlight:     #ffffff;
         --highlight-ink: #111111;
 

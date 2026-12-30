@@ -2,9 +2,12 @@
 
 {% block title %}{{ tr.t("aisles-title") }} - Cook{% endblock %}
 
+{% block viewport_class %}split{% endblock %}
+
 {% block content %}
 <div id="aisles-page">
-    <div id="aisles-error-banner" class="hidden mb-4 card p-4 border-l-[3px] border-l-danger bg-danger-soft" role="alert">
+    <div class="tool-column">
+    <div id="aisles-error-banner" class="hidden mb-4 card p-4 border-danger bg-danger-soft" role="alert">
         <div class="flex items-start gap-3">
             <div class="shrink-0 text-danger">
                 <svg class="w-5 h-5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -39,20 +42,25 @@
         </div>
     </div>
 
-    <div id="aisles-configured" class="hidden">
-        <div id="aisles-warnings" class="hidden mb-4 card p-4 border-l-[3px] border-l-info">
+    </div>
+
+    <div id="aisles-configured" class="split-contents hidden">
+        <aside class="split-aside">
+        <div class="split-aside-inner folder-nav" role="tablist" aria-label="{{ tr.t("aisles-title") }}">
+            <button type="button" role="tab" class="folder-link" id="tab-aisles" aria-controls="panel-aisles" data-tab="aisles">{{ tr.t("aisles-tab-aisles") }}</button>
+            <button type="button" role="tab" class="folder-link" id="tab-uncategorized" aria-controls="panel-uncategorized" data-tab="uncategorized">{{ tr.t("aisles-tab-uncategorized") }} <span id="uncategorized-count" class="folder-count"></span></button>
+            <button type="button" role="tab" class="folder-link" id="tab-text" aria-controls="panel-text" data-tab="text">{{ tr.t("aisles-tab-text") }}</button>
+        </div>
+        </aside>
+
+        <div class="tool-column">
+        <div id="aisles-warnings" class="hidden mb-4 card p-4 bg-sunk">
             <p class="text-sm font-medium text-text mb-1">{{ tr.t("aisles-warnings") }}</p>
             <ul id="aisles-warning-list" class="text-sm text-muted font-mono list-disc pl-5"></ul>
         </div>
-        <div id="aisles-comments" class="hidden mb-4 card p-4 border-l-[3px] border-l-info">
+        <div id="aisles-comments" class="hidden mb-4 card p-4 bg-sunk">
             <p class="text-sm font-medium text-text mb-1">{{ tr.t("aisles-comment-lines") }}</p>
             <ul id="aisles-comment-list" class="text-sm text-muted font-mono list-disc pl-5"></ul>
-        </div>
-
-        <div class="flex flex-wrap gap-1 mb-4" role="tablist" aria-label="{{ tr.t("aisles-title") }}">
-            <button type="button" role="tab" class="nav-pill" id="tab-aisles" aria-controls="panel-aisles" data-tab="aisles">{{ tr.t("aisles-tab-aisles") }}</button>
-            <button type="button" role="tab" class="nav-pill" id="tab-uncategorized" aria-controls="panel-uncategorized" data-tab="uncategorized">{{ tr.t("aisles-tab-uncategorized") }} <span id="uncategorized-count"></span></button>
-            <button type="button" role="tab" class="nav-pill" id="tab-text" aria-controls="panel-text" data-tab="text">{{ tr.t("aisles-tab-text") }}</button>
         </div>
 
         <section id="panel-aisles" role="tabpanel" aria-labelledby="tab-aisles">
@@ -62,11 +70,11 @@
                 <button type="button" id="aisles-select-toggle" class="btn btn-sm ml-auto" aria-pressed="false">{{ tr.t("aisles-select") }}</button>
             </div>
             {% endif %}
-            <div id="aisle-list" class="space-y-4"></div>
+            <div id="aisle-list" class="space-y-8"></div>
             <p id="aisles-empty" class="hidden text-faint italic">{{ tr.t("aisles-empty") }}</p>
             {% if viewer.can_edit_lists() %}
             <div id="aisles-bulk" class="hidden sticky bottom-4 z-20 card p-3 mt-4 shadow-[var(--shadow-overlay)]"></div>
-            <form id="add-aisle-form" data-unsaved class="card mt-4 p-4 flex flex-wrap items-end gap-2">
+            <form id="add-aisle-form" data-unsaved class="mt-10 flex flex-wrap items-end gap-2">
                 <label class="flex-1 min-w-[12rem]">
                     <span class="block text-sm text-muted mb-1">{{ tr.t("aisles-aisle-name") }}</span>
                     <input type="text" name="name" required autocomplete="off"
@@ -90,7 +98,7 @@
                 </label>
                 {% endif %}
             </div>
-            <div id="uncategorized-list" class="card"></div>
+            <div id="uncategorized-list"></div>
             {% if viewer.can_edit_lists() %}
             <div id="uncategorized-bulk" class="hidden sticky bottom-4 z-20 card p-3 mt-4 shadow-[var(--shadow-overlay)]"></div>
             {% endif %}
@@ -109,6 +117,7 @@
             </div>
             {% endif %}
         </section>
+        </div>
     </div>
 </div>
 
@@ -443,12 +452,12 @@
     }
 
     function aisleCard(aisle, index) {
-        const card = el('div', { class: 'card aisle-card', 'data-aisle': aisle.name });
-        const head = el('div', { class: 'card-head plain gap-2' });
+        const card = el('div', { class: 'aisle-card', 'data-aisle': aisle.name });
+        const head = el('div', { class: 'pantry-section-head' });
 
         const showHead = () => {
             fill(head,
-                el('h2', { class: 'min-w-0 break-words' }, aisle.name, ' ',
+                el('h2', { class: 'pantry-section-title min-w-0 break-words' }, aisle.name, ' ',
                     el('span', { class: 'count' }, String(aisle.ingredients.length))),
                 CAN_EDIT && el('div', { class: 'flex items-center gap-1 shrink-0' },
                     iconButton('up', T.moveUp, () => change({ action: 'move_aisle', name: aisle.name, position: index - 1 }), index === 0),
@@ -478,7 +487,7 @@
         showHead();
         card.append(head);
 
-        const chips = el('div', { class: 'flex flex-wrap gap-2 px-[14px] py-3' });
+        const chips = el('div', { class: 'flex flex-wrap gap-2 py-3' });
         if (aisle.ingredients.length === 0) {
             chips.append(el('p', { class: 'text-faint italic text-sm' }, T.emptyAisle));
         }
@@ -505,7 +514,7 @@
 
         if (CAN_EDIT && !selecting) {
             const input = el('input', { type: 'text', class: INPUT + ' flex-1 min-w-[10rem]', placeholder: T.namesPlaceholder, 'aria-label': T.addIngredient + ' (' + aisle.name + ')' });
-            const form = el('form', { 'data-unsaved': true, class: 'row border-t border-line flex-wrap py-3' },
+            const form = el('form', { 'data-unsaved': true, class: 'row aisle-add flex-wrap' },
                 input,
                 el('button', { type: 'submit', class: 'btn btn-sm' }, T.addIngredient));
             form.addEventListener('submit', async e => {

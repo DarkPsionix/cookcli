@@ -113,7 +113,7 @@ async fn recipes_page(
     listing(&state, Listing::Catalogue, lang, features, viewer)
 }
 
-/// The categories, which are the top folders, open on the first one.
+/// The categories, which are the top folders, with their pictures.
 async fn categories_page(
     State(state): State<Arc<AppState>>,
     Extension(lang): Extension<LanguageIdentifier>,

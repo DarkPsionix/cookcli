@@ -173,9 +173,11 @@ sur le serveur les ingrédients). Le filtre reste dans l'adresse
 (`?q=…&category=…`, `static/js/catalogue.js`).
 
 **Catégories** (`/categories`, `/directory/{*path}`) : une catégorie est un
-dossier au premier niveau de la collection. La liste numérotée est à gauche,
-les recettes et les sous-dossiers du dossier choisi à droite. Un sous-dossier
-montre son `folder.jpg` (ou `.jpeg`, `.png`, `.webp`).
+dossier au premier niveau de la collection. `/categories` les montre en cartes,
+sans liste à gauche : l'image du dossier (`folder.jpg`, `.jpeg`, `.png` ou
+`.webp`, sinon le nom sur une teinte), le nombre de recettes et les cuisines
+principales. Une fois une catégorie choisie, la liste numérotée est à gauche,
+ses recettes et ses sous-dossiers, avec leur image, à droite.
 
 **Pays et régions** (`/cuisines`, `/cuisine/{slug}`) : la même page, d'après la
 métadonnée `cuisine`. `Italie (Naples)`, `Italie · Naples` et `Italie / Naples`

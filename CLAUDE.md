@@ -357,6 +357,7 @@ Component classes live in `static/css/components.css` and resolve every colour t
 - `.pill`, `.chip` - Round links and filters
 - `.split`, `.split-aside`, `.split-rest`, `.tool-column` (`.page-top` for the whole width) - Page with a side column
 - `.aside-card` - Card of the side column (ingredients, cookware)
+- `.category-grid`, `.category-card` - The categories with the picture of their folder (`/categories`)
 - `.browse`, `.browse-nav`, `.browse-link` - Numbered list of categories or cuisines
 - `.recipe-index`, `.recipe-card`, `.recipe-card-title`, `.plate` / `.tint-1`…`.tint-6` - Recipes as cards; a tint per category stands for a missing picture
 - `.ingredient-badge`, `.cookware-badge`, `.timer-badge` - Inline recipe entities (tint, dotted underline, chip)

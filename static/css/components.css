@@ -1029,7 +1029,30 @@
 
     @media (prefers-reduced-motion: no-preference) {
         .plate img { transition: transform .5s ease; }
-        .recipe-card:hover .plate img { transform: scale(1.03); }
+        :is(.recipe-card, .category-card):hover .plate img { transform: scale(1.03); }
+    }
+
+    /* The categories, with the picture of their folder. */
+    .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .875rem; margin: 0; padding: 0; list-style: none; }
+    .category-card { display: block; color: var(--text); text-decoration: none; }
+    .category-card-head { display: flex; flex-direction: column; margin-top: .75rem; }
+    .category-card-name { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.2; }
+    .category-card:hover .category-card-name { color: var(--accent-text); }
+    .category-card-count { font-size: var(--text-meta); color: var(--accent-text); }
+    .category-card-sub { display: none; }
+    .category-card .plate { font-size: 1.25rem; }
+
+    @media (min-width: 640px) {
+        .category-grid { gap: 2.5rem 1.75rem; }
+        .category-card-head { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .875rem; }
+        .category-card-name { font-size: 1.375rem; }
+        .category-card-count { flex-shrink: 0; white-space: nowrap; }
+        .category-card-sub { display: block; margin-top: .25rem; font-size: var(--text-meta); color: var(--text-faint); }
+        .category-card .plate { font-size: 1.625rem; }
+    }
+
+    @media (min-width: 960px) {
+        .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     .recipe-card-kicker { display: flex; flex-wrap: wrap; font-size: .75rem; font-weight: 600; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; color: var(--accent-text); }

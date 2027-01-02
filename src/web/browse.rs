@@ -276,6 +276,15 @@ impl ListingInput<'_> {
         )
     }
 
+    /// The URL of the picture of the folder at `dir`, if it has one.
+    fn folder_image(&self, dir: &Utf8Path) -> Option<String> {
+        folder_picture(dir)
+            // A linked picture pointing out of the collection is not served
+            // (#698), so do not show a broken card for it.
+            .filter(|pic| self.static_mode || crate::util::inside_collection(self.base_path, pic))
+            .and_then(|pic| get_image_path(self.base_path, self.url_prefix, pic.into_string()))
+    }
+
     /// The top folders, by name, with the cuisines each holds.
     fn categories(&self, items: &[RecipeItem], current: Option<&str>) -> Vec<BrowseEntry> {
         let mut found: BTreeMap<&str, Vec<&RecipeItem>> = BTreeMap::new();
@@ -291,6 +300,7 @@ impl ListingInput<'_> {
                 href: self.page_url(&format!("directory/{name}")),
                 count: items.len(),
                 sub: cuisine_names(&items, " · "),
+                image_path: self.folder_image(&self.base_path.join(name)),
                 current: current == Some(name),
             })
             .collect();
@@ -318,6 +328,7 @@ impl ListingInput<'_> {
                     href: self.page_url(&format!("cuisine/{slug}")),
                     count: items.len(),
                     sub: sub.join(" · "),
+                    image_path: None,
                     current: current == Some(slug.as_str()),
                 };
                 (slug, entry)
@@ -459,26 +470,16 @@ pub fn build_catalogue(input: ListingInput<'_>) -> Result<RecipesTemplate> {
     })
 }
 
-/// The folder `sub_path`, beside the list of categories, or the first category.
+/// The folder `sub_path`, beside the list of categories, or the categories alone with
+/// their pictures.
 pub fn build_directory(input: ListingInput<'_>, sub_path: Option<&str>) -> Result<BrowseTemplate> {
     // Read first: a folder that does not exist has no page.
-    let asked = sub_path.map(|p| input.tree(Some(p))).transpose()?;
+    let tree = sub_path.map(|p| input.tree(Some(p))).transpose()?;
     let root = input.tree(None)?;
     let all = input.all_cards(&root);
     let tr = Tr::new(input.lang.clone());
 
-    let first = input
-        .categories(&all, None)
-        .into_iter()
-        .next()
-        .map(|entry| entry.name);
-    let folder = sub_path.map(str::to_string).or(first);
-    let entries = input.categories(&all, folder.as_deref().and_then(|p| p.split('/').next()));
-    let tree = match (asked, &folder) {
-        (Some(tree), _) => Some(tree),
-        (None, Some(p)) => Some(input.tree(Some(p))?),
-        (None, None) => None,
-    };
+    let entries = input.categories(&all, sub_path.and_then(|p| p.split('/').next()));
 
     let mut folders = Vec::new();
     let mut items = Vec::new();
@@ -487,9 +488,9 @@ pub fn build_directory(input: ListingInput<'_>, sub_path: Option<&str>) -> Resul
     if let Some(tree) = &tree {
         for (name, child) in &tree.children {
             if !child.children.is_empty() {
-                folders.push(folder_item(&input, folder.as_deref(), name, child));
+                folders.push(folder_item(&input, sub_path, name, child));
             } else if let Some(recipe) = &child.recipe {
-                items.push(input.card(name, recipe, folder.as_deref()));
+                items.push(input.card(name, recipe, sub_path));
             }
         }
         count = count_recipes_tree(tree).unwrap_or(0);
@@ -502,7 +503,7 @@ pub fn build_directory(input: ListingInput<'_>, sub_path: Option<&str>) -> Resul
     sort_by_name(&mut folders);
     sort_by_name(&mut items);
 
-    let breadcrumbs = folder
+    let breadcrumbs = sub_path
         .iter()
         .flat_map(|p| p.split('/'))
         .scan(String::new(), |path, segment| {
@@ -531,10 +532,10 @@ pub fn build_directory(input: ListingInput<'_>, sub_path: Option<&str>) -> Resul
         folders,
         items,
         count,
-        new_links: Some(input.new_links(folder.as_deref())),
+        new_links: Some(input.new_links(sub_path)),
         random_recipe_url: tree
             .as_ref()
-            .and_then(|tree| input.random_url(tree, folder.as_deref())),
+            .and_then(|tree| input.random_url(tree, sub_path)),
         tr,
         prefix: input.url_prefix.to_string(),
         static_mode: input.static_mode,
@@ -552,11 +553,7 @@ fn folder_item(
     tree: &RecipeTree,
 ) -> RecipeItem {
     let path = join(parent, name);
-    let image_path = folder_picture(&tree.path)
-        // A linked picture pointing out of the collection is not served
-        // (#698), so do not show a broken card for it.
-        .filter(|pic| input.static_mode || crate::util::inside_collection(input.base_path, pic))
-        .and_then(|pic| get_image_path(input.base_path, input.url_prefix, pic.into_string()));
+    let image_path = input.folder_image(&tree.path);
     RecipeItem {
         name: name.to_string(),
         category: None,

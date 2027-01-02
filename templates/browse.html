@@ -3,15 +3,32 @@
 {% block title %}{% if !current_name.is_empty() %}{{ current_name }} - {% endif %}{{ title }} - {{ crate::web::site::name() }}{% endblock %}
 
 {% block content %}
-{#- One category or one cuisine, beside the list of them all. -#}
+{#- One category or one cuisine, beside the list of them all; `/categories` shows the categories
+    alone, as cards. -#}
 <div>
     <div class="page-head">
         <div>
             <p class="eyebrow">{{ tr.t("home-notebook") }} · {{ eyebrow }}</p>
-            <p class="page-title">{{ title }}</p>
+            {% if current_name.is_empty() %}<h1 class="page-title">{{ title }}</h1>{% else %}<p class="page-title">{{ title }}</p>{% endif %}
         </div>
     </div>
 
+    {% if current_name.is_empty() && !entries.is_empty() %}
+    <ul class="category-grid">
+        {% for entry in entries %}
+        <li>
+            <a href="{{ entry.href }}" class="category-card">
+                <span class="plate tint-{{ entry.tint() }}" data-title="{{ entry.name }}">{% if let Some(img) = entry.image_path %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}</span>
+                <span class="category-card-head">
+                    <span class="category-card-name">{{ entry.name }}</span>
+                    <span class="category-card-count">{{ tr.tn("recipes-count", entry.count) }}</span>
+                </span>
+                {% if !entry.sub.is_empty() %}<span class="category-card-sub">{{ entry.sub }}</span>{% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
     <div class="browse">
         {% if !entries.is_empty() %}
         <nav class="browse-nav" aria-label="{{ title }}">
@@ -31,7 +48,6 @@
 
         <section class="browse-main">
             {% if current_name.is_empty() %}
-            <h1 class="sr-only">{{ title }}</h1>
             <p class="listing-empty">{% if active == "cuisines" %}{{ tr.t("cuisines-empty") }}{% else %}{{ tr.t("categories-empty") }}{% endif %}</p>
             {% else %}
             {% if breadcrumbs.len() > 1 %}
@@ -91,6 +107,7 @@
             {% endif %}
         </section>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
 

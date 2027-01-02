@@ -407,6 +407,8 @@ pub struct BrowseEntry {
     /// What it holds, in a few words: cuisines for a category, regions and categories for a
     /// cuisine.
     pub sub: String,
+    /// The picture of a category's folder; a cuisine has none.
+    pub image_path: Option<String>,
     /// Whether it is the one the page shows.
     pub current: bool,
 }

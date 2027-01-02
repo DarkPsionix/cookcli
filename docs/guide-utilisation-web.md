@@ -72,8 +72,10 @@ n'y a pas de réinitialisation par e-mail.
 
 - **Filtrer** : sur la page Recettes, choisissez une catégorie ou tapez un mot
   (nom, étiquette, pays, ingrédient).
-- **Parcourir** : la page Catégories montre les dossiers à gauche et leurs
-  recettes à droite ; la page Pays & régions fait de même avec les cuisines.
+- **Parcourir** : la page Catégories montre chaque dossier avec sa photo
+  (`folder.jpg` ou `folder.png` dans le dossier). Dans une catégorie, la liste
+  des autres reste à gauche et ses recettes sont à droite ; la page Pays &
+  régions fait de même avec les cuisines.
 - **Trier** : par nom, date de création ou date de modification ; le bouton à
   côté inverse l'ordre.
 - **Étiquettes** : ce bouton montre toutes les étiquettes de la collection

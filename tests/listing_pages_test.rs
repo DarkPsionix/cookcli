@@ -39,7 +39,7 @@ fn write_fixture(recipes: &Path) {
 struct ServerGuard {
     child: Child,
     port: u16,
-    #[allow(dead_code)] // keeps the fixture directory alive for the server's lifetime
+    /// Kept so that the fixture lives as long as the server.
     dir: TempDir,
 }
 
@@ -183,9 +183,21 @@ async fn a_category_shows_its_folders_and_its_own_recipes() {
     link(&html, "/directory/Mains/Pasta");
     let (_, html) = get(&server, "/directory/Mains/Pasta").await;
     assert_eq!(card_titles(&html), ["Carbonara"]);
-    // `/categories` opens on the first of them.
+}
+
+#[tokio::test]
+async fn the_categories_are_cards_with_the_picture_of_their_folder() {
+    let server = start_server(&[]).await;
+    let mains = server.dir.path().join("recipes/Mains");
+    std::fs::write(mains.join("Folder.png"), b"png").unwrap();
     let (_, html) = get(&server, "/categories").await;
-    assert_eq!(card_titles(&html), ["Tiramisu"]);
+    assert!(!html.contains("browse-nav"), "{html}");
+    assert!(card_titles(&html).is_empty(), "{html}");
+    link(&html, "/directory/Desserts");
+    link(&html, "/directory/Mains");
+    assert!(html.contains("/api/static/Mains/Folder.png"), "{html}");
+    // Without a picture, the style sheet writes the name on a tint.
+    assert!(html.contains(r#"data-title="Desserts"></span>"#), "{html}");
 }
 
 #[tokio::test]

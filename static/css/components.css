@@ -686,9 +686,18 @@
 
     .row .row-name { flex: 1; min-width: 0; }
 
+    /* Fractions are drawn as one sign: written in a row, `1 1/2` reads as
+       `11/2`. Needs the display font, Lora only has the halves and quarters,
+       and proportional digits, tabular ones turn the fractions off. */
+    .row-value,
+    .amount,
+    .step-refs b {
+        font-family: var(--font-display);
+        font-variant-numeric: diagonal-fractions;
+    }
+
     .row-value {
         white-space: nowrap;
-        font-family: var(--font-display);
         font-weight: 400;
         color: var(--accent-text);
     }
@@ -759,6 +768,10 @@
 
     /* In the card, dots lead from a name to its amount. */
     .aside-card .ingredient-row { padding-block: .4375rem; border: 0; line-height: 1.4; }
+    /* A list starts its lines with a capital; the recipe's own text, where
+       the same name sits inside a sentence, is left as written. */
+    .item-name { display: inline-block; max-width: 100%; }
+    .item-name::first-letter { text-transform: uppercase; }
     .aside-card .ingredient-row > :first-child { flex: 0 1 auto; min-width: 0; }
     .aside-card .ingredient-row:has(.row-value)::before { content: ""; order: 1; flex: 1 1 1rem; min-width: 1rem; border-bottom: 1px dotted var(--border-strong); }
     .aside-card .ingredient-row .row-value { order: 2; max-width: 50%; white-space: normal; text-align: end; }
@@ -1255,7 +1268,7 @@
     /* What the step needs, as one quiet line under it. */
     .step-refs { display: flex; flex-wrap: wrap; list-style: none; margin: .75rem 0 0; padding: 0; font-size: var(--text-ui); line-height: 1.6; color: var(--text-muted); }
     .step-refs li:not(:last-child)::after { content: "·"; margin-inline: .5rem; }
-    .step-refs b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+    .step-refs b { font-weight: 400; color: var(--accent-text); }
 
     .step-section { margin: 2.25rem 0 .25rem; font-size: 1.5rem; line-height: 1.2; }
 

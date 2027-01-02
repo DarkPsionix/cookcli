@@ -212,7 +212,7 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                                 </svg>
-                                {{ ingredient.name }}
+                                <span class="item-name">{{ ingredient.name }}</span>
                             </a>
                             {% when None %}
                             {% if !static_mode && viewer.can_edit_lists() && ingredient.optional %}
@@ -222,7 +222,7 @@
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
                             {% endif %}
-                            <span>{{ ingredient.name }}</span>
+                            <span class="item-name">{{ ingredient.name }}</span>
                             {% endmatch %}
                             {% match ingredient.note %}
                             {% when Some with (note) %}
@@ -258,7 +258,7 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
                                 </svg>
-                                {{ ingredient.name }}
+                                <span class="item-name">{{ ingredient.name }}</span>
                             </a>
                             {% when None %}
                             {% if !static_mode && viewer.can_edit_lists() && ingredient.optional %}
@@ -268,7 +268,7 @@
                                    title="{{ tr.t("shopping-include-in-list") }}"
                                    aria-label="{{ tr.t("shopping-include-in-list") }}: {{ ingredient.name }}">
                             {% endif %}
-                            <span>{{ ingredient.name }}</span>
+                            <span class="item-name">{{ ingredient.name }}</span>
                             {% endmatch %}
                             {% match ingredient.note %}
                             {% when Some with (note) %}
@@ -292,7 +292,7 @@
                 <h2>{{ tr.t("recipe-cookware") }}</h2>
                 <ul class="cookware-list">
                     {% for item in cookware %}
-                    <li><span>{{ item.name }}
+                    <li><span class="item-name">{{ item.name }}
                         {%- if let Some(note) = item.note %} <span class="row-note italic break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ note }}{% if item.optional %} {{ tr.t("recipe-optional") }}{% endif %}">{{ tr.note(note, item.optional) }}</span>{% endif %}
                         {%- if item.optional && item.note.is_none() %} <span class="row-note italic">{{ tr.t("recipe-optional") }}</span>{% endif %}</span></li>
                     {% endfor %}
@@ -340,7 +340,7 @@
                                     <ul class="step-refs" aria-label="{{ tr.t("recipe-ingredients") }}">
                                         {% for ing in step.ingredients %}
                                         <li>
-                                            <span>{{ ing.name }}{% match ing.note %}{% when Some with (note) %} <span class="italic break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ note }}{% if ing.optional %} {{ tr.t("recipe-optional") }}{% endif %}">{{ tr.note(note, ing.optional) }}</span>{% when None %}{% endmatch %}{% if ing.optional && ing.note.is_none() %} <span class="italic break-words">{{ tr.t("recipe-optional") }}</span>{% endif %}</span> {% if ing.quantity.is_some() || ing.unit.is_some() %}<b>{% match ing.quantity %}{% when Some with (q) %}{{ q }}{% when None %}{% endmatch %}{% match ing.unit %}{% when Some with (u) %} {{ u }}{% when None %}{% endmatch %}</b>{% endif %}
+                                            <span><span class="item-name">{{ ing.name }}</span>{% match ing.note %}{% when Some with (note) %} <span class="italic break-words" aria-label="{{ tr.t("recipe-preparation") }}: {{ note }}{% if ing.optional %} {{ tr.t("recipe-optional") }}{% endif %}">{{ tr.note(note, ing.optional) }}</span>{% when None %}{% endmatch %}{% if ing.optional && ing.note.is_none() %} <span class="italic break-words">{{ tr.t("recipe-optional") }}</span>{% endif %}</span> {% if ing.quantity.is_some() || ing.unit.is_some() %}<b>{% match ing.quantity %}{% when Some with (q) %}{{ q }}{% when None %}{% endmatch %}{% match ing.unit %}{% when Some with (u) %} {{ u }}{% when None %}{% endmatch %}</b>{% endif %}
                                         </li>
                                         {% endfor %}
                                     </ul>

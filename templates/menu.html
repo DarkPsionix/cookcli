@@ -27,7 +27,7 @@
             {{ name }}
             {% match quantity %}
             {% when Some with (q) %}
-                <span>{{ q }}</span>
+                <span class="amount">{{ q }}</span>
             {% when None %}
             {% endmatch %}
             {% match unit %}

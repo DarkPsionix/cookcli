@@ -168,9 +168,9 @@
                     const qty = [ing.quantity, ing.unit].filter(Boolean).join(' ');
                     const note = ingredientNote(ing);
                     return '<div class="cooking-mise-item">' +
-                        '<span class="cooking-mise-name">' + escapeHTML(ing.name) +
+                        '<span class="cooking-mise-name item-name">' + escapeHTML(ing.name) +
                         (note ? ' <span class="cooking-mise-note">' + escapeHTML(note) + '</span>' : '') + '</span>' +
-                        (qty ? '<span class="cooking-mise-qty">' + escapeHTML(qty) + '</span>' : '') +
+                        (qty ? '<span class="cooking-mise-qty amount">' + escapeHTML(qty) + '</span>' : '') +
                         '</div>';
                 }).join('');
                 ingredientsHTML = '<div class="cooking-mise-grid">' + items + '</div>';
@@ -190,7 +190,7 @@
                     card.ingredients.map(function(ing) {
                         const qty = [ing.quantity, ing.unit].filter(Boolean).join(' ');
                         const note = ingredientNote(ing);
-                        return '<span>' + escapeHTML(ing.name) + (qty ? ': ' + escapeHTML(qty) : '') + (note ? ' ' + escapeHTML(note) : '') + '</span>';
+                        return '<span><span class="item-name">' + escapeHTML(ing.name) + '</span>' + (qty ? ': <span class="amount">' + escapeHTML(qty) + '</span>' : '') + (note ? ' ' + escapeHTML(note) : '') + '</span>';
                     }).join('') + '</div>';
             }
             div.innerHTML =
